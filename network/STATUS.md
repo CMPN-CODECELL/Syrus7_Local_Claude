@@ -2,7 +2,7 @@
 
 | id | task | exit test | depends on | state | proof |
 |---|---|---|---|---|---|
-| NET-01 | Environment doctor check (`make doctor`) | `make doctor` | - | TODO | - |
+| NET-01 | Environment doctor check (`make doctor`) | `make doctor` | - | DONE | `make doctor` -> SUCCESS: Environment prerequisites satisfied |
 | NET-02 | Cryptographic configuration (`network/crypto-config.yaml` & `generate-crypto.sh`) | `test -f network/crypto-config.yaml && grep -q 'EnableNodeOUs: true' network/crypto-config.yaml && grep -q 'Count: 2' network/crypto-config.yaml` | NET-01 | TODO | - |
 | NET-03 | Channel genesis & participation config (`network/configtx.yaml` & `create-channel.sh`) | `test -f network/configtx.yaml && grep -q 'SettlementChannel' network/configtx.yaml && grep -q 'V2_5' network/configtx.yaml` | NET-02 | TODO | - |
 | NET-04 | Core consortium compose layout (`docker-compose.yml`) | `docker compose config \| grep -q 'peer0.rega' && docker compose config \| grep -q 'orderer.consortium'` | NET-03 | TODO | - |
