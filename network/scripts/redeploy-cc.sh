@@ -33,3 +33,5 @@ echo "=== Redeploying chaincode: bumping sequence from ${CURRENT_SEQ} to ${TARGE
 echo "============================================================"
 
 CC_SEQUENCE="${TARGET_SEQ}" "${BASH}" "${SCRIPT_DIR}/deploy-cc.sh" settlement settlement-cc 1.0 "${TARGET_SEQ}"
+
+echo "=== Sequence ${TARGET_SEQ} redeployed and InitLedger invoked as rega (endorsed by rega only) ==="

@@ -19,8 +19,9 @@ doctor:
 	@which go >/dev/null 2>&1 || (echo "ERROR: go is not installed"; exit 1)
 	@which node >/dev/null 2>&1 || (echo "ERROR: node is not installed"; exit 1)
 	@which jq >/dev/null 2>&1 || (echo "ERROR: jq is not installed"; exit 1)
-	@(test "$$(uname -s)" = "Linux" || wsl.exe -e uname -s 2>/dev/null | grep -q "Linux" || (echo "ERROR: Linux kernel / WSL2 environment required"; exit 1))
-	@echo "SUCCESS: Environment prerequisites satisfied (Linux/WSL2 kernel, Docker, Docker Compose, Go, Node, JQ)."
+	@uname -r 2>/dev/null | grep -qiE 'microsoft|wsl' || (echo "ERROR: Host kernel must be WSL2/Linux matching microsoft|WSL. Remedy: run inside WSL2 environment."; exit 1)
+	@pwd | grep -vqE '^/(mnt/|[cdCD]/)' || (echo "ERROR: Repository path starts with Windows mount ($$(pwd)). Remedy: clone inside the WSL filesystem, e.g. ~/syrus70"; exit 1)
+	@echo "SUCCESS: Environment prerequisites satisfied (WSL filesystem, Linux kernel, Docker, Docker Compose, Go, Node, JQ)."
 
 up:
 	@echo "Starting consortium network and deploying CCAAS chaincode..."
