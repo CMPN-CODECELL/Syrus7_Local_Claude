@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-surface-variant":"#44474d","inverse-surface":"#2a3231","on-tertiary-container":"#c17e15","surface-tint":"#4d5f7b","on-secondary-container":"#006d7b","on-secondary":"#ffffff","tertiary":"#1b0d00","on-tertiary-fixed-variant":"#653e00","secondary-fixed-dim":"#7ed3e4","on-tertiary-fixed":"#2a1700","inverse-on-surface":"#eaf2f0","on-primary":"#ffffff","on-surface":"#151d1c","on-background":"#151d1c","tertiary-container":"#382000","background":"#f3fbf9","primary-fixed":"#d4e3ff","secondary-fixed":"#9fefff","surface-container-lowest":"#ffffff","surface-container-high":"#e2eae8","tertiary-fixed":"#ffddb7","tertiary-fixed-dim":"#ffb95d","on-secondary-fixed-variant":"#004e59","on-secondary-fixed":"#001f24","surface":"#f3fbf9","primary-container":"#12263f","surface-container-highest":"#dce4e2","error-container":"#ffdad6","secondary":"#006876","outline-variant":"#c4c6ce","outline":"#74777e","secondary-container":"#98edfd","inverse-primary":"#b4c8e8","surface-variant":"#dce4e2","on-primary-fixed":"#061c35","on-primary-fixed-variant":"#354862","on-tertiary":"#ffffff","surface-dim":"#d4dcda","surface-container":"#e8f0ed","primary":"#001126","on-primary-container":"#7b8eac","surface-bright":"#f3fbf9","on-error":"#ffffff","error":"#ba1a1a","on-error-container":"#93000a","surface-container-low":"#edf5f3","primary-fixed-dim":"#b4c8e8"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-xs":"0.25rem","space-lg":"1.5rem","gutter":"1rem","margin":"1rem","space-sm":"0.5rem","gutter-lg":"1.5rem","gutter-md":"1.25rem","space-xl":"2.25rem","space-md":"1rem","margin-lg":"2rem","margin-md":"1.5rem"},fontFamily:{"label-md":["Atkinson Hyperlegible Next"],"body-sm":["Atkinson Hyperlegible Next"],"headline-md":["Space Grotesk"],"headline-sm":["Space Grotesk"],"headline-lg":["Space Grotesk"],"amount-lg":["Space Grotesk"],"amount-md":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"headline-xl-mobile":["Space Grotesk"],"body-md":["Atkinson Hyperlegible Next"],"headline-xl":["Space Grotesk"],"amount-sm":["Space Grotesk"],"label-sm":["Atkinson Hyperlegible Next"]},fontSize:{"label-md":["13px",{lineHeight:"16px",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"headline-md":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-sm":["16px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"500"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"600"}],"amount-lg":["28px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"amount-md":["18px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"amount-sm":["14px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"500"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"600"}]}}}}</script></head><body class="bg-[#F3F5F4] text-on-surface font-body-md"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest border-r border-[#D3DBD9] z-50 flex flex-col pt-4 pb-6"><div class="px-5 pb-4 border-b border-[#D3DBD9] flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-md text-label-md text-on-surface tracking-tight">Settlement node SG-7702</span></div><span class="font-label-sm text-label-sm text-secondary bg-secondary-container px-2 py-0.5 rounded">Verified</span></div><div class="px-5 py-4"><div class="font-label-sm text-label-sm text-outline mb-2">Bilateral corridors</div><div class="bg-surface-container-low p-3 rounded mb-4 border border-[#D3DBD9]"><div class="flex items-center justify-between mb-1.5"><span class="font-label-md text-label-md text-primary font-bold">INR / SGD rail</span><span class="font-label-sm text-label-sm text-secondary font-semibold">PvP live</span></div><div class="font-body-sm text-body-sm text-on-surface-variant">Synchronized commit vertical</div><div class="mt-2 pt-2 border-t border-[#D3DBD9] flex justify-between font-label-sm text-label-sm"><span class="text-outline">Latency</span><span class="font-amount-sm text-amount-sm text-on-surface">42 ms</span></div></div></div><nav class="flex-1 px-3 space-y-1" data-active-classes="bg-primary-container text-on-primary font-label-md rounded"><a class="flex items-center px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="active-settlements" href="#"><span class="material-symbols-outlined text-[18px] mr-2.5">swap_horiz</span>Active settlements</a><a class="flex items-center px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="execution-desk" href="#"><span class="material-symbols-outlined text-[18px] mr-2.5">rate_review</span>Execution desk</a><a aria-current="page" class="flex items-center px-3 py-2.5 transition-colors bg-primary-container text-on-primary font-label-md rounded" data-path="approval-queue" href="#"><span class="material-symbols-outlined text-[18px] mr-2.5">vpn_key</span>Approval queue &amp; dual key</a><a class="flex items-center px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="regulatory-ledger" href="#"><span class="material-symbols-outlined text-[18px] mr-2.5">account_balance</span>Regulatory ledger &amp; audit</a><a class="flex items-center px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="liquidity-escrow" href="#"><span class="material-symbols-outlined text-[18px] mr-2.5">account_balance_wallet</span>Liquidity &amp; escrow reserves</a></nav><div class="px-4 pt-3 border-t border-[#D3DBD9]"><div class="bg-surface-container p-3 rounded"><div class="font-label-sm text-label-sm text-outline mb-1">Cryptographic engine</div><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#006876]"></span><span class="font-label-md text-label-md text-on-surface">Threshold signatures OK</span></div><div class="font-body-sm text-body-sm text-on-surface-variant mt-1">Epoch commit: #88921-X</div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 z-40 bg-primary-container border-b border-[#1E3756]"><div class="h-14 px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-5 flex-1 min-w-0"><div class="flex items-center gap-3 shrink-0"><img alt="AtomicBridge Overlap Lens Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Wgcdj_XB3yPgPhfRIY2VjqDJQPmrSJLEr52oO40vKx5iMO-nhKZwJ8CBpPEOjnw11ET8K1woPhqbrhSrH3Uozi6nzd6eUyX4ea4vcNxQfvd0n6tLCVyTVmyNe2Hh25pHkhRB8KEOKh5YgeJB3dWO2ZdKuqYPmIhiQ-AMaXFuf8_GSJSPfbeHQLCK-UyqIf2tXsrwrqULyRyEMrQ2gynhcGdUa_UtVPqT-8PEXF3cW-pA"/><span class="font-headline-sm text-headline-sm text-on-primary font-bold tracking-tight">AtomicBridge</span></div><div class="h-5 w-px bg-[#1E3756] shrink-0"></div><div class="overflow-hidden whitespace-nowrap text-ellipsis"><div class="font-body-sm text-body-sm text-on-primary-container flex items-center gap-2"><span>MAS SGD-RTGS : Connected / Active</span><span class="text-[#354862]">|</span><span>RBI NEFT-RTGS : Connected / Active</span><span class="text-[#354862]">|</span><span class="text-on-primary font-amount-sm text-amount-sm">Clock: 14:38:22 UTC (SGT 22:38 / IST 20:08)</span></div></div></div><div class="flex items-center gap-4 shrink-0"><div class="flex items-center gap-2 px-2.5 py-1 rounded bg-[#0b1a2d] border border-[#1E3756]"><span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span><span class="font-label-sm text-label-sm text-on-primary">Bilateral health optimal</span></div><div class="text-right"><div class="font-label-md text-label-md text-on-primary">Trader (Standard Chartered SG)</div><div class="font-label-sm text-label-sm text-on-primary-container">Node SG-7702-MAS</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="h-9 px-6 bg-[#0E1E32] border-t border-[#1A314E] flex items-center justify-between"><div class="flex items-center gap-6 font-label-md text-label-md text-on-primary-container"><div class="flex items-center gap-2"><span class="text-[#7B8EAC]">Reference FX:</span><span class="font-amount-sm text-amount-sm text-on-primary">1 SGD = 63.8420 INR</span></div><div class="h-3 w-px bg-[#1E3756]"></div><div class="flex items-center gap-2"><span class="text-[#7B8EAC]">Pre-funded liquidity:</span><span class="font-amount-sm text-amount-sm text-secondary-fixed">SGD 420.5M</span><span class="text-[#354862]">/</span><span class="font-amount-sm text-amount-sm text-tertiary-fixed">INR 26,845M</span></div><div class="h-3 w-px bg-[#1E3756]"></div><div class="flex items-center gap-2"><span class="text-[#7B8EAC]">Consensus vertical:</span><span class="font-label-sm text-label-sm text-secondary-fixed-dim">Deterministic PvP lock</span></div></div><div class="flex items-center gap-3"><span class="font-label-sm text-label-sm text-on-primary-container">Bilateral settlement channel: SG-IN-01</span></div></div></header><main class="relative pt-24 min-h-screen bg-[#F3F5F4]"><div class="flex flex-col w-full">
+<svg aria-hidden="true" class="hidden">
+<defs>
+<pattern height="8" id="escrow-hatch-inr" patterntransform="rotate(45 0 0)" patternunits="userSpaceOnUse" width="8">
+<line stroke="#D9922B" stroke-width="2.5" x1="0" x2="0" y1="0" y2="8"></line>
+</pattern>
+<pattern height="8" id="escrow-hatch-sgd" patterntransform="rotate(45 0 0)" patternunits="userSpaceOnUse" width="8">
+<line stroke="#167C8B" stroke-width="2.5" x1="0" x2="0" y1="0" y2="8"></line>
+</pattern>
+<pattern height="8" id="escrow-hatch-brick" patterntransform="rotate(45 0 0)" patternunits="userSpaceOnUse" width="8">
+<line stroke="#B5413A" stroke-width="2" x1="0" x2="0" y1="0" y2="8"></line>
+</pattern>
+</defs>
+</svg>
+<div class="px-8 py-6 w-full max-w-[1600px] mx-auto space-y-6">
+<!-- Operational Threshold Banner -->
+<div class="bg-surface-container-lowest p-5 rounded-[14px] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-[6px] bg-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Dual-key authorization protocol</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container">Protocol active</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+            Dual authorization required for wholesale trades exceeding SGD 10,000,000 / INR 638,000,000 under MAS-RBI bilateral settlement treaty.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0 bg-surface-container-low px-4 py-2.5 rounded-[6px]">
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-outline">Active operator key slot</span>
+<span class="font-label-md text-label-md text-primary">Approver 2 of 2 : Senior Treasury Officer</span>
+</div>
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-sm text-label-sm">
+          YT
+        </div>
+</div>
+</div>
+<!-- Main Grid: Pending Approvals & Inspection Pane -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+<!-- Left: Ticket Queue & Twin-Rail Settlements (8 Cols) -->
+<div class="xl:col-span-8 space-y-6">
+<!-- Queue Filter & Batch Stats Bar -->
+<div class="bg-surface-container-lowest p-4 rounded-[14px] flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3">
+<span class="font-headline-sm text-headline-sm text-on-surface">Pending dual authorization</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded-full bg-primary-container text-on-primary">2 trades pending</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="bg-surface-container-low p-1 rounded-[6px] flex items-center gap-1 font-label-sm text-label-sm">
+<button class="px-3 py-1 bg-surface-container-lowest rounded text-primary shadow-xs" type="button">Action required (2)</button>
+<button class="px-3 py-1 text-on-surface-variant hover:text-on-surface" type="button">Co-signed (5)</button>
+<button class="px-3 py-1 text-on-surface-variant hover:text-on-surface" type="button">Disputed (0)</button>
+</div>
+</div>
+</div>
+<!-- Ticket 1: AT-2025-0902 (Primary High-Value Ticket) -->
+<div class="bg-surface-container-lowest rounded-[14px] p-6 shadow-sm space-y-6 transition-all" id="ticket-0902">
+<!-- Ticket Header -->
+<div class="flex flex-wrap items-start justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-3">
+<span class="font-headline-md text-headline-md text-primary tracking-tight">Trade #AT-2025-0902</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed">Escrow locked: awaiting key 2</span>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>DBS Bank Singapore (SGD Sovereign Escrow)</span>
+<span class="text-outline">↔</span>
+<span>State Bank of India Mumbai (INR Central Escrow)</span>
+</div>
+</div>
+<!-- Overlap Lens Graphic Indicator -->
+<div class="flex items-center gap-3 bg-surface-container-low px-3 py-2 rounded-[6px]" id="overlap-lens-badge-0902">
+<div class="relative w-11 h-6 flex items-center">
+<!-- Left Disc: INR Marigold -->
+<div class="w-6 h-6 rounded-full bg-[#D9922B] opacity-90 absolute left-0 flex items-center justify-center">
+<span class="text-[10px] text-white font-bold leading-none">₹</span>
+</div>
+<!-- Right Disc: SGD Lagoon (dashed border prior to sign) -->
+<div class="w-6 h-6 rounded-full border-2 border-dashed border-[#167C8B] bg-white opacity-95 absolute right-0 flex items-center justify-center transition-all" id="lens-sgd-disc">
+<span class="text-[10px] text-[#0F5560] font-bold leading-none">S$</span>
+</div>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-outline">Overlap lens status</span>
+<span class="font-label-md text-label-md text-on-surface" id="lens-status-text">1 of 2 validated</span>
+</div>
+</div>
+</div>
+<!-- Currency Exchange Values Display -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-surface-container-low p-4 rounded-[6px]">
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Debit Singapore dollar (SGD)</span>
+<div class="font-amount-lg text-amount-lg text-[#0F5560] tabular-nums mt-0.5">
+                SGD 50,000,000.00
+              </div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Account: DBS-SG-RESERVE-01</span>
+</div>
+<div class="flex flex-col justify-center items-start md:items-center">
+<span class="font-label-sm text-label-sm text-outline block">Pre-agreed reference FX</span>
+<div class="font-headline-sm text-headline-sm text-primary tabular-nums mt-0.5">
+                1 SGD = 63.8422 INR
+              </div>
+<span class="font-body-sm text-body-sm text-outline">Deterministic fixing #842</span>
+</div>
+<div class="md:text-right">
+<span class="font-label-sm text-label-sm text-outline block">Credit Indian rupee (INR)</span>
+<div class="font-amount-lg text-amount-lg text-[#8A5A0B] tabular-nums mt-0.5">
+                INR 3,192,110,000.00
+              </div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Account: SBI-IN-RESERVE-09</span>
+</div>
+</div>
+<!-- Signature Twin-Lane Settlement Rail -->
+<div class="space-y-2">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-outline">Twin-lane PvP synchronized time continuum</span>
+<span class="text-primary font-medium">Shared commit vertical (T = 0s)</span>
+</div>
+<!-- Visual Rail Container -->
+<div class="relative bg-surface-container-high p-4 rounded-[6px] overflow-hidden">
+<!-- Commit Vertical Line -->
+<div class="absolute top-0 bottom-0 left-[68%] w-[2px] bg-primary z-20 pointer-events-none">
+<div class="absolute -top-1 -left-[14px] bg-primary text-on-primary font-label-sm text-[9px] px-1 rounded-xs uppercase tracking-wider">
+                  Commit
+                </div>
+</div>
+<!-- Top Track: INR Rail -->
+<div class="space-y-1 mb-3">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-[#8A5A0B] font-semibold">INR Settlement Track</span>
+<span class="text-on-surface-variant">INR 3,192.11M pre-locked</span>
+</div>
+<div class="h-7 w-full bg-surface-container-lowest rounded-none relative flex overflow-hidden">
+<!-- Settled past portion -->
+<div class="w-[30%] bg-[#D9922B] h-full" title="Ledger Verified"></div>
+<!-- Hatched Escrow Portion up to Commit vertical -->
+<div class="w-[38%] h-full bg-[#D9922B]" style="background-image: repeating-linear-gradient(45deg, #D9922B, #D9922B 4px, #ffffff 4px, #ffffff 8px);" title="Escrow Hold"></div>
+<!-- Empty pending beyond commit -->
+<div class="w-[32%] h-full bg-surface-container-low" title="Awaiting Release"></div>
+</div>
+</div>
+<!-- Bottom Track: SGD Rail -->
+<div class="space-y-1">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-[#0F5560] font-semibold">SGD Settlement Track</span>
+<span class="text-on-surface-variant">SGD 50.00M pre-locked</span>
+</div>
+<div class="h-7 w-full bg-surface-container-lowest rounded-none relative flex overflow-hidden">
+<!-- Settled past portion -->
+<div class="w-[30%] bg-[#167C8B] h-full" title="Ledger Verified"></div>
+<!-- Hatched Escrow Portion up to Commit vertical -->
+<div class="w-[38%] h-full bg-[#167C8B]" style="background-image: repeating-linear-gradient(45deg, #167C8B, #167C8B 4px, #ffffff 4px, #ffffff 8px);" title="Escrow Hold"></div>
+<!-- Empty pending beyond commit -->
+<div class="w-[32%] h-full bg-surface-container-low" title="Awaiting Release"></div>
+</div>
+</div>
+</div>
+<div class="flex justify-between items-center font-body-sm text-body-sm text-outline px-1">
+<span>Ingestion (14:02:10 UTC)</span>
+<span>Bilateral Escrow Frozen (14:10:04 UTC)</span>
+<span>Deterministic Release Target</span>
+</div>
+</div>
+<!-- Dual Key Verification Matrix -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Key 1: Signed -->
+<div class="p-3.5 bg-surface-container-low rounded-[6px] space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<span class="font-label-md text-label-md text-primary">Cryptographic key 1 of 2</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container px-2 py-0.5 rounded">Signed &amp; committed</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+                Authorized by Chief FX Dealer (S. Raman, Standard Chartered)
+              </p>
+<div class="pt-2 flex justify-between font-label-sm text-label-sm text-outline">
+<span>Timestamp: 14:12:44 UTC</span>
+<span class="tabular-nums">ECDSA P-384 / HSM slot #02</span>
+</div>
+</div>
+<!-- Key 2: Pending Officer Sign-off -->
+<div class="p-3.5 bg-surface-container-high rounded-[6px] space-y-2" id="key-2-panel">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-outline text-surface-container-lowest flex items-center justify-center" id="key-2-icon-badge">
+<span class="material-symbols-outlined text-[14px]" id="key-2-icon">lock</span>
+</span>
+<span class="font-label-md text-label-md text-primary">Cryptographic key 2 of 2</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded" id="key-2-status-pill">Awaiting your signature</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface" id="key-2-desc">
+                Requires your hardware token authorization (Y. K. Tan)
+              </p>
+<div class="pt-2 flex justify-between font-label-sm text-label-sm text-outline">
+<span>Required clearance: Tier 1 PvP</span>
+<span class="tabular-nums">Hardware slot: Active / Ready</span>
+</div>
+</div>
+</div>
+<!-- Action Trigger Bar -->
+<div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+<div class="flex items-center gap-3">
+<button class="h-[38px] px-4 rounded-[6px] bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors" id="btn-request-clarification" type="button">
+                Request counterparty clarification
+              </button>
+<button class="h-[38px] px-4 rounded-[6px] bg-surface-container-lowest text-[#B5413A] font-label-md text-label-md hover:bg-error-container transition-colors" id="btn-reject-proposal" type="button">
+                Reject proposal
+              </button>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-[38px] px-4 rounded-[6px] bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container-low transition-colors" id="btn-inspect-dossier" type="button">
+                Inspect compliance dossier
+              </button>
+<button class="h-[38px] px-6 rounded-[6px] bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-all active:scale-[0.99] flex items-center gap-2" id="btn-authorize-commit" type="button">
+<span class="material-symbols-outlined text-[18px]">key</span>
+<span>Authorize and commit settlement</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Ticket 2: AT-2025-0905 (Under Timelock Pressure) -->
+<div class="bg-surface-container-lowest rounded-[14px] p-6 shadow-sm space-y-5">
+<div class="flex flex-wrap items-start justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-3">
+<span class="font-headline-md text-headline-md text-primary tracking-tight">Trade #AT-2025-0905</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed">Escrow timelock countdown</span>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>OCBC Bank Singapore (SGD Settlement Pool)</span>
+<span class="text-outline">↔</span>
+<span>Bank of Baroda Mumbai (INR Settlement Pool)</span>
+</div>
+</div>
+<div class="flex items-center gap-2 bg-error-container/40 px-3 py-1.5 rounded-[6px]">
+<span class="material-symbols-outlined text-[#B5413A] text-[18px]">timer</span>
+<span class="font-label-md text-label-md text-[#B5413A] tabular-nums" id="countdown-clock">06:18 remaining before automatic release</span>
+</div>
+</div>
+<!-- Currency Exchange Values Display -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-surface-container-low p-4 rounded-[6px]">
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Debit Singapore dollar (SGD)</span>
+<div class="font-amount-md text-amount-md text-[#0F5560] tabular-nums mt-0.5">
+                SGD 14,000,000.00
+              </div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Account: OCBC-SG-SETTLE-04</span>
+</div>
+<div class="flex flex-col justify-center items-start md:items-center">
+<span class="font-label-sm text-label-sm text-outline block">Pre-agreed reference FX</span>
+<div class="font-headline-sm text-headline-sm text-primary tabular-nums mt-0.5">
+                1 SGD = 63.8420 INR
+              </div>
+<span class="font-body-sm text-body-sm text-outline">Deterministic fixing #843</span>
+</div>
+<div class="md:text-right">
+<span class="font-label-sm text-label-sm text-outline block">Credit Indian rupee (INR)</span>
+<div class="font-amount-md text-amount-md text-[#8A5A0B] tabular-nums mt-0.5">
+                INR 893,788,000.00
+              </div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Account: BOB-IN-SETTLE-11</span>
+</div>
+</div>
+<!-- Simplified Twin-Lane Settlement Rail for Ticket 2 -->
+<div class="space-y-1.5">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-outline">Escrow status</span>
+<span class="text-outline tabular-nums">Funds in bilateral lock</span>
+</div>
+<div class="h-5 w-full bg-surface-container-high rounded-none relative flex overflow-hidden">
+<div class="w-[50%] h-full bg-[#D9922B]" style="background-image: repeating-linear-gradient(45deg, #D9922B, #D9922B 4px, #ffffff 4px, #ffffff 8px);"></div>
+<div class="w-[2px] h-full bg-primary z-10"></div>
+<div class="w-[49%] h-full bg-surface-container-low"></div>
+</div>
+<div class="h-5 w-full bg-surface-container-high rounded-none relative flex overflow-hidden">
+<div class="w-[50%] h-full bg-[#167C8B]" style="background-image: repeating-linear-gradient(45deg, #167C8B, #167C8B 4px, #ffffff 4px, #ffffff 8px);"></div>
+<div class="w-[2px] h-full bg-primary z-10"></div>
+<div class="w-[49%] h-full bg-surface-container-low"></div>
+</div>
+</div>
+<!-- Action Buttons Ticket 2 -->
+<div class="flex items-center justify-between pt-2">
+<div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+<span>Key 1 applied by Head of Treasury Ops (M. Cheong, 14:15 UTC)</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-[38px] px-4 rounded-[6px] bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+                Review parameters
+              </button>
+<button class="h-[38px] px-5 rounded-[6px] bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-all" type="button">
+                Authorize transfer
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Audit, Hardware Token & Compliance Inspection Panel (4 Cols) -->
+<div class="xl:col-span-4 space-y-6">
+<!-- Hardware Security Token Module -->
+<div class="bg-surface-container-lowest rounded-[14px] p-5 shadow-sm space-y-4">
+<div class="flex items-center justify-between pb-3 bg-surface-container-low -mx-5 -mt-5 p-4 rounded-t-[14px]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">token</span>
+<span class="font-headline-sm text-headline-sm text-primary">Hardware token HSM slot</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container">Connected</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-outline">Device ID</span>
+<span class="font-amount-sm text-amount-sm text-on-surface">YUBI-ENT-SG-9941</span>
+</div>
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-outline">Certificate validity</span>
+<span class="text-secondary font-medium">Valid until 2026-11-30</span>
+</div>
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-outline">Cryptographic standard</span>
+<span class="text-on-surface">FIPS 140-3 Level 4 Suite-B</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-3.5 rounded-[6px] space-y-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-md text-label-md text-primary">PIN challenge armed</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              When executing "Authorize and commit settlement", touch the cryptographic sensor or confirm the dual-factor prompt.
+            </p>
+</div>
+</div>
+<!-- Compliance & Pre-Flight Checks Receipt -->
+<div class="bg-surface-container-lowest rounded-[14px] p-5 shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-primary">Regulatory pre-flight dossier</span>
+<span class="font-label-sm text-label-sm text-outline">AT-2025-0902</span>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<!-- MAS Notice 626 -->
+<div class="flex items-start gap-3 p-3 bg-surface-container-low rounded-[6px]">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">verified</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface block">MAS Notice 626 (AML / CFT)</span>
+<p class="text-on-surface-variant">Zero sanction hits across bilateral screening lists. Clean origin of collateral confirmed.</p>
+</div>
+</div>
+<!-- RBI PMLA Clearance -->
+<div class="flex items-start gap-3 p-3 bg-surface-container-low rounded-[6px]">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">verified</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface block">RBI PMLA &amp; FEMA compliance</span>
+<p class="text-on-surface-variant">Cross-border capital flow classified under trade account protocol INR-SG-T2.</p>
+</div>
+</div>
+<!-- Pre-funded Nostro/Vostro Check -->
+<div class="flex items-start gap-3 p-3 bg-surface-container-low rounded-[6px]">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">verified</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface block">Bilateral Nostro/Vostro balance pre-flight</span>
+<p class="text-on-surface-variant">Pre-funded escrow buffer verified: SGD 420.5M active reserve available.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Immutable Audit Trail Chain -->
+<div class="bg-surface-container-lowest rounded-[14px] p-5 shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-primary">Audit log receipts</span>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container px-2 py-0.5 rounded">Merkle verified</span>
+</div>
+<div class="space-y-3">
+<div class="p-2.5 bg-surface-container-low rounded-[6px] space-y-1">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-primary font-semibold">Epoch Commit #88920</span>
+<span class="text-outline">14:12:44 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                Hash: 0x8f0a3d4...918b8e0192 (Chief FX Dealer signature)
+              </p>
+</div>
+<div class="p-2.5 bg-surface-container-low rounded-[6px] space-y-1">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-primary font-semibold">Bilateral Escrow Lock</span>
+<span class="text-outline">14:10:04 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                Hash: 0x31a29f8...c1740924ea (Pre-funded reserve earmark)
+              </p>
+</div>
+<div class="p-2.5 bg-surface-container-low rounded-[6px] space-y-1">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-primary font-semibold">Trade Matching Engine</span>
+<span class="text-outline">14:02:10 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                Hash: 0x7e5b12c...aa940228d4 (MAS-RBI bilateral quote ticket)
+              </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Client-side Script -->
+<script>
+    (function() {
+      // Countdown Timer for Trade 2
+      let secondsRemaining = 6 * 60 + 18;
+      const clockElement = document.getElementById('countdown-clock');
+      
+      setInterval(function() {
+        if (secondsRemaining > 0) {
+          secondsRemaining--;
+          const mins = Math.floor(secondsRemaining / 60);
+          const secs = secondsRemaining % 60;
+          const formatted = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+          if (clockElement) {
+            clockElement.textContent = formatted + ' remaining before automatic release';
+          }
+        }
+      }, 1000);
+
+      // Dual-Key Authorization Execution Interaction
+      const commitBtn = document.getElementById('btn-authorize-commit');
+      const lensSgdDisc = document.getElementById('lens-sgd-disc');
+      const lensStatusText = document.getElementById('lens-status-text');
+      const key2Panel = document.getElementById('key-2-panel');
+      const key2Icon = document.getElementById('key-2-icon');
+      const key2IconBadge = document.getElementById('key-2-icon-badge');
+      const key2StatusPill = document.getElementById('key-2-status-pill');
+      const key2Desc = document.getElementById('key-2-desc');
+
+      if (commitBtn) {
+        commitBtn.addEventListener('click', function() {
+          // Visual transition to authorized & signed state
+          commitBtn.disabled = true;
+          commitBtn.classList.remove('bg-primary', 'hover:bg-primary-container');
+          commitBtn.classList.add('bg-secondary', 'cursor-default');
+          commitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">done_all</span><span>Settlement signed &amp; committed</span>';
+
+          // Overlap lens transition: dashed becomes solid and filled
+          if (lensSgdDisc) {
+            lensSgdDisc.classList.remove('border-dashed', 'border-2', 'bg-white');
+            lensSgdDisc.classList.add('bg-[#167C8B]', 'border-0');
+            const innerText = lensSgdDisc.querySelector('span');
+            if (innerText) {
+              innerText.classList.remove('text-[#0F5560]');
+              innerText.classList.add('text-white');
+            }
+          }
+          if (lensStatusText) {
+            lensStatusText.textContent = '2 of 2 committed (PvP final)';
+            lensStatusText.classList.add('text-secondary', 'font-semibold');
+          }
+
+          // Key 2 panel state change
+          if (key2Panel) {
+            key2Panel.classList.remove('bg-surface-container-high');
+            key2Panel.classList.add('bg-surface-container-low');
+          }
+          if (key2IconBadge) {
+            key2IconBadge.classList.remove('bg-outline', 'text-surface-container-lowest');
+            key2IconBadge.classList.add('bg-secondary', 'text-on-secondary');
+          }
+          if (key2Icon) {
+            key2Icon.textContent = 'check';
+          }
+          if (key2StatusPill) {
+            key2StatusPill.classList.remove('bg-surface-container', 'text-on-surface-variant');
+            key2StatusPill.classList.add('bg-secondary-container', 'text-secondary');
+            key2StatusPill.textContent = 'Signed & committed';
+          }
+          if (key2Desc) {
+            key2Desc.textContent = 'Authorized by Senior Treasury Officer (Y. K. Tan, 14:38 UTC)';
+          }
+        });
+      }
+
+      // Clarification & Reject interactive feedback
+      const rejectBtn = document.getElementById('btn-reject-proposal');
+      if (rejectBtn) {
+        rejectBtn.addEventListener('click', function() {
+          const confirmation = window.confirm('Are you sure you want to abort Trade #AT-2025-0902 and return locked collateral to counterparty accounts?');
+          if (confirmation) {
+            const ticket = document.getElementById('ticket-0902');
+            if (ticket) {
+              ticket.style.opacity = '0.5';
+              rejectBtn.textContent = 'Settlement proposal aborted';
+              rejectBtn.disabled = true;
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</div></main></div></body></html>

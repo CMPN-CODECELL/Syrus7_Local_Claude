@@ -1,0 +1,26 @@
+# Fabric
+network/organizations/
+network/channel-artifacts/
+network/system-genesis-block/
+network/_ref/
+*.block
+*.tar.gz
+**/*_sk
+**/*.pem
+**/keystore/
+
+# API
+api/node_modules/
+api/wallet/
+api/dist/
+
+# Go
+chaincode/bin/
+chaincode/*.test
+chaincode/coverage.out
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
