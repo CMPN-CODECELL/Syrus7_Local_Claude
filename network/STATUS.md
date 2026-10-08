@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | NET-01 | Environment doctor check (`make doctor`) | `make doctor` | - | DONE | `make doctor` -> SUCCESS: Environment prerequisites satisfied |
 | NET-02 | Cryptographic configuration (`network/crypto-config.yaml` & `generate-crypto.sh`) | `test -f network/crypto-config.yaml && grep -q 'EnableNodeOUs: true' network/crypto-config.yaml && grep -q 'Count: 2' network/crypto-config.yaml` | NET-01 | DONE | crypto-config.yaml and generate-crypto.sh validated with 5 orgs, NodeOUs, 2 users |
-| NET-03 | Channel genesis & participation config (`network/configtx.yaml` & `create-channel.sh`) | `test -f network/configtx.yaml && grep -q 'SettlementChannel' network/configtx.yaml && grep -q 'V2_5' network/configtx.yaml` | NET-02 | TODO | - |
+| NET-03 | Channel genesis & participation config (`network/configtx.yaml` & `create-channel.sh`) | `test -f network/configtx.yaml && grep -q 'SettlementChannel' network/configtx.yaml && grep -q 'V2_5' network/configtx.yaml` | NET-02 | DONE | configtx.yaml profile SettlementChannel and V2_5 capabilities verified |
 | NET-04 | Core consortium compose layout (`docker-compose.yml`) | `docker compose config \| grep -q 'peer0.rega' && docker compose config \| grep -q 'orderer.consortium'` | NET-03 | TODO | - |
 | NET-05 | Channel join & Anchor peer setup (`network/scripts/join-peers.sh` & `network/scripts/set-anchors.sh`) | `test -f network/scripts/join-peers.sh && test -f network/scripts/set-anchors.sh` | NET-04 | TODO | - |
 | NET-06 | Private data collections specification (`network/collections.json`) | `jq 'length' network/collections.json \| grep -q '^4$' && jq '.[].requiredPeerCount' network/collections.json \| grep -q '^0$'` | NET-03 | TODO | - |
