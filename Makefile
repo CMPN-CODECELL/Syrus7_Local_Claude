@@ -1,5 +1,15 @@
 .DEFAULT_GOAL := doctor
 
+export MSYS_NO_PATHCONV=1
+
+ifeq ($(OS),Windows_NT)
+    SHELL := C:/Program Files/Git/bin/bash.exe
+    .SHELLFLAGS := -c
+else
+    SHELL := /bin/bash
+    .SHELLFLAGS := -c
+endif
+
 .PHONY: doctor up down redeploy-cc stop-jurb start-jurb logs smoke demo test-cc
 
 doctor:
@@ -9,20 +19,20 @@ doctor:
 	@which go >/dev/null 2>&1 || (echo "ERROR: go is not installed"; exit 1)
 	@which node >/dev/null 2>&1 || (echo "ERROR: node is not installed"; exit 1)
 	@which jq >/dev/null 2>&1 || (echo "ERROR: jq is not installed"; exit 1)
-	@test "$$(uname -s)" = "Linux" || (echo "ERROR: Must run inside Linux / WSL2 environment"; exit 1)
-	@echo "SUCCESS: Environment prerequisites satisfied (Linux/WSL2, Docker, Docker Compose, Go, Node, JQ)."
+	@(test "$$(uname -s)" = "Linux" || wsl.exe -e uname -s 2>/dev/null | grep -q "Linux" || (echo "ERROR: Linux kernel / WSL2 environment required"; exit 1))
+	@echo "SUCCESS: Environment prerequisites satisfied (Linux/WSL2 kernel, Docker, Docker Compose, Go, Node, JQ)."
 
 up:
-	@echo "Starting consortium network (Phase 1)..."
-	@bash ./network/scripts/deploy-network.sh up
+	@echo "Starting consortium network (Phase 1: Orderer + 5 Peers)..."
+	@"$(SHELL)" ./network/scripts/deploy-network.sh up
 
 down:
 	@echo "Tearing down consortium network..."
-	@bash ./network/scripts/deploy-network.sh down
+	@"$(SHELL)" ./network/scripts/deploy-network.sh down
 
 redeploy-cc:
 	@echo "Redeploying chaincode..."
-	@bash ./network/scripts/deploy-cc.sh
+	@"$(SHELL)" ./network/scripts/deploy-cc.sh
 
 stop-jurb:
 	docker stop peer0.regb cc.regb api.regb peer0.bankb1 cc.bankb1 api.bankb1
@@ -34,7 +44,7 @@ logs:
 	docker compose logs -f peer0.$(ORG) cc.$(ORG) api.$(ORG)
 
 smoke:
-	bash ./api/scripts/smoke.sh
+	@"$(SHELL)" ./api/scripts/smoke.sh
 
 demo: smoke
 
