@@ -10,7 +10,7 @@ else
     .SHELLFLAGS := -c
 endif
 
-.PHONY: doctor up down redeploy-cc stop-jurb start-jurb logs smoke demo test-cc
+.PHONY: doctor up down redeploy-cc stop-jurb start-jurb up-app down-app logs smoke demo test-cc
 
 doctor:
 	@echo "Checking environment prerequisites..."
@@ -23,22 +23,43 @@ doctor:
 	@echo "SUCCESS: Environment prerequisites satisfied (Linux/WSL2 kernel, Docker, Docker Compose, Go, Node, JQ)."
 
 up:
-	@echo "Starting consortium network (Phase 1: Orderer + 5 Peers)..."
+	@echo "Starting consortium network and deploying CCAAS chaincode..."
 	@"$(SHELL)" ./network/scripts/deploy-network.sh up
 
 down:
-	@echo "Tearing down consortium network..."
+	@echo "Tearing down consortium network, CCAAS, and API containers..."
 	@"$(SHELL)" ./network/scripts/deploy-network.sh down
 
 redeploy-cc:
-	@echo "Redeploying chaincode..."
-	@"$(SHELL)" ./network/scripts/deploy-cc.sh
+	@echo "Redeploying chaincode with bumped sequence..."
+	@"$(SHELL)" ./network/scripts/redeploy-cc.sh
+
+up-app:
+	@echo "Preparing wallets and starting member node APIs..."
+	@"$(SHELL)" ./network/scripts/setup-wallets.sh
+	@if docker images settlement-api:local | grep -q "settlement-api"; then \
+		docker compose -f docker-compose-app.yml up -d; \
+	else \
+		echo "Notice: Image 'settlement-api:local' not found. Skipping API containers gracefully."; \
+	fi
+
+down-app:
+	@echo "Tearing down member node API containers..."
+	@docker compose -f docker-compose-app.yml down -v || true
 
 stop-jurb:
-	docker stop peer0.regb cc.regb api.regb peer0.bankb1 cc.bankb1 api.bankb1
+	@for c in peer0.regb cc.regb api.regb peer0.bankb1 cc.bankb1 api.bankb1; do \
+		if docker ps -a --format '{{.Names}}' | grep -q "^$$c$$"; then \
+			docker stop $$c; \
+		fi \
+	done
 
 start-jurb:
-	docker start peer0.regb cc.regb api.regb peer0.bankb1 cc.bankb1 api.bankb1
+	@for c in peer0.regb cc.regb api.regb peer0.bankb1 cc.bankb1 api.bankb1; do \
+		if docker ps -a --format '{{.Names}}' | grep -q "^$$c$$"; then \
+			docker start $$c; \
+		fi \
+	done
 
 logs:
 	docker compose logs -f peer0.$(ORG) cc.$(ORG) api.$(ORG)
