@@ -5,6 +5,7 @@ import { bootWithRetry, evaluate, submit, isReady, mapError } from './gateway.js
 import { getApprover2 } from './approver.js';
 import { newTradeId, newSalt } from './ids.js';
 import { startAutomation } from './automation.js';
+import path from 'node:path';
 
 const E = process.env;
 const log = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -372,6 +373,34 @@ app.post(
     });
   })
 );
+
+// --- ROLE-BASED ROOT & PAGE ISOLATION ---
+app.get('/', (req, res) => {
+  if (orgType === 'regulator') {
+    return res.sendFile(path.resolve('public/regulator.html'));
+  }
+  if (orgType === 'auditor') {
+    return res.sendFile(path.resolve('public/auditor.html'));
+  }
+  return res.sendFile(path.resolve('public/index.html'));
+});
+
+// Guard static pages: redirect non-applicable views per institution
+app.get(['/index.html', '/new-trade.html'], (req, res, next) => {
+  if (orgType === 'regulator') return res.redirect('/regulator.html');
+  if (orgType === 'auditor') return res.redirect('/auditor.html');
+  next();
+});
+
+app.get('/regulator.html', (req, res, next) => {
+  if (orgType !== 'regulator') return res.redirect('/');
+  next();
+});
+
+app.get('/auditor.html', (req, res, next) => {
+  if (orgType !== 'auditor') return res.redirect('/');
+  next();
+});
 
 // Static files
 app.use(express.static('public'));

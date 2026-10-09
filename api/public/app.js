@@ -153,10 +153,7 @@ function highlightActiveNode() {
     const port = a.getAttribute('data-port');
     if (port && currentHost) {
       try {
-        const u = new URL(a.href, window.location.href);
-        u.hostname = currentHost;
-        u.protocol = window.location.protocol;
-        a.href = u.toString();
+        a.href = `${window.location.protocol}//${currentHost}:${port}/`;
       } catch {}
     }
     if (port === currentPort) {
@@ -226,8 +223,6 @@ async function initSession() {
         opt.textContent = id;
         if (id === currentOperator) opt.selected = true;
         sel.appendChild(opt);
-      });
-
       sel.addEventListener('change', (e) => {
         currentOperator = e.target.value;
         localStorage.setItem('atomic_operator', currentOperator);
@@ -235,6 +230,57 @@ async function initSession() {
         refreshAllData();
       });
     });
+
+    // --- ROLE-BASED NAVIGATION ISOLATION ---
+    const navEl = document.querySelector('header nav');
+    if (navEl) {
+      const p = window.location.pathname;
+      if (currentOrg === 'banka1' || currentOrg === 'bankb1') {
+        const isDesk = p === '/' || p.endsWith('index.html');
+        const isNew = p.includes('new-trade');
+        const isTrade = p.includes('trade.html');
+        navEl.innerHTML = `
+          <a class="px-space-md py-1.5 rounded transition-colors ${isDesk ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/">Treasury Desk</a>
+          <a class="px-space-md py-1.5 rounded transition-colors ${isNew ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/new-trade.html">+ New Propose</a>
+          <a class="px-space-md py-1.5 rounded transition-colors ${isTrade ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/trade.html">Trade Detail</a>
+        `;
+      } else if (currentOrg === 'rega' || currentOrg === 'regb') {
+        const isReg = p.includes('regulator') || p === '/';
+        const isAudit = p.includes('trade.html');
+        navEl.innerHTML = `
+          <a class="px-space-md py-1.5 rounded transition-colors ${isReg ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/regulator.html">Regulator Console</a>
+          <a class="px-space-md py-1.5 rounded transition-colors ${isAudit ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/trade.html">Ledger Audit</a>
+        `;
+      } else if (currentOrg === 'auditor') {
+        const isAuditor = p.includes('auditor') || p === '/';
+        const isAudit = p.includes('trade.html');
+        navEl.innerHTML = `
+          <a class="px-space-md py-1.5 rounded transition-colors ${isAuditor ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/auditor.html">Auditor Portal</a>
+          <a class="px-space-md py-1.5 rounded transition-colors ${isAudit ? 'bg-primary text-on-primary font-bold' : 'text-on-primary-container hover:text-on-primary font-medium'} font-label-md" href="/trade.html">Trade Reconstruction</a>
+        `;
+      }
+    }
+
+    // Role-tailored New Trade ticket defaults
+    if (window.location.pathname.includes('new-trade.html')) {
+      const proposeForm = document.querySelector('form[data-action="propose"]');
+      if (proposeForm && !proposeForm.hasAttribute('data-initialized')) {
+        proposeForm.setAttribute('data-initialized', 'true');
+        if (currentOrg === 'bankb1') {
+          if (proposeForm.elements['ccyA']) proposeForm.elements['ccyA'].value = 'SGD';
+          if (proposeForm.elements['amountA']) proposeForm.elements['amountA'].value = '1600000';
+          if (proposeForm.elements['ccyB']) proposeForm.elements['ccyB'].value = 'INR';
+          if (proposeForm.elements['amountB']) proposeForm.elements['amountB'].value = '100000000';
+          if (proposeForm.elements['cparty']) proposeForm.elements['cparty'].value = 'BankA1MSP';
+        } else if (currentOrg === 'banka1') {
+          if (proposeForm.elements['ccyA']) proposeForm.elements['ccyA'].value = 'INR';
+          if (proposeForm.elements['amountA']) proposeForm.elements['amountA'].value = '100000000';
+          if (proposeForm.elements['ccyB']) proposeForm.elements['ccyB'].value = 'SGD';
+          if (proposeForm.elements['amountB']) proposeForm.elements['amountB'].value = '1600000';
+          if (proposeForm.elements['cparty']) proposeForm.elements['cparty'].value = 'BankB1MSP';
+        }
+      }
+    }
 
     // If on new-trade.html and connected to a non-bank supervisory node, render helpful banner
     if (window.location.pathname.includes('new-trade.html')) {

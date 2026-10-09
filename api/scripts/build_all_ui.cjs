@@ -58,10 +58,10 @@ const CONSORTIUM_BAR_HTML = `<!-- Consortium Multi-Node Quick Switcher Bar -->
       Consortium Nodes:
     </div>
     <div class="flex items-center gap-1.5" id="consortium-node-pills">
-      <a href="http://localhost:3001/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-amber-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3001">
+      <a href="http://localhost:3001/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-amber-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3001">
         🏛️ RegA <span class="text-[11px] text-white/50">(RBI :3001)</span>
       </a>
-      <a href="http://localhost:3002/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-cyan-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3002">
+      <a href="http://localhost:3002/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-cyan-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3002">
         🏛️ RegB <span class="text-[11px] text-white/50">(MAS :3002)</span>
       </a>
       <a href="http://localhost:3003/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-blue-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3003">
@@ -70,7 +70,7 @@ const CONSORTIUM_BAR_HTML = `<!-- Consortium Multi-Node Quick Switcher Bar -->
       <a href="http://localhost:3004/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-teal-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3004">
         🏦 Bank B1 <span class="text-[11px] text-white/50">(SG :3004)</span>
       </a>
-      <a href="http://localhost:3005/auditor.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-purple-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3005">
+      <a href="http://localhost:3005/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-purple-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3005">
         🔍 Auditor <span class="text-[11px] text-white/50">(:3005)</span>
       </a>
     </div>
@@ -136,6 +136,21 @@ function buildIndex() {
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
   </nav>`;
   html = html.slice(0, navStart) + newNav + html.slice(navEnd);
+
+  // Filter pills and header count
+  html = html.replace(
+    '<span class="px-2.5 py-0.5 text-xs font-amount-sm bg-surface-container text-primary font-medium rounded-full">4 active in corridor</span>',
+    '<span data-bind="open-trades-count" class="px-2.5 py-0.5 text-xs font-amount-sm bg-surface-container text-primary font-medium rounded-full">--</span>'
+  );
+  html = html.replace(
+    /<div class="inline-flex bg-\[#F3F5F4\] p-1 rounded-md border border-\[#D3DBD9\]">[\s\S]*?<\/div>\s*<\/div>/,
+    `<div class="inline-flex bg-[#F3F5F4] p-1 rounded-md border border-[#D3DBD9]" id="trades-filter-group">
+<button data-filter="all" class="px-3 py-1 font-label-md text-label-md bg-white text-primary rounded-[4px] border border-[#D3DBD9] shadow-xs font-bold" type="button">All trades</button>
+<button data-filter="pending" class="px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Pending commit</button>
+<button data-filter="settled" class="px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Settled</button>
+</div>
+</div>`
+  );
 
   // User badge
   const rightStart = html.indexOf('<div class="flex items-center gap-space-md">');
