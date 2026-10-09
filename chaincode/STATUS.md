@@ -20,27 +20,27 @@
 | CC-16 | Bookkeeping amountForLeg & SettleDebit (`bookkeeping.go`) | `cd chaincode && go test -v -run TestSettleDebit ./...` | CC-14 | TODO | - |
 | CC-17 | Bookkeeping CreditPayee with single collection write (`bookkeeping.go`) | `cd chaincode && go test -v -run TestCreditPayee ./...` | CC-16 | TODO | - |
 | CC-18 | Bookkeeping ReturnHold for cancelled/expired trades (`bookkeeping.go`) | `cd chaincode && go test -v -run TestReturnHold ./...` | CC-15, CC-16 | TODO | - |
-| CC-19 | CCAAS server entrypoint (`main.go`) | `cd chaincode && go build -v -o /dev/null .` | CC-05, CC-10, CC-14, CC-17, CC-18 | TODO | - |
-| CC-20 | CCAAS container Dockerfile (`Dockerfile`) | `docker build -t settlement-cc:candidate chaincode` | CC-19 | TODO | - |
-| CC-21 | Hard Rule 1: TestNoFloatsInAmounts (no float in non-test files) | `cd chaincode && go test -v -run TestNoFloatsInAmounts ./...` | CC-02, CC-19 | TODO | - |
-| CC-22 | Hard Rule 2: TestTimeOnlyFromTxTimestamp (no time.Now in logic) | `cd chaincode && go test -v -run TestTimeOnlyFromTxTimestamp ./...` | CC-05, CC-11 | TODO | - |
-| CC-23 | Hard Rule 3: TestRefusalCommits (refused ProposeTrade writes REFUSAL) | `cd chaincode && go test -v -run TestRefusalCommits ./...` | CC-11, CC-12 | TODO | - |
-| CC-24 | Hard Rule 4a: TestNoCreditBeforeSettled (CreditPayee rejects un-settled) | `cd chaincode && go test -v -run TestNoCreditBeforeSettled ./...` | CC-14, CC-17 | TODO | - |
-| CC-25 | Hard Rule 4b: TestNoReturnAfterSettled (ReturnHold rejects settled) | `cd chaincode && go test -v -run TestNoReturnAfterSettled ./...` | CC-14, CC-18 | TODO | - |
-| CC-26 | Hard Rule 5: TestBalancesNonNegative (fuzz 200 random ops >= 0) | `cd chaincode && go test -v -run TestBalancesNonNegative ./...` | CC-10, CC-12, CC-17, CC-18 | TODO | - |
-| CC-27 | Hard Rule 6: TestConservation (sum balances equals total supply) | `cd chaincode && go test -v -run TestConservation ./...` | CC-10, CC-12, CC-16, CC-17 | TODO | - |
-| CC-28 | Hard Rule 7: TestSaltRequired (ProposeTrade requires salt) | `cd chaincode && go test -v -run TestSaltRequired ./...` | CC-12, CC-13 | TODO | - |
-| CC-29 | Hard Rule 8: TestFreezeDoesNotBlockTerminal (terminal payout on frozen) | `cd chaincode && go test -v -run TestFreezeDoesNotBlockTerminal ./...` | CC-09, CC-17, CC-18 | TODO | - |
-| CC-30 | Hard Rule 9: TestSettleDoesNotRevalidateRules (halt after accept) | `cd chaincode && go test -v -run TestSettleDoesNotRevalidateRules ./...` | CC-08, CC-13, CC-14 | TODO | - |
-| CC-31 | Hard Rule 10: TestMintRespectsReserve (mint beyond reserve refused) | `cd chaincode && go test -v -run TestMintRespectsReserve ./...` | CC-07, CC-10 | TODO | - |
-| CC-32 | Hard Rule 11: TestSettleWritesOnlyPublic (Settle produces 0 private writes) | `cd chaincode && go test -v -run TestSettleWritesOnlyPublic ./...` | CC-14 | TODO | - |
-| CC-33 | Hard Rule 12: TestCreditWritesOnePrivateCollection (CreditPayee 1 coll) | `cd chaincode && go test -v -run TestCreditWritesOnePrivateCollection ./...` | CC-17 | TODO | - |
-| CC-34 | Matrix Row 1: TestRow1_NeverAccepted (expire restores proposer) | `cd chaincode && go test -v -run TestRow1_NeverAccepted ./...` | CC-12, CC-15, CC-18 | TODO | - |
-| CC-35 | Matrix Row 2: TestRow2_BothHeldNoSettle (cutoff expire restores both) | `cd chaincode && go test -v -run TestRow2_BothHeldNoSettle ./...` | CC-12, CC-13, CC-15, CC-18 | TODO | - |
-| CC-36 | Matrix Row 3: TestRow3_SettledThenCreditByPayeeOnly (payee credit) | `cd chaincode && go test -v -run TestRow3_SettledThenCreditByPayeeOnly ./...` | CC-14, CC-16, CC-17 | TODO | - |
-| CC-37 | Matrix Row 5: TestRow5_FreezeAfterSettle (settled credit succeeds) | `cd chaincode && go test -v -run TestRow5_FreezeAfterSettle ./...` | CC-09, CC-14, CC-17 | TODO | - |
-| CC-38 | Matrix Row 6: TestRow6_InsufficientSecondHold (refuse insufficient) | `cd chaincode && go test -v -run TestRow6_InsufficientSecondHold ./...` | CC-10, CC-12 | TODO | - |
-| CC-39 | Matrix Row 7: TestRow7_DuplicateRtgsRef (mint duplicate ref error) | `cd chaincode && go test -v -run TestRow7_DuplicateRtgsRef ./...` | CC-10 | TODO | - |
-| CC-40 | Matrix Row 8: TestRow8_MintBeyondReserve (mint beyond reserve refused) | `cd chaincode && go test -v -run TestRow8_MintBeyondReserve ./...` | CC-07, CC-10 | TODO | - |
-| CC-41 | Matrix Window: TestAcceptAfterWindow (accept past window error) | `cd chaincode && go test -v -run TestAcceptAfterWindow ./...` | CC-12, CC-13 | TODO | - |
-| CC-42 | Matrix Suite: Detail mismatch, Idempotent credit, Operating hours | `cd chaincode && go test -v -run "TestAcceptDetailMismatch\|TestIdempotentCredit\|TestRefusalOutsideHours" ./...` | CC-11, CC-13, CC-17 | TODO | - |
+| CC-19 | CCAAS server entrypoint and container Dockerfile (`main.go`, `Dockerfile`) | `cd chaincode && go build -v -o /dev/null .` | CC-05, CC-10, CC-14, CC-17, CC-18 | TODO | - |
+| CC-20 | Hard Rule 1: TestNoFloatsInAmounts (no float in non-test files) | `cd chaincode && go test -v -run TestNoFloatsInAmounts ./...` | CC-02, CC-19 | TODO | - |
+| CC-21 | Hard Rule 2: TestTimeOnlyFromTxTimestamp (no time.Now in logic) | `cd chaincode && go test -v -run TestTimeOnlyFromTxTimestamp ./...` | CC-05, CC-11, CC-14, CC-18 | TODO | - |
+| CC-22 | Hard Rule 3: TestRefusalCommits (refused ProposeTrade writes REFUSAL) | `cd chaincode && go test -v -run TestRefusalCommits ./...` | CC-11, CC-12 | TODO | - |
+| CC-23 | Hard Rule 4: TestTerminalSafety (4a NoCreditBeforeSettled & 4b NoReturnAfterSettled) | `cd chaincode && go test -v -run TestTerminalSafety ./...` | CC-14, CC-17, CC-18 | TODO | - |
+| CC-24 | Hard Rule 5: TestBalancesNonNegative (fuzz 200 random ops >= 0) | `cd chaincode && go test -v -run TestBalancesNonNegative ./...` | CC-10, CC-12, CC-17, CC-18 | TODO | - |
+| CC-25 | Hard Rule 6: TestConservation (sum balances equals total supply) | `cd chaincode && go test -v -run TestConservation ./...` | CC-10, CC-12, CC-16, CC-17 | TODO | - |
+| CC-26 | Hard Rule 7: TestSaltRequired (ProposeTrade requires salt) | `cd chaincode && go test -v -run TestSaltRequired ./...` | CC-12, CC-13 | TODO | - |
+| CC-27 | Hard Rule 8: TestFreezeDoesNotBlockTerminal (terminal payout on frozen) | `cd chaincode && go test -v -run TestFreezeDoesNotBlockTerminal ./...` | CC-09, CC-17, CC-18 | TODO | - |
+| CC-28 | Hard Rule 9: TestSettleDoesNotRevalidateRules (halt after accept) | `cd chaincode && go test -v -run TestSettleDoesNotRevalidateRules ./...` | CC-08, CC-13, CC-14 | TODO | - |
+| CC-29 | Hard Rule 10: TestMintRespectsReserve (mint beyond reserve refused) | `cd chaincode && go test -v -run TestMintRespectsReserve ./...` | CC-07, CC-10 | TODO | - |
+| CC-30 | Hard Rule 11: TestSettleWritesOnlyPublic (Settle produces 0 private writes) | `cd chaincode && go test -v -run TestSettleWritesOnlyPublic ./...` | CC-14 | TODO | - |
+| CC-31 | Hard Rule 12: TestCreditWritesOnePrivateCollection (CreditPayee 1 coll) | `cd chaincode && go test -v -run TestCreditWritesOnePrivateCollection ./...` | CC-17 | TODO | - |
+| CC-32 | Matrix Row 1: TestRow1_NeverAccepted (expire restores proposer) | `cd chaincode && go test -v -run TestRow1_NeverAccepted ./...` | CC-12, CC-15, CC-18 | TODO | - |
+| CC-33 | Matrix Row 2: TestRow2_BothHeldNoSettle (cutoff expire restores both) | `cd chaincode && go test -v -run TestRow2_BothHeldNoSettle ./...` | CC-12, CC-13, CC-15, CC-18 | TODO | - |
+| CC-34 | Matrix Row 3: TestRow3_SettledThenCreditByPayeeOnly (payee credit) | `cd chaincode && go test -v -run TestRow3_SettledThenCreditByPayeeOnly ./...` | CC-14, CC-16, CC-17 | TODO | - |
+| CC-35 | Matrix Row 5: TestRow5_FreezeAfterSettle (settled credit succeeds) | `cd chaincode && go test -v -run TestRow5_FreezeAfterSettle ./...` | CC-09, CC-14, CC-17 | TODO | - |
+| CC-36 | Matrix Row 6: TestRow6_InsufficientSecondHold (refuse insufficient) | `cd chaincode && go test -v -run TestRow6_InsufficientSecondHold ./...` | CC-10, CC-12 | TODO | - |
+| CC-37 | Matrix Row 7: TestRow7_DuplicateRtgsRef (mint duplicate ref error) | `cd chaincode && go test -v -run TestRow7_DuplicateRtgsRef ./...` | CC-10 | TODO | - |
+| CC-38 | Matrix Row 8: TestRow8_MintBeyondReserve (mint beyond reserve refused) | `cd chaincode && go test -v -run TestRow8_MintBeyondReserve ./...` | CC-07, CC-10 | TODO | - |
+| CC-39 | Matrix Window: TestAcceptAfterWindow (accept past window error) | `cd chaincode && go test -v -run TestAcceptAfterWindow ./...` | CC-12, CC-13 | TODO | - |
+| CC-40 | Matrix Detail: TestAcceptDetailMismatch (detail mismatch error) | `cd chaincode && go test -v -run TestAcceptDetailMismatch ./...` | CC-12, CC-13 | TODO | - |
+| CC-41 | Matrix Idempotency: TestIdempotentCredit (credit payee twice safe) | `cd chaincode && go test -v -run TestIdempotentCredit ./...` | CC-14, CC-17 | TODO | - |
+| CC-42 | Matrix Operating Hours: TestRefusalOutsideHours (refusal recorded outside hours) | `cd chaincode && go test -v -run TestRefusalOutsideHours ./...` | CC-11, CC-13 | TODO | - |
