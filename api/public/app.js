@@ -206,6 +206,12 @@ async function initSession() {
       el.textContent = currentCcy;
     });
 
+    document.querySelectorAll('[data-bind="reg-title"]').forEach(el => {
+      el.textContent = currentOrg === 'regb'
+        ? 'Regulator B supervisory console • Singapore dollar (SGD) currency issuer'
+        : 'Regulator A supervisory console • Indian rupee (INR) currency issuer';
+    });
+
     // Populate Identity selectors
     const savedOp = localStorage.getItem('atomic_operator');
     if (savedOp && me.identities.includes(savedOp)) {
