@@ -10,5 +10,5 @@
 | A8 | End-to-end regression smoke script (`api/scripts/smoke.sh`) | `make smoke` PASS for bootstrap + scenes 2, 3, 4, 5 | A5 | DONE | `make smoke` passed twice consecutively against live network covering bootstrap + scenes 1, 2, 3, 4, 5 including unilateral credit during JUR-B dark |
 | A6 | UI pages vendoring & structure | Copy 5 screens from ui-stitch/, vendor Tailwind to public/vendor/tailwind.js, add data hooks | A8 | DONE | 5 screens vendored (index, new-trade, trade, regulator, auditor) with Tailwind locally vendored, semantic data hooks, templates and forms |
 | A7 | Frontend logic (`public/app.js`) | Polling, formatting, toast alerts, action binding, end-to-end browser trade | A6 | DONE | All 5 screens served with HTTP 200; app.js binds /me, /accounts, /trades, /refusals, /reserve, /supply, /history; end-to-end propose->accept->settle->history verified live |
-| A9 | Demo-only shortcuts documentation in README.md | `grep -q "Demo-only shortcuts" README.md` | A7 | TODO | - |
+| A9 | Demo-only shortcuts documentation in README.md | `grep -q "Demo-only shortcuts" README.md` | A7 | DONE | `git grep "Demo-only shortcuts" README.md` matches; 7 architectural shortcuts documented in README.md §4 |
 
