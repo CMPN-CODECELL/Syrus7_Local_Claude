@@ -150,6 +150,12 @@ app.get(
 app.post(
   '/trades',
   h(async (req) => {
+    if (orgType !== 'bank') {
+      const e = new Error(`Forbidden: only commercial trading banks (Bank A1 or Bank B1) can propose trades. Current node is ${E.ORG} (${E.MSP_ID}). Please switch to Bank A1 (:3003) or Bank B1 (:3004).`);
+      e.status = 400;
+      throw e;
+    }
+
     const {
       ccyA,
       amountA,
@@ -216,6 +222,12 @@ app.post(
 app.post(
   '/trades/:id/accept',
   h(async (req) => {
+    if (orgType !== 'bank') {
+      const e = new Error(`Forbidden: only commercial trading banks (Bank A1 or Bank B1) can accept trades. Current node is ${E.ORG} (${E.MSP_ID}). Please switch to Bank B1 (:3004) or Bank A1 (:3003).`);
+      e.status = 400;
+      throw e;
+    }
+
     const body = req.body;
     const rebuilt = {
       tradeId: req.params.id,

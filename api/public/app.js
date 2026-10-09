@@ -236,6 +236,35 @@ async function initSession() {
       });
     });
 
+    // If on new-trade.html and connected to a non-bank supervisory node, render helpful banner
+    if (window.location.pathname.includes('new-trade.html')) {
+      const form = document.querySelector('form[data-action="propose"]');
+      if (form && currentOrg !== 'banka1' && currentOrg !== 'bankb1') {
+        let banner = document.getElementById('node-role-warning');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'node-role-warning';
+          banner.className = 'mb-6 p-4 bg-amber-500/15 border border-amber-500/40 rounded-xl text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs';
+          form.parentNode.insertBefore(banner, form);
+        }
+        const bankPort = currentOrg === 'regb' ? '3004' : '3003';
+        const bankName = currentOrg === 'regb' ? 'Bank B1 (Singapore Desk :3004)' : 'Bank A1 (Mumbai Desk :3003)';
+        banner.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="material-symbols-outlined text-[24px] text-amber-600 mt-0.5 sm:mt-0">info</span>
+            <div>
+              <div class="font-bold text-sm text-amber-900">Connected to Supervisory Node: ${orgLabels[me.org] || me.org}</div>
+              <p class="text-xs text-amber-800/90 mt-0.5">Central banks and auditors oversee reserves and rules; they do not trade commercial liquidity. Please switch to a commercial trading desk.</p>
+            </div>
+          </div>
+          <a href="${window.location.protocol}//${window.location.hostname}:${bankPort}/new-trade.html" class="px-4 py-2 bg-[#12263F] hover:bg-primary text-white text-xs font-bold rounded-lg shadow-xs whitespace-nowrap transition-all flex items-center justify-center gap-1.5 active:scale-95">
+            <span>Switch to ${bankName}</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        `;
+      }
+    }
+
   } catch (err) {
     console.error('Session init failed:', err);
   }
@@ -644,6 +673,13 @@ function initActions() {
     e.preventDefault();
 
     if (action === 'propose') {
+      if (currentOrg !== 'banka1' && currentOrg !== 'bankb1') {
+        const bankPort = currentOrg === 'regb' ? '3004' : '3003';
+        const bankName = currentOrg === 'regb' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)';
+        showToast(`Cannot propose from ${currentOrg}. Please switch to ${bankName} to execute trades.`, 'refused');
+        return;
+      }
+
       const fd = new FormData(form);
       const payload = {
         ccyA: fd.get('ccyA'),
@@ -694,6 +730,13 @@ function initActions() {
     }
 
     if (action === 'accept') {
+      if (currentOrg !== 'banka1' && currentOrg !== 'bankb1') {
+        const bankPort = currentOrg === 'rega' ? '3003' : '3004';
+        const bankName = currentOrg === 'rega' ? 'Bank A1 (:3003)' : 'Bank B1 (:3004)';
+        showToast(`Cannot accept from ${currentOrg}. Please switch to ${bankName} to accept trades.`, 'refused');
+        return;
+      }
+
       const fd = new FormData(form);
       const detailsRaw = fd.get('details');
       let details;
