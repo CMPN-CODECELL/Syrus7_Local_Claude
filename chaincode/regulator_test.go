@@ -296,5 +296,3 @@ func TestMint(t *testing.T) {
 	require.Equal(t, "REFUSED", resHalted.Status)
 	require.Equal(t, "JURISDICTION_HALTED", resHalted.ReasonCode)
 }
-
-

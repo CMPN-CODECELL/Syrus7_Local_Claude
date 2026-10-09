@@ -38,14 +38,14 @@ func TestRow1_NeverAccepted(t *testing.T) {
 	saltA := "0123456789abcdef0123456789abcdef"
 
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   amtA,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  amtA,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	db, _ := json.Marshal(detail)
 
@@ -127,14 +127,14 @@ func TestRow2_BothHeldNoSettle(t *testing.T) {
 	saltB := "fedcba9876543210fedcba9876543210"
 
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   amtA,
-		CcyB:      "SGD",
-		AmountB:   amtB,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  amtA,
+		CcyB:     "SGD",
+		AmountB:  amtB,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	db, _ := json.Marshal(detail)
 
@@ -371,14 +371,14 @@ func TestAcceptAfterWindow(t *testing.T) {
 	acceptBy := txTs + 100
 	cutoffAt := txTs + 200
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      "0123456789abcdef0123456789abcdef",
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     "0123456789abcdef0123456789abcdef",
 	}
 	db, _ := json.Marshal(detail)
 	fake.CallerMSP = "BankA1MSP"
@@ -420,14 +420,14 @@ func TestAcceptDetailMismatch(t *testing.T) {
 
 	tradeID := "T-MISMATCH"
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      "0123456789abcdef0123456789abcdef",
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     "0123456789abcdef0123456789abcdef",
 	}
 	db, _ := json.Marshal(detail)
 	fake.CallerMSP = "BankA1MSP"
@@ -515,14 +515,14 @@ func TestRefusalOutsideHours(t *testing.T) {
 	saltB := "fedcba9876543210fedcba9876543210"
 
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	db, _ := json.Marshal(detail)
 

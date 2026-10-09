@@ -24,16 +24,16 @@ import (
 
 // FakeStub implements an in-memory ledger stub for testing
 type FakeStub struct {
-	TxID                string
-	TxTimestamp         *timestamppb.Timestamp
-	PublicState         map[string][]byte
-	PrivateState        map[string]map[string][]byte // collection -> key -> value
-	ValidationParams    map[string][]byte            // key -> validation parameter (SBE)
-	Transient           map[string][]byte
-	CallerMSP           string
-	CallerCertSerial    string
+	TxID               string
+	TxTimestamp        *timestamppb.Timestamp
+	PublicState        map[string][]byte
+	PrivateState       map[string]map[string][]byte // collection -> key -> value
+	ValidationParams   map[string][]byte            // key -> validation parameter (SBE)
+	Transient          map[string][]byte
+	CallerMSP          string
+	CallerCertSerial   string
 	WrittenCollections []string
-	PrivateWriteLog     []PrivateWriteEntry
+	PrivateWriteLog    []PrivateWriteEntry
 }
 
 type PrivateWriteEntry struct {

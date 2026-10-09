@@ -166,14 +166,14 @@ func TestRefusalCommits(t *testing.T) {
 	salt := "0123456789abcdef0123456789abcdef"
 	tradeID := "T-REFUSE-COMMIT"
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   60000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      salt,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  60000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     salt,
 	}
 	detailBytes, _ := json.Marshal(detail)
 
@@ -244,14 +244,14 @@ func TestTerminalSafety(t *testing.T) {
 	saltB := "fedcba9876543210fedcba9876543210"
 	tradeID := "T-SAFETY"
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	detailBytes, _ := json.Marshal(detail)
 
@@ -508,13 +508,13 @@ func TestSaltRequired(t *testing.T) {
 
 	tradeID := "T-NO-SALT"
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
 	}
 	detailBytes, _ := json.Marshal(detail)
 
@@ -554,14 +554,14 @@ func TestFreezeDoesNotBlockTerminal(t *testing.T) {
 	tradeID2 := "T-FREEZE-RET"
 	salt := "0123456789abcdef0123456789abcdef"
 	detail := TradeDetail{
-		TradeID:   tradeID2,
-		CcyA:      "INR",
-		AmountA:   5000000,
-		CcyB:      "SGD",
-		AmountB:   100000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      salt,
+		TradeID:  tradeID2,
+		CcyA:     "INR",
+		AmountA:  5000000,
+		CcyB:     "SGD",
+		AmountB:  100000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     salt,
 	}
 	db, _ := json.Marshal(detail)
 	fake.CallerMSP = "BankA1MSP"
@@ -616,14 +616,14 @@ func TestSettleDoesNotRevalidateRules(t *testing.T) {
 	saltA := "0123456789abcdef0123456789abcdef"
 	saltB := "fedcba9876543210fedcba9876543210"
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	db, _ := json.Marshal(detail)
 
@@ -713,14 +713,14 @@ func TestSettleWritesOnlyPublic(t *testing.T) {
 	saltA := "0123456789abcdef0123456789abcdef"
 	saltB := "fedcba9876543210fedcba9876543210"
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   10000000,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  10000000,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	db, _ := json.Marshal(detail)
 

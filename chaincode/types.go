@@ -148,10 +148,10 @@ type Refusal struct {
 // Result represents the standardized contract return structure
 type Result struct {
 	Status      string `json:"status"` // OK | REFUSED
-	ReasonCode  string `json:"reasonCode,omitempty"`
-	RuleVersion int    `json:"ruleVersion,omitempty"`
+	ReasonCode  string `json:"reasonCode,omitempty" metadata:",optional"`
+	RuleVersion int    `json:"ruleVersion,omitempty" metadata:",optional"`
 	TxID        string `json:"txId"`
-	TradeID     string `json:"tradeId,omitempty"`
+	TradeID     string `json:"tradeId,omitempty" metadata:",optional"`
 }
 
 // TradeHistoryRecord represents an entry returned by GetTradeHistory
@@ -170,4 +170,3 @@ type TradeView struct {
 	LegB   *TradeLeg    `json:"legB"`
 	Settle *TradeSettle `json:"settle"`
 }
-

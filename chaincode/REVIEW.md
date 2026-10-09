@@ -19,3 +19,10 @@ This file documents every file:line in `chaincode/` that mutates a balance (`Ava
 | `chaincode/bookkeeping.go:258` | `acct.Available += amount` | Credits payee account using amount from recorded trade detail. |
 | `chaincode/bookkeeping.go:373-374` | `acct.Held -= hold.Amount; acct.Available += hold.Amount` | Restores held funds to payer on expired or cancelled. |
 
+## Post-freeze fixes
+
+### Fix 1: Decouple TradeDetail Salt from Hold Salt in ProposeTrade (SPEC §3)
+- **File/Line**: `chaincode/trade.go:96`
+- **Issue**: `ProposeTrade` mistakenly coupled `detail.Salt != salt` in the argument matching check. Per `docs/SPEC.md` §3, `TradeDetail.Salt` is the bilateral trade agreement salt (shared between proposer and counterparty so that `detailHash` matches on both sides), whereas transient `salt` is the party's own private hold salt (fresh per party and stored in `Hold.Salt`). Coupling them caused proposal rejection whenever `detail.Salt` differed from the transient hold salt.
+- **Fix**: Removed `|| detail.Salt != salt` from `ProposeTrade`'s argument-matching condition, while retaining all parameter comparisons (`TradeID`, `CcyA`, `AmountA`, `CcyB`, `AmountB`, `Cparty`) and checking `detail.Proposer == callerMSP`. Retained the 32-hex validation on transient `salt`. Verified `AcceptTrade` has no coupling between `detail.Salt` and transient `salt`. Added test `TestDetailSaltIndependentOfHoldSalt` in `trade_test.go`.
+

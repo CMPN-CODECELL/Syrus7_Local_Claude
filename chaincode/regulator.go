@@ -448,5 +448,3 @@ func (s *SmartContract) Mint(ctx contractapi.TransactionContextInterface, ccy, b
 		TxID:   stub.GetTxID(),
 	}, nil
 }
-
-

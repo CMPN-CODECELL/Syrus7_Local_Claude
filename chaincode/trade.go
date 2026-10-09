@@ -93,7 +93,7 @@ func (s *SmartContract) ProposeTrade(ctx contractapi.TransactionContextInterface
 		return nil, fmt.Errorf("ProposeTrade: caller %s does not match detail proposer %s", callerMSP, detail.Proposer)
 	}
 	if detail.TradeID != tradeID || detail.CcyA != ccyA || detail.AmountA != amtA ||
-		detail.CcyB != ccyB || detail.AmountB != amtB || detail.Cparty != cpartyMSP || detail.Salt != salt {
+		detail.CcyB != ccyB || detail.AmountB != amtB || detail.Cparty != cpartyMSP || detail.Proposer != callerMSP {
 		return nil, fmt.Errorf("ProposeTrade: arguments do not match detail fields")
 	}
 
@@ -652,6 +652,3 @@ func (s *SmartContract) ExpireTrade(ctx contractapi.TransactionContextInterface,
 		TradeID: tradeID,
 	}, nil
 }
-
-
-

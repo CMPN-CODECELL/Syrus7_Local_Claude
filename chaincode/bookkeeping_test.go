@@ -48,14 +48,14 @@ func setupSettledTrade(t *testing.T) (*SmartContract, *mockContext, *fakestub.Fa
 	cutoffAt := txTs + 200
 
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   amtA,
-		CcyB:      "SGD",
-		AmountB:   amtB,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  amtA,
+		CcyB:     "SGD",
+		AmountB:  amtB,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	detailBytes, _ := json.Marshal(detail)
 
@@ -147,14 +147,14 @@ func TestCreditPayee(t *testing.T) {
 	saltA := "11111111111111111111111111111111"
 	tradeIDUnsettled := "T-UNSETTLED"
 	detail := TradeDetail{
-		TradeID:   tradeIDUnsettled,
-		CcyA:      "INR",
-		AmountA:   1000000,
-		CcyB:      "SGD",
-		AmountB:   20000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeIDUnsettled,
+		CcyA:     "INR",
+		AmountA:  1000000,
+		CcyB:     "SGD",
+		AmountB:  20000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	detailBytes, _ := json.Marshal(detail)
 	fake.CallerMSP = "BankA1MSP"
@@ -260,14 +260,14 @@ func TestReturnHold(t *testing.T) {
 	saltA := "0123456789abcdef0123456789abcdef"
 	amtA := int64(10000000)
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   amtA,
-		CcyB:      "SGD",
-		AmountB:   200000,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  amtA,
+		CcyB:     "SGD",
+		AmountB:  200000,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
 	}
 	detailBytes, _ := json.Marshal(detail)
 

@@ -34,7 +34,8 @@ func TestProposeTrade(t *testing.T) {
 	require.NoError(t, err)
 
 	// 1. Valid ProposeTrade
-	salt := "0123456789abcdef0123456789abcdef"
+	detailSalt := "0123456789abcdef0123456789abcdef"
+	holdSalt := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	tradeID := "T-01"
 	amtA := int64(10000000)
 	amtB := int64(200000)
@@ -51,12 +52,12 @@ func TestProposeTrade(t *testing.T) {
 		Cparty:    "BankB1MSP",
 		FxRate:    "0.02",
 		Reference: "REF-001",
-		Salt:      salt,
+		Salt:      detailSalt,
 	}
 	detailBytes, _ := json.Marshal(detail)
 
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(salt)
+	fake.Transient["salt"] = []byte(holdSalt)
 	fake.Transient["detail"] = detailBytes
 
 	res, err := contract.ProposeTrade(ctx, tradeID, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
@@ -79,7 +80,7 @@ func TestProposeTrade(t *testing.T) {
 	require.NoError(t, json.Unmarshal(holdRaw, &hold))
 	require.Equal(t, "HELD", hold.Status)
 	require.Equal(t, amtA, hold.Amount)
-	require.Equal(t, salt, hold.Salt)
+	require.Equal(t, holdSalt, hold.Salt)
 
 	// Verify TradeDetail in implicit collection
 	detRaw, err := fake.GetPrivateData(ImplicitColl("BankA1MSP"), TradeDetailKey(tradeID))
@@ -131,14 +132,14 @@ func TestProposeTrade(t *testing.T) {
 	// 4. Refusal: Insufficient available balance -> REFUSED
 	tradeID2 := "T-03"
 	detail2 := TradeDetail{
-		TradeID:   tradeID2,
-		CcyA:      "INR",
-		AmountA:   45000000, // Available is only 40M
-		CcyB:      "SGD",
-		AmountB:   amtB,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      salt,
+		TradeID:  tradeID2,
+		CcyA:     "INR",
+		AmountA:  45000000, // Available is only 40M
+		CcyB:     "SGD",
+		AmountB:  amtB,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     detailSalt,
 	}
 	detail2Bytes, _ := json.Marshal(detail2)
 	fake.Transient["detail"] = detail2Bytes
@@ -187,8 +188,9 @@ func TestAcceptTrade(t *testing.T) {
 	require.NoError(t, err)
 
 	// Propose trade
-	saltA := "0123456789abcdef0123456789abcdef"
-	saltB := "fedcba9876543210fedcba9876543210"
+	detailSalt := "0123456789abcdef0123456789abcdef"
+	holdSaltA := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	holdSaltB := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	tradeID := "T-ACCEPT-1"
 	amtA := int64(10000000)
 	amtB := int64(200000)
@@ -205,12 +207,12 @@ func TestAcceptTrade(t *testing.T) {
 		Cparty:    "BankB1MSP",
 		FxRate:    "0.02",
 		Reference: "REF-001",
-		Salt:      saltA,
+		Salt:      detailSalt,
 	}
 	detailBytes, _ := json.Marshal(detail)
 
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = detailBytes
 
 	_, err = contract.ProposeTrade(ctx, tradeID, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
@@ -218,7 +220,7 @@ func TestAcceptTrade(t *testing.T) {
 
 	// 1. Valid AcceptTrade by BankB1MSP
 	fake.CallerMSP = "BankB1MSP"
-	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["salt"] = []byte(holdSaltB)
 	fake.Transient["detail"] = detailBytes
 
 	res, err := contract.AcceptTrade(ctx, tradeID)
@@ -255,7 +257,7 @@ func TestAcceptTrade(t *testing.T) {
 	require.NoError(t, json.Unmarshal(holdRaw, &hold))
 	require.Equal(t, "HELD", hold.Status)
 	require.Equal(t, amtB, hold.Amount)
-	require.Equal(t, saltB, hold.Salt)
+	require.Equal(t, holdSaltB, hold.Salt)
 
 	// 2. Precondition: Wrong caller on proposed trade
 	tradeID2 := "T-ACCEPT-2"
@@ -263,7 +265,7 @@ func TestAcceptTrade(t *testing.T) {
 	detail2.TradeID = tradeID2
 	detail2Bytes, _ := json.Marshal(detail2)
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = detail2Bytes
 	_, err = contract.ProposeTrade(ctx, tradeID2, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
 	require.NoError(t, err)
@@ -303,8 +305,9 @@ func TestSettle(t *testing.T) {
 	require.NoError(t, err)
 
 	// Propose and Accept trade
-	saltA := "0123456789abcdef0123456789abcdef"
-	saltB := "fedcba9876543210fedcba9876543210"
+	detailSalt := "0123456789abcdef0123456789abcdef"
+	holdSaltA := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	holdSaltB := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	tradeID := "T-SETTLE-1"
 	amtA := int64(10000000)
 	amtB := int64(200000)
@@ -312,25 +315,25 @@ func TestSettle(t *testing.T) {
 	cutoffAt := txTs + 200
 
 	detail := TradeDetail{
-		TradeID:   tradeID,
-		CcyA:      "INR",
-		AmountA:   amtA,
-		CcyB:      "SGD",
-		AmountB:   amtB,
-		Proposer:  "BankA1MSP",
-		Cparty:    "BankB1MSP",
-		Salt:      saltA,
+		TradeID:  tradeID,
+		CcyA:     "INR",
+		AmountA:  amtA,
+		CcyB:     "SGD",
+		AmountB:  amtB,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     detailSalt,
 	}
 	detailBytes, _ := json.Marshal(detail)
 
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = detailBytes
 	_, err = contract.ProposeTrade(ctx, tradeID, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
 	require.NoError(t, err)
 
 	fake.CallerMSP = "BankB1MSP"
-	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["salt"] = []byte(holdSaltB)
 	fake.Transient["detail"] = detailBytes
 	_, err = contract.AcceptTrade(ctx, tradeID)
 	require.NoError(t, err)
@@ -370,13 +373,13 @@ func TestSettle(t *testing.T) {
 	detail2Bytes, _ := json.Marshal(detail2)
 
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = detail2Bytes
 	_, err = contract.ProposeTrade(ctx, tradeID2, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
 	require.NoError(t, err)
 
 	fake.CallerMSP = "BankB1MSP"
-	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["salt"] = []byte(holdSaltB)
 	fake.Transient["detail"] = detail2Bytes
 	_, err = contract.AcceptTrade(ctx, tradeID2)
 	require.NoError(t, err)
@@ -416,8 +419,9 @@ func TestCancelExpire(t *testing.T) {
 	_, err = contract.Mint(ctx, "SGD", "BankB1MSP", "10000000", "RTGS-MINT-SGD")
 	require.NoError(t, err)
 
-	saltA := "0123456789abcdef0123456789abcdef"
-	saltB := "fedcba9876543210fedcba9876543210"
+	detailSalt := "0123456789abcdef0123456789abcdef"
+	holdSaltA := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	holdSaltB := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	amtA := int64(10000000)
 	amtB := int64(200000)
 	acceptBy := txTs + 100
@@ -433,11 +437,11 @@ func TestCancelExpire(t *testing.T) {
 		AmountB:  amtB,
 		Proposer: "BankA1MSP",
 		Cparty:   "BankB1MSP",
-		Salt:     saltA,
+		Salt:     detailSalt,
 	}
 	d1Bytes, _ := json.Marshal(detail1)
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = d1Bytes
 	_, err = contract.ProposeTrade(ctx, tradeID1, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
 	require.NoError(t, err)
@@ -469,7 +473,7 @@ func TestCancelExpire(t *testing.T) {
 	detail2.TradeID = tradeID2
 	d2Bytes, _ := json.Marshal(detail2)
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = d2Bytes
 	_, err = contract.ProposeTrade(ctx, tradeID2, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
 	require.NoError(t, err)
@@ -497,13 +501,13 @@ func TestCancelExpire(t *testing.T) {
 	detail3.TradeID = tradeID3
 	d3Bytes, _ := json.Marshal(detail3)
 	fake.CallerMSP = "BankA1MSP"
-	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["salt"] = []byte(holdSaltA)
 	fake.Transient["detail"] = d3Bytes
 	_, err = contract.ProposeTrade(ctx, tradeID3, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
 	require.NoError(t, err)
 
 	fake.CallerMSP = "BankB1MSP"
-	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["salt"] = []byte(holdSaltB)
 	fake.Transient["detail"] = d3Bytes
 	_, err = contract.AcceptTrade(ctx, tradeID3)
 	require.NoError(t, err)
@@ -525,5 +529,87 @@ func TestCancelExpire(t *testing.T) {
 	require.Equal(t, "EXPIRED", trade3.Status)
 }
 
+func TestDetailSaltIndependentOfHoldSalt(t *testing.T) {
+	fake := fakestub.NewFakeStub()
+	mockStub := &fakestub.MockChaincodeStub{FakeStub: fake}
+	ctx := &mockContext{stub: mockStub}
+	contract := &SmartContract{}
 
+	// Initialize ledger
+	_, err := contract.InitLedger(ctx)
+	require.NoError(t, err)
 
+	txTs := int64(86400*1000 + 16200)
+	fake.SetTxTimestamp(txTs)
+
+	// Setup funds for BankA1 and BankB1
+	fake.CallerMSP = "RegAMSP"
+	fake.Transient["approver2"] = []byte("approver-rega-sec")
+	_, err = contract.AttestReserve(ctx, "INR", "100000000", "STMT-INR")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "INR", "BankA1MSP", "50000000", "RTGS-MINT-INR")
+	require.NoError(t, err)
+
+	fake.CallerMSP = "RegBMSP"
+	fake.Transient["approver2"] = []byte("approver-regb-sec")
+	_, err = contract.AttestReserve(ctx, "SGD", "100000000", "STMT-SGD")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "SGD", "BankB1MSP", "10000000", "RTGS-MINT-SGD")
+	require.NoError(t, err)
+
+	tradeID := "T-INDEP-SALT"
+	detailSalt := "0123456789abcdef0123456789abcdef"
+	holdSaltA := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	holdSaltB := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	amtA := int64(10000000)
+	amtB := int64(200000)
+	acceptBy := txTs + 100
+	cutoffAt := txTs + 200
+
+	detail := TradeDetail{
+		TradeID:   tradeID,
+		CcyA:      "INR",
+		AmountA:   amtA,
+		CcyB:      "SGD",
+		AmountB:   amtB,
+		Proposer:  "BankA1MSP",
+		Cparty:    "BankB1MSP",
+		FxRate:    "0.02",
+		Reference: "REF-INDEP",
+		Salt:      detailSalt,
+	}
+	detailBytes, err := json.Marshal(detail)
+	require.NoError(t, err)
+
+	// ProposeTrade with detail.Salt="0123456789abcdef0123456789abcdef" and transient salt="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(holdSaltA)
+	fake.Transient["detail"] = detailBytes
+
+	resProp, err := contract.ProposeTrade(ctx, tradeID, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+	require.Equal(t, "OK", resProp.Status)
+
+	// Verify hold A stores holdSaltA
+	holdARaw, err := fake.GetPrivateData(CollName("INR", "BankA1MSP"), HoldKey("INR", tradeID))
+	require.NoError(t, err)
+	var holdA Hold
+	require.NoError(t, json.Unmarshal(holdARaw, &holdA))
+	require.Equal(t, holdSaltA, holdA.Salt)
+
+	// AcceptTrade by the counterparty with the same detail bytes and transient salt="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	fake.CallerMSP = "BankB1MSP"
+	fake.Transient["salt"] = []byte(holdSaltB)
+	fake.Transient["detail"] = detailBytes
+
+	resAcc, err := contract.AcceptTrade(ctx, tradeID)
+	require.NoError(t, err)
+	require.Equal(t, "OK", resAcc.Status)
+
+	// Verify hold B stores holdSaltB
+	holdBRaw, err := fake.GetPrivateData(CollName("SGD", "BankB1MSP"), HoldKey("SGD", tradeID))
+	require.NoError(t, err)
+	var holdB Hold
+	require.NoError(t, json.Unmarshal(holdBRaw, &holdB))
+	require.Equal(t, holdSaltB, holdB.Salt)
+}
