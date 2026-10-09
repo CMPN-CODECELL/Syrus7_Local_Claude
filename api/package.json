@@ -1,0 +1,21 @@
+{
+  "name": "settlement-api",
+  "version": "1.0.0",
+  "description": "Cross-border PvP settlement member node API",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.10.8",
+    "@hyperledger/fabric-gateway": "^1.5.1",
+    "express": "^4.19.2",
+    "pino": "^9.0.0",
+    "pino-http": "^10.0.0",
+    "ulid": "^2.3.0"
+  }
+}

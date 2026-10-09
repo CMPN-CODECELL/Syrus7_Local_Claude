@@ -1,0 +1,13 @@
+# STATUS.md — API Agent Deliverables & Verification Tracking
+
+| id | task | exit test | depends on | state | proof |
+|---|---|---|---|---|---|
+| A1 | Scaffold + Dockerfile | `docker build -t settlement-api:local api/` | - | DONE | `docker build -t settlement-api:local api/` succeeded with node:20-alpine and npm ci |
+| A2 | Gateway initialization (`src/gateway.js`) | `make up-app && docker logs api.banka1 \| grep "gateway ready"` | A1 | TODO | - |
+| A3 | Read routes (`src/index.js`) | `curl -s -H 'X-Operator: a1-trader' localhost:3003/accounts \| jq && curl -s -H 'X-Operator: a1-trader' localhost:3003/trades \| jq` | A2 | TODO | - |
+| A4 | Write routes & trade lifecycle | Propose, Accept, Settle, Credit curl sequence on live network | A3 | TODO | - |
+| A5 | Automation loop (`src/automation.js`) | Propose+accept via curl; auto-settled & all legs credited/debited <= 30s | A4 | TODO | - |
+| A6 | UI pages vendoring & structure | Copy 5 screens from ui-stitch/, vendor Tailwind to public/vendor/tailwind.js, add data hooks | A5 | TODO | - |
+| A7 | Frontend logic (`public/app.js`) | Polling, formatting, toast alerts, action binding, end-to-end browser trade | A6 | TODO | - |
+| A8 | End-to-end regression smoke script (`api/scripts/smoke.sh`) | `make smoke` PASS for bootstrap + scenes 2, 3, 4, 5 | A5, A7 | TODO | - |
+| A9 | Demo-only shortcuts documentation in README.md | `grep -q "Demo-only shortcuts" README.md` | A8 | TODO | - |
