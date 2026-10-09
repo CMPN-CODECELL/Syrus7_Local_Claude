@@ -388,4 +388,142 @@ func TestSettle(t *testing.T) {
 	require.Contains(t, err.Error(), "CUTOFF_PASSED")
 }
 
+func TestCancelExpire(t *testing.T) {
+	fake := fakestub.NewFakeStub()
+	mockStub := &fakestub.MockChaincodeStub{FakeStub: fake}
+	ctx := &mockContext{stub: mockStub}
+	contract := &SmartContract{}
+
+	// Initialize ledger
+	_, err := contract.InitLedger(ctx)
+	require.NoError(t, err)
+
+	txTs := int64(86400*1000 + 16200)
+	fake.SetTxTimestamp(txTs)
+
+	// Setup funds
+	fake.CallerMSP = "RegAMSP"
+	fake.Transient["approver2"] = []byte("approver-rega-sec")
+	_, err = contract.AttestReserve(ctx, "INR", "100000000", "STMT-INR")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "INR", "BankA1MSP", "50000000", "RTGS-MINT-INR")
+	require.NoError(t, err)
+
+	fake.CallerMSP = "RegBMSP"
+	fake.Transient["approver2"] = []byte("approver-regb-sec")
+	_, err = contract.AttestReserve(ctx, "SGD", "100000000", "STMT-SGD")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "SGD", "BankB1MSP", "10000000", "RTGS-MINT-SGD")
+	require.NoError(t, err)
+
+	saltA := "0123456789abcdef0123456789abcdef"
+	saltB := "fedcba9876543210fedcba9876543210"
+	amtA := int64(10000000)
+	amtB := int64(200000)
+	acceptBy := txTs + 100
+	cutoffAt := txTs + 200
+
+	// 1. Test CancelTrade
+	tradeID1 := "T-CANCEL-1"
+	detail1 := TradeDetail{
+		TradeID:  tradeID1,
+		CcyA:     "INR",
+		AmountA:  amtA,
+		CcyB:     "SGD",
+		AmountB:  amtB,
+		Proposer: "BankA1MSP",
+		Cparty:   "BankB1MSP",
+		Salt:     saltA,
+	}
+	d1Bytes, _ := json.Marshal(detail1)
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = d1Bytes
+	_, err = contract.ProposeTrade(ctx, tradeID1, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	// Non-proposer cannot cancel
+	fake.CallerMSP = "BankB1MSP"
+	_, err = contract.CancelTrade(ctx, tradeID1)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "not trade proposer")
+
+	// Proposer cancels
+	fake.CallerMSP = "BankA1MSP"
+	resCancel, err := contract.CancelTrade(ctx, tradeID1)
+	require.NoError(t, err)
+	require.Equal(t, "OK", resCancel.Status)
+
+	tradeRaw, _ := fake.GetState(TradeKey(tradeID1))
+	var trade1 Trade
+	_ = json.Unmarshal(tradeRaw, &trade1)
+	require.Equal(t, "CANCELLED", trade1.Status)
+
+	// Cannot cancel already cancelled
+	_, err = contract.CancelTrade(ctx, tradeID1)
+	require.Error(t, err)
+
+	// 2. Test ExpireTrade on PROPOSED trade when acceptBy passes
+	tradeID2 := "T-EXPIRE-PROPOSED"
+	detail2 := detail1
+	detail2.TradeID = tradeID2
+	d2Bytes, _ := json.Marshal(detail2)
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = d2Bytes
+	_, err = contract.ProposeTrade(ctx, tradeID2, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	// Cannot expire before window
+	_, err = contract.ExpireTrade(ctx, tradeID2)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "NOT_EXPIRABLE")
+
+	// Advance time >= acceptBy
+	fake.SetTxTimestamp(acceptBy + 1)
+	resExp1, err := contract.ExpireTrade(ctx, tradeID2)
+	require.NoError(t, err)
+	require.Equal(t, "OK", resExp1.Status)
+
+	tradeRaw2, _ := fake.GetState(TradeKey(tradeID2))
+	var trade2 Trade
+	_ = json.Unmarshal(tradeRaw2, &trade2)
+	require.Equal(t, "EXPIRED", trade2.Status)
+
+	// 3. Test ExpireTrade on ACCEPTED trade when cutoff passes
+	fake.SetTxTimestamp(txTs)
+	tradeID3 := "T-EXPIRE-ACCEPTED"
+	detail3 := detail1
+	detail3.TradeID = tradeID3
+	d3Bytes, _ := json.Marshal(detail3)
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = d3Bytes
+	_, err = contract.ProposeTrade(ctx, tradeID3, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	fake.CallerMSP = "BankB1MSP"
+	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["detail"] = d3Bytes
+	_, err = contract.AcceptTrade(ctx, tradeID3)
+	require.NoError(t, err)
+
+	// Cannot expire before cutoff
+	_, err = contract.ExpireTrade(ctx, tradeID3)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "NOT_EXPIRABLE")
+
+	// Advance time >= cutoffAt
+	fake.SetTxTimestamp(cutoffAt + 1)
+	resExp2, err := contract.ExpireTrade(ctx, tradeID3)
+	require.NoError(t, err)
+	require.Equal(t, "OK", resExp2.Status)
+
+	tradeRaw3, _ := fake.GetState(TradeKey(tradeID3))
+	var trade3 Trade
+	_ = json.Unmarshal(tradeRaw3, &trade3)
+	require.Equal(t, "EXPIRED", trade3.Status)
+}
+
+
 

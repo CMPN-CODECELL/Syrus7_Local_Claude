@@ -561,4 +561,97 @@ func (s *SmartContract) Settle(ctx contractapi.TransactionContextInterface, trad
 	}, nil
 }
 
+// CancelTrade allows the proposer to cancel a pending proposal
+func (s *SmartContract) CancelTrade(ctx contractapi.TransactionContextInterface, tradeID string) (*Result, error) {
+	stub := ctx.GetStub()
+
+	rawTrade, err := stub.GetState(TradeKey(tradeID))
+	if err != nil {
+		return nil, fmt.Errorf("CancelTrade: read trade: %w", err)
+	}
+	if len(rawTrade) == 0 {
+		return nil, fmt.Errorf("CancelTrade: trade %s not found", tradeID)
+	}
+
+	var trade Trade
+	if err := json.Unmarshal(rawTrade, &trade); err != nil {
+		return nil, fmt.Errorf("CancelTrade: unmarshal trade: %w", err)
+	}
+
+	// Precondition: status must be PROPOSED
+	if trade.Status != "PROPOSED" {
+		return nil, fmt.Errorf("CancelTrade: trade %s status is %s (expected PROPOSED)", tradeID, trade.Status)
+	}
+
+	// Precondition: caller must be trade proposer
+	callerMSP, err := getCallerMSP(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("CancelTrade: %w", err)
+	}
+	if callerMSP != trade.Proposer {
+		return nil, fmt.Errorf("CancelTrade: caller %s is not trade proposer %s", callerMSP, trade.Proposer)
+	}
+
+	trade.Status = "CANCELLED"
+	tradeBytes, err := json.Marshal(trade)
+	if err != nil {
+		return nil, fmt.Errorf("CancelTrade: marshal trade: %w", err)
+	}
+	if err := stub.PutState(TradeKey(tradeID), tradeBytes); err != nil {
+		return nil, fmt.Errorf("CancelTrade: put trade: %w", err)
+	}
+
+	return &Result{
+		Status:  "OK",
+		TxID:    stub.GetTxID(),
+		TradeID: tradeID,
+	}, nil
+}
+
+// ExpireTrade marks expired trades when acceptance or cutoff window has passed
+func (s *SmartContract) ExpireTrade(ctx contractapi.TransactionContextInterface, tradeID string) (*Result, error) {
+	stub := ctx.GetStub()
+
+	rawTrade, err := stub.GetState(TradeKey(tradeID))
+	if err != nil {
+		return nil, fmt.Errorf("ExpireTrade: read trade: %w", err)
+	}
+	if len(rawTrade) == 0 {
+		return nil, fmt.Errorf("ExpireTrade: trade %s not found", tradeID)
+	}
+
+	var trade Trade
+	if err := json.Unmarshal(rawTrade, &trade); err != nil {
+		return nil, fmt.Errorf("ExpireTrade: unmarshal trade: %w", err)
+	}
+
+	txTs, err := getTxTime(stub)
+	if err != nil {
+		return nil, fmt.Errorf("ExpireTrade: get timestamp: %w", err)
+	}
+
+	if trade.Status == "PROPOSED" && txTs >= trade.AcceptBy {
+		trade.Status = "EXPIRED"
+	} else if trade.Status == "ACCEPTED" && txTs >= trade.CutoffAt {
+		trade.Status = "EXPIRED"
+	} else {
+		return nil, fmt.Errorf("ExpireTrade: NOT_EXPIRABLE (status=%s, txTs=%d, acceptBy=%d, cutoffAt=%d)", trade.Status, txTs, trade.AcceptBy, trade.CutoffAt)
+	}
+
+	tradeBytes, err := json.Marshal(trade)
+	if err != nil {
+		return nil, fmt.Errorf("ExpireTrade: marshal trade: %w", err)
+	}
+	if err := stub.PutState(TradeKey(tradeID), tradeBytes); err != nil {
+		return nil, fmt.Errorf("ExpireTrade: put trade: %w", err)
+	}
+
+	return &Result{
+		Status:  "OK",
+		TxID:    stub.GetTxID(),
+		TradeID: tradeID,
+	}, nil
+}
+
+
 
