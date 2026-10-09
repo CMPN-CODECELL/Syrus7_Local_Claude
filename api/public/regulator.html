@@ -1,32 +1,107 @@
 <!DOCTYPE html>
 
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="/vendor/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"inverse-primary":"#b4c8e8","on-error-container":"#93000a","secondary-container":"#98edfd","background":"#f3fbf9","surface-dim":"#d4dcda","secondary-fixed":"#9fefff","tertiary-fixed":"#ffddb7","on-tertiary-fixed-variant":"#653e00","on-tertiary-fixed":"#2a1700","on-secondary-container":"#006d7b","surface-container":"#e8f0ed","surface-container-highest":"#dce4e2","secondary-fixed-dim":"#7ed3e4","outline":"#74777e","on-primary":"#ffffff","on-primary-fixed":"#061c35","surface-variant":"#dce4e2","on-secondary-fixed-variant":"#004e59","on-secondary":"#ffffff","inverse-surface":"#2a3231","on-surface":"#151d1c","on-tertiary-container":"#c17e15","on-error":"#ffffff","surface-container-lowest":"#ffffff","on-secondary-fixed":"#001f24","primary-fixed":"#d4e3ff","tertiary-container":"#382000","error":"#ba1a1a","surface-container-low":"#edf5f3","on-primary-fixed-variant":"#354862","outline-variant":"#c4c6ce","surface-container-high":"#e2eae8","error-container":"#ffdad6","surface-bright":"#f3fbf9","on-primary-container":"#7b8eac","on-surface-variant":"#44474d","on-tertiary":"#ffffff","primary":"#001126","surface-tint":"#4d5f7b","tertiary-fixed-dim":"#ffb95d","surface":"#f3fbf9","tertiary":"#1b0d00","primary-container":"#12263f","on-background":"#151d1c","secondary":"#006876","primary-fixed-dim":"#b4c8e8","inverse-on-surface":"#eaf2f0"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-lg":"1.5rem","margin-md":"1.5rem","space-md":"1rem","gutter":"1rem","gutter-md":"1.25rem","space-xs":"0.25rem","space-xl":"2.25rem","margin-lg":"2rem","space-lg":"1.5rem","space-sm":"0.5rem","margin":"1rem"},"fontFamily":{"headline-sm":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"headline-lg":["Space Grotesk"],"amount-sm":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"label-md":["Atkinson Hyperlegible Next"],"amount-md":["Space Grotesk"],"body-md":["Atkinson Hyperlegible Next"],"label-sm":["Atkinson Hyperlegible Next"],"headline-md":["Space Grotesk"],"body-sm":["Atkinson Hyperlegible Next"],"amount-lg":["Space Grotesk"]},"fontSize":{"headline-sm":["16px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"500"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"amount-sm":["14px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"500"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"16px","fontWeight":"600"}],"amount-md":["18px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"500"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"amount-lg":["28px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-primary-container text-on-primary border-b border-surface-dim/30 shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="h-16 w-full px-gutter-lg flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-md shrink-0"><div class="relative flex items-center w-8 h-5"><span class="w-5 h-5 rounded-full bg-[#d9922b] opacity-90 inline-block"></span><span class="w-5 h-5 rounded-full bg-[#167c8b] opacity-90 -ml-2 inline-block mix-blend-multiply"></span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-on-primary font-bold leading-none">AtomicBridge</span><span class="font-label-sm text-label-sm text-on-primary-container tracking-wider uppercase mt-space-xs">Sovereign PvP Rail</span></div></div><nav class="flex items-center gap-space-xs">
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/trade.html">Trade Detail</a>
-  <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md" href="/regulator.html">Regulator</a>
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
-</nav></div><div class="flex items-center gap-space-lg shrink-0">
-  <div class="flex items-center gap-space-md px-space-md py-1.5 bg-surface-container-highest/10 rounded-lg border border-surface-dim/20">
-    <div class="flex items-center gap-space-xs">
-      <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
-      <span class="font-label-sm text-label-sm text-on-primary font-semibold" data-bind="org-name">Regulator</span>
-      <span class="font-label-sm text-label-sm text-on-primary-container" data-bind="msp">RegAMSP</span>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+/* Global Readability and High-Contrast Typography */
+html { font-size: 16px; }
+table { font-size: 14px; }
+table th { font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0.03em; }
+table td { font-size: 14px !important; }
+input, select, textarea { font-size: 14px !important; }
+.node-pill { transition: all 0.15s ease; }
+.node-pill:hover { transform: translateY(-1px); }
+
+/* Live Balance Animation Pulses */
+@keyframes balanceCreditPulse {
+  0% { background-color: rgba(16, 185, 129, 0.45); transform: scale(1.05); }
+  50% { background-color: rgba(16, 185, 129, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+@keyframes balanceDebitPulse {
+  0% { background-color: rgba(245, 158, 11, 0.45); transform: scale(1.05); }
+  50% { background-color: rgba(245, 158, 11, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+.animate-balance-credit {
+  animation: balanceCreditPulse 2s ease-out;
+  border-radius: 4px;
+}
+.animate-balance-debit {
+  animation: balanceDebitPulse 2s ease-out;
+  border-radius: 4px;
+}
+</style><script src="/vendor/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"inverse-primary":"#b4c8e8","on-error-container":"#93000a","secondary-container":"#98edfd","background":"#f3fbf9","surface-dim":"#d4dcda","secondary-fixed":"#9fefff","tertiary-fixed":"#ffddb7","on-tertiary-fixed-variant":"#653e00","on-tertiary-fixed":"#2a1700","on-secondary-container":"#006d7b","surface-container":"#e8f0ed","surface-container-highest":"#dce4e2","secondary-fixed-dim":"#7ed3e4","outline":"#74777e","on-primary":"#ffffff","on-primary-fixed":"#061c35","surface-variant":"#dce4e2","on-secondary-fixed-variant":"#004e59","on-secondary":"#ffffff","inverse-surface":"#2a3231","on-surface":"#151d1c","on-tertiary-container":"#c17e15","on-error":"#ffffff","surface-container-lowest":"#ffffff","on-secondary-fixed":"#001f24","primary-fixed":"#d4e3ff","tertiary-container":"#382000","error":"#ba1a1a","surface-container-low":"#edf5f3","on-primary-fixed-variant":"#354862","outline-variant":"#c4c6ce","surface-container-high":"#e2eae8","error-container":"#ffdad6","surface-bright":"#f3fbf9","on-primary-container":"#7b8eac","on-surface-variant":"#44474d","on-tertiary":"#ffffff","primary":"#001126","surface-tint":"#4d5f7b","tertiary-fixed-dim":"#ffb95d","surface":"#f3fbf9","tertiary":"#1b0d00","primary-container":"#12263f","on-background":"#151d1c","secondary":"#006876","primary-fixed-dim":"#b4c8e8","inverse-on-surface":"#eaf2f0"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-lg":"1.5rem","margin-md":"1.5rem","space-md":"1rem","gutter":"1rem","gutter-md":"1.25rem","space-xs":"0.25rem","space-xl":"2.25rem","margin-lg":"2rem","space-lg":"1.5rem","space-sm":"0.5rem","margin":"1rem"},"fontFamily":{"headline-sm":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"headline-lg":["Space Grotesk"],"amount-sm":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"label-md":["Atkinson Hyperlegible Next"],"amount-md":["Space Grotesk"],"body-md":["Atkinson Hyperlegible Next"],"label-sm":["Atkinson Hyperlegible Next"],"headline-md":["Space Grotesk"],"body-sm":["Atkinson Hyperlegible Next"],"amount-lg":["Space Grotesk"]},"fontSize":{
+  "label-sm":["13px",{"lineHeight":"16px","fontWeight":"600"}],
+  "body-sm":["14px",{"lineHeight":"18px","fontWeight":"400"}],
+  "label-md":["15px",{"lineHeight":"20px","fontWeight":"600"}],
+  "body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],
+  "body-lg":["18px",{"lineHeight":"26px","fontWeight":"400"}],
+  "amount-sm":["16px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"600"}],
+  "amount-md":["20px",{"lineHeight":"26px","letterSpacing":"0em","fontWeight":"600"}],
+  "amount-lg":["30px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"700"}],
+  "headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"600"}],
+  "headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],
+  "headline-lg":["26px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"700"}],
+  "headline-xl":["34px",{"lineHeight":"42px","letterSpacing":"-0.02em","fontWeight":"700"}],
+  "headline-xl-mobile":["28px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}]
+}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased">
+<!-- Consortium Multi-Node Quick Switcher Bar -->
+<div id="consortium-bar" class="fixed top-8 left-0 right-0 h-8 bg-[#071320] text-slate-200 border-b border-white/10 px-4 flex items-center justify-between text-xs z-50 select-none shadow-md">
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-1.5 font-bold tracking-wider uppercase text-[11px] text-amber-400">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      Consortium Nodes:
     </div>
-    <span class="text-on-primary-container text-body-sm">|</span>
-    <span class="font-label-sm text-label-sm text-on-primary-fixed-variant bg-primary-fixed px-space-xs py-0.5 rounded font-bold" data-bind="jur-name">JUR-A</span>
+    <div class="flex items-center gap-1.5" id="consortium-node-pills">
+      <a href="http://localhost:3001/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-amber-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3001">
+        🏛️ RegA <span class="text-[11px] text-white/50">(RBI :3001)</span>
+      </a>
+      <a href="http://localhost:3002/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-cyan-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3002">
+        🏛️ RegB <span class="text-[11px] text-white/50">(MAS :3002)</span>
+      </a>
+      <a href="http://localhost:3003/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-blue-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3003">
+        🏦 Bank A1 <span class="text-[11px] text-white/50">(Mumbai :3003)</span>
+      </a>
+      <a href="http://localhost:3004/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-teal-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3004">
+        🏦 Bank B1 <span class="text-[11px] text-white/50">(SG :3004)</span>
+      </a>
+      <a href="http://localhost:3005/auditor.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-purple-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3005">
+        🔍 Auditor <span class="text-[11px] text-white/50">(:3005)</span>
+      </a>
+    </div>
   </div>
-  <div class="flex items-center gap-space-md pl-space-md border-l border-surface-dim/20">
-    <div class="flex flex-col text-right">
-      <span class="font-label-sm text-[10px] text-on-primary-container uppercase font-semibold">Active Operator</span>
-      <select data-role="identity" class="bg-primary text-on-primary text-xs rounded border border-outline/30 px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-secondary-fixed cursor-pointer"></select>
-    </div>
-    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-      <span class="material-symbols-outlined text-on-primary text-[18px]">gavel</span>
-    </div>
+  <div class="hidden sm:flex items-center gap-3 text-[11px] text-white/70 font-mono">
+    <span>Channel: <strong class="text-white">settlement</strong></span>
+    <span>•</span>
+    <span>Chaincode: <strong class="text-emerald-400">settlement-cc:local</strong></span>
   </div>
-</div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-lowest border-r border-surface-dim z-40 flex flex-col justify-between"><div class="p-space-md"><div class="pb-space-sm mb-space-sm border-b border-surface-dim"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Supervisory Controls</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-semibold border-l-2 border-primary-container"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 rounded transition-colors bg-surface-container-high text-on-surface font-semibold border-l-2 border-primary-container" data-path="regulator-console" href="#"><span class="material-symbols-outlined text-[18px]">policy</span>Sovereign Ledger Audit</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="inr-corridor-oversight" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span>PvP Commit Monitor</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="liquidity-buffers" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span>Reserve &amp; Escrow Caps</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compliance-dossiers" href="#"><span class="material-symbols-outlined text-[18px]">gavel</span>Counterparty Disputes</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="cryptographic-audit-trail" href="#"><span class="material-symbols-outlined text-[18px]">verified</span>Cryptographic Proofs</a></nav></div><div class="p-space-md border-t border-surface-dim bg-surface-container-low"><div class="flex flex-col gap-space-xs"><span class="font-label-sm text-label-sm text-outline">Jurisdiction Protocol</span><span class="font-body-sm text-body-sm text-on-surface font-semibold">RBI-MAS Bilateral Treaty v3.2</span><span class="font-label-sm text-label-sm text-secondary">Mutual Non-Repudiation Enforced</span></div></div></aside><div class="pl-64"><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+</div>
+<header class="fixed top-8 left-0 right-0 z-50 bg-primary-container text-on-primary border-b border-surface-dim/30 shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="h-16 w-full px-gutter-lg flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-md shrink-0"><div class="relative flex items-center w-8 h-5"><span class="w-5 h-5 rounded-full bg-[#d9922b] opacity-90 inline-block"></span><span class="w-5 h-5 rounded-full bg-[#167c8b] opacity-90 -ml-2 inline-block mix-blend-multiply"></span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-on-primary font-bold leading-none">AtomicBridge</span><span class="font-label-sm text-label-sm text-on-primary-container tracking-wider uppercase mt-space-xs">Sovereign PvP Rail</span></div></div><nav class="flex items-center gap-space-xs">
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/trade.html">Trade Detail</a>
+    <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/regulator.html">Regulator</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
+  </nav></div><div class="flex items-center gap-space-lg shrink-0">
+    <div class="flex items-center gap-space-md px-space-md py-1.5 bg-surface-container-highest/10 rounded-lg border border-surface-dim/20">
+      <div class="flex items-center gap-space-xs">
+        <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+        <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Regulator</span>
+        <span class="font-label-sm text-label-sm text-on-primary-container font-mono" data-bind="msp">RegAMSP</span>
+      </div>
+      <span class="text-on-primary-container text-body-sm">|</span>
+      <span class="font-label-sm text-label-sm text-on-primary-fixed-variant bg-primary-fixed px-space-xs py-0.5 rounded font-bold" data-bind="jur-name">JUR-A</span>
+    </div>
+    <div class="flex items-center gap-space-md pl-space-md border-l border-surface-dim/20">
+      <div class="flex flex-col text-right">
+        <span class="font-label-sm text-[11px] text-on-primary-container uppercase font-semibold">Active Operator</span>
+        <select data-role="identity" class="bg-primary text-on-primary text-xs rounded border border-outline/30 px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-secondary-fixed cursor-pointer font-mono"></select>
+      </div>
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary text-[18px]">gavel</span>
+      </div>
+    </div>
+  </div></div></header><aside class="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest border-r border-surface-dim z-40 flex flex-col justify-between"><div class="p-space-md"><div class="pb-space-sm mb-space-sm border-b border-surface-dim"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Supervisory Controls</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-semibold border-l-2 border-primary-container"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 rounded transition-colors bg-surface-container-high text-on-surface font-semibold border-l-2 border-primary-container" data-path="regulator-console" href="#"><span class="material-symbols-outlined text-[18px]">policy</span>Sovereign Ledger Audit</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="inr-corridor-oversight" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span>PvP Commit Monitor</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="liquidity-buffers" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span>Reserve &amp; Escrow Caps</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="compliance-dossiers" href="#"><span class="material-symbols-outlined text-[18px]">gavel</span>Counterparty Disputes</a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-path="cryptographic-audit-trail" href="#"><span class="material-symbols-outlined text-[18px]">verified</span>Cryptographic Proofs</a></nav></div><div class="p-space-md border-t border-surface-dim bg-surface-container-low"><div class="flex flex-col gap-space-xs"><span class="font-label-sm text-label-sm text-outline">Jurisdiction Protocol</span><span class="font-body-sm text-body-sm text-on-surface font-semibold">RBI-MAS Bilateral Treaty v3.2</span><span class="font-label-sm text-label-sm text-secondary">Mutual Non-Repudiation Enforced</span></div></div></aside><div class="pl-64"><main class="w-full pt-24 bg-background min-h-screen"><div class="flex flex-col w-full">
 <!-- Sovereign Context Subheader Bar -->
 <div class="w-full bg-[#FFFFFF] border-b border-[#D3DBD9] px-margin-lg py-space-md">
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
@@ -65,8 +140,8 @@
   <div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md pb-space-sm border-b border-[#F3F5F4]">
     <div>
       <div class="flex items-center gap-2">
-        <h2 class="font-headline-md text-headline-md text-[#12263F] font-medium">Reserve and supply oversight</h2>
-        <span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#12263F] text-white" data-bind="jur-badge">JUR-A</span>
+        <h2 class="font-headline-md text-headline-md text-[#12263F] font-bold">Reserve & Supply Solvency Oversight</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#12263F] text-white" data-bind="jur-badge">JUR-A</span>
       </div>
       <p class="font-body-md text-body-md text-[#7C8A96] mt-space-xs">
         Real-time audit balance between RTGS locked collateral vault and tokenised currency in circulation.
@@ -74,74 +149,73 @@
     </div>
     <div class="flex items-center gap-space-xs px-space-md py-1.5 bg-[#F3F5F4] border border-[#D3DBD9] rounded-[6px]">
       <span class="material-symbols-outlined text-[16px] text-[#8A5A0B]">verified</span>
-      <span class="font-label-sm text-label-sm text-[#8A5A0B]">Audited 1:1 parity verified • Fabric private collections</span>
+      <span class="font-label-sm text-label-sm text-[#8A5A0B] font-bold">Audited 1:1 parity verified • Fabric private collections</span>
     </div>
   </div>
 
-  <!-- Reserve & Supply Grid -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
     <div class="lg:col-span-8 flex flex-col gap-space-md">
       <!-- Track 1: RTGS Reserve -->
       <div class="flex flex-col gap-space-xs">
         <div class="flex justify-between items-center font-body-sm text-body-sm">
-          <span class="text-[#12263F] font-medium">RTGS reserve (Central Bank Attested Vault)</span>
-          <span class="font-amount-md text-amount-md text-[#8A5A0B] tabular-nums font-semibold" data-bind="reserve">₹ 0.00</span>
+          <span class="text-[#12263F] font-bold">Central Bank RTGS Reserve Vault</span>
+          <span class="font-amount-md text-amount-md text-[#8A5A0B] tabular-nums font-bold font-mono" data-bind="reserve">₹ 0.00</span>
         </div>
-        <div class="w-full h-7 bg-[#F3F5F4] border border-[#D3DBD9] flex items-center p-0.5 rounded">
+        <div class="w-full h-8 bg-[#F3F5F4] border border-[#D3DBD9] flex items-center p-0.5 rounded">
           <div class="h-full bg-[#D9922B] w-full transition-all duration-300 rounded-sm"></div>
         </div>
       </div>
       <!-- Track 2: Tokens in circulation -->
       <div class="flex flex-col gap-space-xs">
         <div class="flex justify-between items-center font-body-sm text-body-sm">
-          <span class="text-[#12263F] font-medium">Tokens in circulation (AtomicBridge Wholesale pool)</span>
-          <span class="font-amount-md text-amount-md text-[#8A5A0B] tabular-nums font-semibold" data-bind="supply">₹ 0.00</span>
+          <span class="text-[#12263F] font-bold">Wholesale Tokens in Circulation</span>
+          <span class="font-amount-md text-amount-md text-[#8A5A0B] tabular-nums font-bold font-mono" data-bind="supply">₹ 0.00</span>
         </div>
-        <div class="w-full h-7 bg-[#F3F5F4] border border-[#D3DBD9] flex items-center p-0.5 rounded">
+        <div class="w-full h-8 bg-[#F3F5F4] border border-[#D3DBD9] flex items-center p-0.5 rounded">
           <div class="h-full bg-[#167C8B] transition-all duration-300 rounded-sm" data-bind="reserve-bar" style="width: 0%;"></div>
         </div>
       </div>
     </div>
-    <!-- Parity Callout Indicator -->
+    <!-- Parity Callout -->
     <div class="lg:col-span-4 bg-[#F3F5F4] border border-[#D3DBD9] rounded-[8px] p-space-md flex flex-col justify-between h-full">
       <div class="flex items-center justify-between pb-space-sm border-b border-[#D3DBD9]">
-        <span class="font-label-sm text-label-sm text-[#7C8A96]">Available Headroom</span>
-        <span class="font-headline-sm text-headline-sm text-[#12263F] font-semibold tabular-nums" data-bind="headroom">₹ 0.00</span>
+        <span class="font-label-sm text-label-sm text-[#7C8A96] font-semibold">Available Headroom</span>
+        <span class="font-headline-sm text-headline-sm text-[#12263F] font-bold tabular-nums font-mono" data-bind="headroom">₹ 0.00</span>
       </div>
       <div class="py-space-sm">
         <div class="flex items-start gap-space-sm">
           <span class="material-symbols-outlined text-[20px] text-[#0F5560] shrink-0 mt-0.5">lock</span>
-          <p class="font-body-sm text-body-sm text-[#12263F]">
-            1:1 backing enforced on-chain. Headroom = RTGS Attested Balance − Total Minted Supply.
+          <p class="font-body-sm text-xs text-[#12263F]">
+            1:1 backing enforced deterministically by chaincode. Headroom = RTGS Balance − Minted Supply.
           </p>
         </div>
       </div>
-      <div class="pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-[#7C8A96]">
+      <div class="pt-space-xs flex items-center justify-between font-label-sm text-xs text-[#7C8A96]">
         <span>Currency: <strong class="text-primary font-mono" data-bind="reserve-ccy">INR</strong></span>
-        <span>Status: <strong class="text-secondary font-mono">ENFORCED</strong></span>
+        <span>Solvency: <strong class="text-emerald-700 font-mono font-bold">COLLATERALIZED</strong></span>
       </div>
     </div>
   </div>
 
-  <!-- Attestation Action Form -->
+  <!-- Attestation Form -->
   <form data-action="attest" class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] flex flex-col md:flex-row md:items-center justify-between gap-space-md">
     <div class="flex items-center gap-space-md">
       <div class="w-9 h-9 rounded bg-[#12263F] text-white flex items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-[20px]">account_balance</span>
       </div>
       <div>
-        <h4 class="font-label-md text-sm font-semibold text-[#12263F]">Attest Central Bank RTGS Balance</h4>
-        <p class="font-body-sm text-xs text-[#7C8A96]">Record off-chain RTGS balance to expand or verify sovereign minting headroom.</p>
+        <h4 class="font-label-md text-sm font-bold text-[#12263F]">Attest Central Bank RTGS Balance</h4>
+        <p class="font-body-sm text-xs text-[#7C8A96]">Publish new verified vault balance to expand sovereign issuance headroom.</p>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <select name="ccy" class="h-[36px] px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-semibold">
+      <select name="ccy" class="h-10 px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold">
         <option value="INR">INR</option>
         <option value="SGD">SGD</option>
       </select>
-      <input name="balance" type="text" placeholder="Balance in minor units (e.g. 50000000000)" class="h-[36px] px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono w-56" required />
-      <input name="statementRef" type="text" placeholder="Statement Ref (e.g. STMT-2026-001)" class="h-[36px] px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono w-48" required />
-      <button type="submit" class="h-[36px] px-4 bg-[#12263F] hover:bg-primary text-white text-xs font-semibold rounded active:scale-[0.99] transition-all">Attest Reserve</button>
+      <input name="balance" type="text" placeholder="Balance minor units (e.g. 50000000000)" class="h-10 px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono w-56 font-bold" required />
+      <input name="statementRef" type="text" placeholder="Statement Ref" class="h-10 px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono w-44" required />
+      <button type="submit" class="h-10 px-4 bg-[#12263F] hover:bg-primary text-white text-xs font-bold rounded shadow-xs active:scale-95 transition-all">Attest Reserve</button>
     </div>
   </form>
 </section><!-- Navigation Tabs -->
@@ -169,60 +243,54 @@
   <section class="lg:col-span-6 bg-[#FFFFFF] rounded-[14px] border border-[#D3DBD9] p-space-lg flex flex-col gap-space-lg shadow-sm">
     <div class="pb-space-sm border-b border-[#F3F5F4] flex justify-between items-center">
       <div>
-        <h3 class="font-headline-sm text-headline-sm text-[#12263F] font-semibold">Corridor operating parameters</h3>
+        <h3 class="font-headline-sm text-headline-sm text-[#12263F] font-bold">Corridor Operating Rules</h3>
         <p class="font-body-sm text-body-sm text-[#7C8A96] mt-space-xs">
           Smart-contract rules enforced during trade validation.
         </p>
       </div>
-      <div class="px-2.5 py-1 bg-surface-container-high rounded border border-outline-variant font-mono text-xs">
+      <div class="px-2.5 py-1 bg-surface-container-high rounded border border-outline-variant font-mono text-xs font-bold">
         Rule Version: <strong class="text-primary" data-bind="rules-version">1</strong>
       </div>
     </div>
 
     <!-- Rules Form (data-action="rules") -->
     <form data-action="rules" data-bind="rules" class="flex flex-col gap-space-md">
-      <!-- Operating Hours Section -->
       <div class="flex flex-col gap-space-sm">
-        <label class="font-label-sm text-label-sm text-[#12263F]">Settlement window & operating minutes (0 to 1440)</label>
+        <label class="font-label-sm text-xs text-[#12263F] font-bold">Operating Hours & Minutes (0 to 1440)</label>
         <div class="grid grid-cols-3 gap-space-sm">
           <div class="flex flex-col gap-space-xs">
-            <span class="font-body-sm text-xs text-[#7C8A96]">Start minute</span>
-            <input name="opStartMin" type="number" min="0" max="1440" class="h-[38px] px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm" value="0" required />
+            <span class="font-body-sm text-xs text-[#7C8A96] font-semibold">Start minute</span>
+            <input name="opStartMin" type="number" min="0" max="1440" class="h-10 px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm font-bold" value="0" required />
           </div>
           <div class="flex flex-col gap-space-xs">
-            <span class="font-body-sm text-xs text-[#7C8A96]">End minute</span>
-            <input name="opEndMin" type="number" min="0" max="1440" class="h-[38px] px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm" value="1440" required />
+            <span class="font-body-sm text-xs text-[#7C8A96] font-semibold">End minute</span>
+            <input name="opEndMin" type="number" min="0" max="1440" class="h-10 px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm font-bold" value="1440" required />
           </div>
           <div class="flex flex-col gap-space-xs">
-            <span class="font-body-sm text-xs text-[#7C8A96]">UTC offset (min)</span>
-            <input name="utcOffsetMin" type="number" class="h-[38px] px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm" value="330" required />
+            <span class="font-body-sm text-xs text-[#7C8A96] font-semibold">UTC offset (min)</span>
+            <input name="utcOffsetMin" type="number" class="h-10 px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm font-bold" value="330" required />
           </div>
         </div>
       </div>
 
-      <!-- Limits Section -->
       <div class="flex flex-col gap-space-md">
         <div class="flex flex-col gap-space-xs">
-          <label class="font-label-sm text-label-sm text-[#12263F]">Per-trade gross limit (minor units)</label>
-          <input name="maxTxAmount" type="text" class="h-[38px] px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm" value="100000000000" required />
-          <span class="font-body-sm text-xs text-[#7C8A96]">Max single transaction size permitted in this jurisdiction.</span>
+          <label class="font-label-sm text-xs text-[#12263F] font-bold">Per-trade gross limit (minor units)</label>
+          <input name="maxTxAmount" type="text" class="h-10 px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm font-bold" value="100000000000" required />
         </div>
         <div class="flex flex-col gap-space-xs">
-          <label class="font-label-sm text-label-sm text-[#12263F]">Max daily mint ceiling (minor units)</label>
-          <input name="maxDailyMint" type="text" class="h-[38px] px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm" value="500000000000" required />
-          <span class="font-body-sm text-xs text-[#7C8A96]">Total new collateral mint allowance per day.</span>
+          <label class="font-label-sm text-xs text-[#12263F] font-bold">Max daily mint ceiling (minor units)</label>
+          <input name="maxDailyMint" type="text" class="h-10 px-space-md bg-[#FFFFFF] border border-[#D3DBD9] rounded-[6px] font-mono text-sm font-bold" value="500000000000" required />
         </div>
-        <div class="flex items-center gap-3 pt-2">
+        <div class="flex items-center gap-3 pt-1">
           <input name="halted" id="rules-halted" type="checkbox" class="w-4 h-4 accent-[#B5413A] rounded cursor-pointer" />
-          <label for="rules-halted" class="font-label-md text-sm text-[#B5413A] font-semibold cursor-pointer">Circuit breaker: Emergency corridor halt</label>
+          <label for="rules-halted" class="font-label-md text-sm text-[#B5413A] font-bold cursor-pointer">Circuit breaker: Emergency corridor halt</label>
         </div>
       </div>
 
-      <div class="pt-2">
-        <button type="submit" class="w-full h-[38px] bg-[#12263F] hover:bg-primary text-white font-label-md text-xs font-semibold rounded-[6px] transition-all">
-          Update Regulatory Rules
-        </button>
-      </div>
+      <button type="submit" class="w-full h-10 bg-[#12263F] hover:bg-primary text-white font-bold text-xs rounded-[6px] shadow-xs active:scale-95 transition-all">
+        Update Regulatory Rules
+      </button>
     </form>
   </section>
 
@@ -231,50 +299,48 @@
     <!-- Mint Form -->
     <div class="bg-[#FFFFFF] rounded-[14px] border border-[#D3DBD9] p-space-lg flex flex-col gap-space-md shadow-sm">
       <div class="pb-space-sm border-b border-[#F3F5F4]">
-        <h3 class="font-headline-sm text-headline-sm text-[#12263F] font-semibold">Mint currency tokens</h3>
-        <p class="font-body-sm text-body-sm text-[#7C8A96] mt-space-xs">
-          Issue wholesale collateral tokens backed by verified RTGS deposits.
+        <h3 class="font-headline-sm text-headline-sm text-[#12263F] font-bold">Mint Wholesale Tokens</h3>
+        <p class="font-body-sm text-xs text-[#7C8A96] mt-space-xs">
+          Issue token collateral backed by verified RTGS deposits.
         </p>
       </div>
 
       <form data-action="mint" class="flex flex-col gap-space-sm">
         <div class="grid grid-cols-2 gap-space-sm">
           <div>
-            <label class="font-label-sm text-xs text-outline">Currency</label>
-            <select name="ccy" class="w-full h-[36px] px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono">
+            <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
+            <select name="ccy" class="w-full h-10 px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold">
               <option value="INR">INR</option>
               <option value="SGD">SGD</option>
             </select>
           </div>
           <div>
-            <label class="font-label-sm text-xs text-outline">Recipient Bank</label>
-            <select name="bank" class="w-full h-[36px] px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono">
+            <label class="font-label-sm text-xs text-outline font-semibold">Recipient Bank</label>
+            <select name="bank" class="w-full h-10 px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold">
               <option value="BankA1MSP">BankA1MSP (Bank A1)</option>
               <option value="BankB1MSP">BankB1MSP (Bank B1)</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="font-label-sm text-xs text-outline">Amount (minor units)</label>
-          <input name="amount" type="text" placeholder="e.g. 50000000000" class="w-full h-[36px] px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono" required />
+          <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
+          <input name="amount" type="text" placeholder="e.g. 50000000000" class="w-full h-10 px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold" required />
         </div>
         <div>
-          <label class="font-label-sm text-xs text-outline">Unique RTGS Reference</label>
-          <input name="rtgsRef" type="text" placeholder="e.g. RTGS-IN-2026-001" class="w-full h-[36px] px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono" required />
+          <label class="font-label-sm text-xs text-outline font-semibold">Unique RTGS Reference</label>
+          <input name="rtgsRef" type="text" placeholder="e.g. RTGS-IN-2026-001" class="w-full h-10 px-3 text-xs border border-[#D3DBD9] rounded bg-white font-mono" required />
         </div>
-        <div class="pt-1">
-          <button type="submit" class="w-full h-[38px] bg-[#0F5560] hover:opacity-90 text-white font-label-md text-xs font-semibold rounded-[6px] transition-all">
-            Mint Tokens to Bank Collection
-          </button>
-        </div>
+        <button type="submit" class="w-full h-10 bg-[#0F5560] hover:opacity-90 text-white font-bold text-xs rounded-[6px] shadow-xs active:scale-95 transition-all">
+          Mint Tokens to Bank Collection
+        </button>
       </form>
     </div>
 
     <!-- Freeze / Unfreeze Form -->
     <div class="bg-[#FFFFFF] rounded-[14px] border border-[#D3DBD9] p-space-lg flex flex-col gap-space-md shadow-sm">
       <div class="pb-space-sm border-b border-[#F3F5F4]">
-        <h3 class="font-headline-sm text-headline-sm text-[#12263F] font-semibold">Institutional freeze control</h3>
-        <p class="font-body-sm text-body-sm text-[#7C8A96] mt-space-xs">
+        <h3 class="font-headline-sm text-headline-sm text-[#12263F] font-bold">Institutional Freeze Control</h3>
+        <p class="font-body-sm text-xs text-[#7C8A96] mt-space-xs">
           Regulator sanctions or emergency lock on institutional account.
         </p>
       </div>
@@ -282,50 +348,41 @@
       <form data-action="freeze" class="flex flex-col gap-space-sm">
         <div class="grid grid-cols-2 gap-space-sm">
           <div>
-            <label class="font-label-sm text-xs text-outline">Currency</label>
-            <select name="ccy" class="w-full h-[36px] px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono">
+            <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
+            <select name="ccy" class="w-full h-10 px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold">
               <option value="INR">INR</option>
               <option value="SGD">SGD</option>
             </select>
           </div>
           <div>
-            <label class="font-label-sm text-xs text-outline">Target Bank</label>
-            <select name="bank" class="w-full h-[36px] px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono">
+            <label class="font-label-sm text-xs text-outline font-semibold">Target Bank</label>
+            <select name="bank" class="w-full h-10 px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold">
               <option value="BankA1MSP">BankA1MSP (Bank A1)</option>
               <option value="BankB1MSP">BankB1MSP (Bank B1)</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="font-label-sm text-xs text-outline">Action</label>
-          <select name="frozen" class="w-full h-[36px] px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono">
+          <label class="font-label-sm text-xs text-outline font-semibold">Action</label>
+          <select name="frozen" class="w-full h-10 px-2 text-xs border border-[#D3DBD9] rounded bg-white font-mono font-bold">
             <option value="true">Freeze Account (Halt Settlements)</option>
             <option value="false">Unfreeze Account (Restore Active Status)</option>
           </select>
         </div>
-        <div class="pt-1">
-          <button type="submit" class="w-full h-[38px] bg-[#B5413A] hover:opacity-90 text-white font-label-md text-xs font-semibold rounded-[6px] transition-all">
-            Apply Freeze Directive
-          </button>
-        </div>
+        <button type="submit" class="w-full h-10 bg-[#B5413A] hover:opacity-90 text-white font-bold text-xs rounded-[6px] shadow-xs active:scale-95 transition-all">
+          Apply Freeze Directive
+        </button>
       </form>
     </div>
   </section>
 </div><!-- Refusals Log: Committed Sovereign Violations -->
 <section class="bg-[#FFFFFF] rounded-[14px] border border-[#D3DBD9] overflow-hidden shadow-sm">
-  <div class="p-space-md border-b border-[#D3DBD9] flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-lowest">
-    <div class="space-y-0.5">
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-[#B5413A] text-[20px]">gavel</span>
-        <h3 class="font-headline-sm text-headline-sm text-primary">Sovereign Refusal Audit Log</h3>
-      </div>
-      <p class="font-body-sm text-body-sm text-on-surface-variant">
-        Permanent ledger records of pre-flight policy violations (committed REFUSAL~ keys).
-      </p>
+  <div class="p-space-md border-b border-[#D3DBD9] flex items-center justify-between bg-surface-container-lowest">
+    <div>
+      <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Sovereign Refusal Audit Log</h3>
+      <p class="font-body-sm text-xs text-on-surface-variant">Permanent ledger records of pre-flight policy violations</p>
     </div>
-    <div class="flex items-center gap-2 font-mono text-xs">
-      <span class="px-2 py-0.5 rounded bg-[#ffdad6] text-[#B5413A] font-semibold border border-[#B5413A]/30">Irrevocable On-Chain Audit</span>
-    </div>
+    <span class="px-2.5 py-1 rounded text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">Irrevocable On-Chain Audit</span>
   </div>
 
   <div class="overflow-x-auto w-full">
@@ -342,16 +399,15 @@
       </thead>
       <tbody class="divide-y divide-[#F3F5F4] text-xs font-mono">
         <template>
-          <tr class="hover:bg-[#ffdad6]/20 transition-colors">
-            <td class="py-2.5 px-space-md text-[#7C8A96]" data-bind="refusal-ts">-</td>
-            <td class="py-2.5 px-space-md font-bold text-[#B5413A]" data-bind="refusal-code">-</td>
-            <td class="py-2.5 px-space-md font-semibold text-primary" data-bind="refusal-jur">-</td>
-            <td class="py-2.5 px-space-md text-outline" data-bind="refusal-version">-</td>
-            <td class="py-2.5 px-space-md text-outline" data-bind="refusal-msp">-</td>
-            <td class="py-2.5 px-space-md font-semibold text-secondary" data-bind="refusal-trade">-</td>
+          <tr class="hover:bg-rose-50/50 transition-colors">
+            <td class="py-2.5 px-space-md text-slate-500" data-bind="refusal-ts">-</td>
+            <td class="py-2.5 px-space-md font-bold text-rose-700" data-bind="refusal-code">-</td>
+            <td class="py-2.5 px-space-md font-bold text-primary" data-bind="refusal-jur">-</td>
+            <td class="py-2.5 px-space-md text-slate-600" data-bind="refusal-version">-</td>
+            <td class="py-2.5 px-space-md text-slate-600" data-bind="refusal-msp">-</td>
+            <td class="py-2.5 px-space-md font-bold text-secondary" data-bind="refusal-trade">-</td>
           </tr>
         </template>
-        <!-- Mock rows removed; live rows rendered by app.js -->
       </tbody>
     </table>
   </div>

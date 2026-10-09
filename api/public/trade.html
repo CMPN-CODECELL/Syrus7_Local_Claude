@@ -2,29 +2,90 @@
 
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="/vendor/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed-dim":"#b4c8e8","tertiary-fixed-dim":"#ffb95d","on-error-container":"#93000a","secondary":"#006876","on-primary-fixed":"#061c35","outline-variant":"#c4c6ce","tertiary-fixed":"#ffddb7","surface":"#f3fbf9","on-secondary-fixed-variant":"#004e59","on-secondary-fixed":"#001f24","tertiary-container":"#382000","secondary-container":"#98edfd","on-primary":"#ffffff","secondary-fixed-dim":"#7ed3e4","on-primary-container":"#7b8eac","inverse-primary":"#b4c8e8","on-error":"#ffffff","on-tertiary-fixed-variant":"#653e00","surface-variant":"#dce4e2","surface-tint":"#4d5f7b","surface-bright":"#f3fbf9","primary-fixed":"#d4e3ff","surface-container-high":"#e2eae8","on-tertiary-container":"#c17e15","surface-container-highest":"#dce4e2","inverse-on-surface":"#eaf2f0","error-container":"#ffdad6","primary":"#001126","on-background":"#151d1c","error":"#ba1a1a","inverse-surface":"#2a3231","on-tertiary-fixed":"#2a1700","surface-container":"#e8f0ed","on-surface-variant":"#44474d","secondary-fixed":"#9fefff","surface-dim":"#d4dcda","background":"#f3fbf9","on-primary-fixed-variant":"#354862","on-secondary-container":"#006d7b","primary-container":"#12263f","surface-container-low":"#edf5f3","tertiary":"#1b0d00","surface-container-lowest":"#ffffff","on-tertiary":"#ffffff","on-surface":"#151d1c","outline":"#74777e","on-secondary":"#ffffff"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-md":"1rem","gutter":"1rem","space-xl":"2.25rem","margin-lg":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","space-lg":"1.5rem","gutter-lg":"1.5rem","gutter-md":"1.25rem","margin-md":"1.5rem"},fontFamily:{"label-md":["Atkinson Hyperlegible Next"],"body-md":["Atkinson Hyperlegible Next"],"headline-sm":["Space Grotesk"],"body-sm":["Atkinson Hyperlegible Next"],"amount-sm":["Space Grotesk"],"amount-md":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-sm":["Atkinson Hyperlegible Next"],"headline-xl":["Space Grotesk"],"amount-lg":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"]},fontSize:{"label-md":["13px",{lineHeight:"16px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-sm":["16px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"amount-sm":["14px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"500"}],"amount-md":["18px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-md":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"600"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"amount-lg":["28px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}]}}}};</script></head><body class="bg-background text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 h-16 bg-primary-container border-b border-on-primary-fixed-variant"><div class="h-16 w-full px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-sm"><div class="relative flex items-center w-7 h-5"><span class="w-4 h-4 rounded-full bg-[#D9922B] opacity-90 inline-block"></span><span class="w-4 h-4 rounded-full bg-[#167C8B] opacity-90 -ml-1.5 inline-block"></span></div><span class="font-headline-sm text-headline-sm text-on-primary tracking-tight font-medium">AtomicBridge</span><span class="font-label-sm text-label-sm text-on-primary-container px-space-xs py-0.5 rounded bg-primary">PvP</span></div><nav class="flex items-center gap-space-xs">
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
-  <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md" href="/trade.html">Trade Detail</a>
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
-  <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
-</nav></div><div class="flex items-center gap-space-md">
-  <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
-    <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
-    <span class="font-label-sm text-label-sm text-on-primary font-semibold" data-bind="org-name">Bank A1</span>
-    <span class="font-label-sm text-label-sm text-outline-variant" data-bind="msp">BankA1MSP</span>
-  </div>
-  <div class="h-6 w-px bg-on-primary-fixed-variant"></div>
-  <div class="flex items-center gap-space-sm">
-    <div class="text-right">
-      <div class="font-label-sm text-[10px] text-on-primary-container uppercase font-semibold">Active Operator</div>
-      <select data-role="identity" class="bg-primary text-on-primary text-xs rounded border border-outline/30 px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-secondary-fixed cursor-pointer"></select>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+/* Global Readability and High-Contrast Typography */
+html { font-size: 16px; }
+table { font-size: 14px; }
+table th { font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0.03em; }
+table td { font-size: 14px !important; }
+input, select, textarea { font-size: 14px !important; }
+.node-pill { transition: all 0.15s ease; }
+.node-pill:hover { transform: translateY(-1px); }
+
+/* Live Balance Animation Pulses */
+@keyframes balanceCreditPulse {
+  0% { background-color: rgba(16, 185, 129, 0.45); transform: scale(1.05); }
+  50% { background-color: rgba(16, 185, 129, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+@keyframes balanceDebitPulse {
+  0% { background-color: rgba(245, 158, 11, 0.45); transform: scale(1.05); }
+  50% { background-color: rgba(245, 158, 11, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+.animate-balance-credit {
+  animation: balanceCreditPulse 2s ease-out;
+  border-radius: 4px;
+}
+.animate-balance-debit {
+  animation: balanceDebitPulse 2s ease-out;
+  border-radius: 4px;
+}
+</style><script src="/vendor/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed-dim":"#b4c8e8","tertiary-fixed-dim":"#ffb95d","on-error-container":"#93000a","secondary":"#006876","on-primary-fixed":"#061c35","outline-variant":"#c4c6ce","tertiary-fixed":"#ffddb7","surface":"#f3fbf9","on-secondary-fixed-variant":"#004e59","on-secondary-fixed":"#001f24","tertiary-container":"#382000","secondary-container":"#98edfd","on-primary":"#ffffff","secondary-fixed-dim":"#7ed3e4","on-primary-container":"#7b8eac","inverse-primary":"#b4c8e8","on-error":"#ffffff","on-tertiary-fixed-variant":"#653e00","surface-variant":"#dce4e2","surface-tint":"#4d5f7b","surface-bright":"#f3fbf9","primary-fixed":"#d4e3ff","surface-container-high":"#e2eae8","on-tertiary-container":"#c17e15","surface-container-highest":"#dce4e2","inverse-on-surface":"#eaf2f0","error-container":"#ffdad6","primary":"#001126","on-background":"#151d1c","error":"#ba1a1a","inverse-surface":"#2a3231","on-tertiary-fixed":"#2a1700","surface-container":"#e8f0ed","on-surface-variant":"#44474d","secondary-fixed":"#9fefff","surface-dim":"#d4dcda","background":"#f3fbf9","on-primary-fixed-variant":"#354862","on-secondary-container":"#006d7b","primary-container":"#12263f","surface-container-low":"#edf5f3","tertiary":"#1b0d00","surface-container-lowest":"#ffffff","on-tertiary":"#ffffff","on-surface":"#151d1c","outline":"#74777e","on-secondary":"#ffffff"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-md":"1rem","gutter":"1rem","space-xl":"2.25rem","margin-lg":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","space-lg":"1.5rem","gutter-lg":"1.5rem","gutter-md":"1.25rem","margin-md":"1.5rem"},fontFamily:{"label-md":["Atkinson Hyperlegible Next"],"body-md":["Atkinson Hyperlegible Next"],"headline-sm":["Space Grotesk"],"body-sm":["Atkinson Hyperlegible Next"],"amount-sm":["Space Grotesk"],"amount-md":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-sm":["Atkinson Hyperlegible Next"],"headline-xl":["Space Grotesk"],"amount-lg":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"]},fontSize:{"label-md":["13px",{lineHeight:"16px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-sm":["16px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"amount-sm":["14px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"500"}],"amount-md":["18px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-md":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"600"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"amount-lg":["28px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}]}}}};</script></head><body class="bg-background text-on-surface antialiased">
+<!-- Consortium Multi-Node Quick Switcher Bar -->
+<div id="consortium-bar" class="fixed top-8 left-0 right-0 h-8 bg-[#071320] text-slate-200 border-b border-white/10 px-4 flex items-center justify-between text-xs z-50 select-none shadow-md">
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-1.5 font-bold tracking-wider uppercase text-[11px] text-amber-400">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      Consortium Nodes:
     </div>
-    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-      <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+    <div class="flex items-center gap-1.5" id="consortium-node-pills">
+      <a href="http://localhost:3001/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-amber-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3001">
+        🏛️ RegA <span class="text-[11px] text-white/50">(RBI :3001)</span>
+      </a>
+      <a href="http://localhost:3002/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-cyan-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3002">
+        🏛️ RegB <span class="text-[11px] text-white/50">(MAS :3002)</span>
+      </a>
+      <a href="http://localhost:3003/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-blue-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3003">
+        🏦 Bank A1 <span class="text-[11px] text-white/50">(Mumbai :3003)</span>
+      </a>
+      <a href="http://localhost:3004/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-teal-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3004">
+        🏦 Bank B1 <span class="text-[11px] text-white/50">(SG :3004)</span>
+      </a>
+      <a href="http://localhost:3005/auditor.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-purple-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3005">
+        🔍 Auditor <span class="text-[11px] text-white/50">(:3005)</span>
+      </a>
     </div>
   </div>
-</div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-lowest border-r border-surface-container-high z-40 flex flex-col justify-between py-space-md"><div class="px-space-md space-y-space-lg"><div class="px-space-xs"><div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-space-xs">Corridor settlement</div><div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded border border-surface-container"><span class="font-body-sm text-body-sm text-on-surface">INR Commit window</span><span class="font-amount-sm text-amount-sm text-secondary">04:12s</span></div></div><div class="space-y-space-xs"><div class="px-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Operational queues</div><nav class="space-y-1" data-active-classes="bg-surface-container text-on-surface font-semibold"><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-xs rounded bg-surface-container text-on-surface font-semibold" data-path="trades" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">sync_alt</span>Active settlements</span><span class="font-amount-sm text-amount-sm text-secondary px-1.5 rounded bg-surface-container-high">14</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="approvals" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">fact_check</span>Pending signoff</span><span class="font-amount-sm text-amount-sm text-on-tertiary-container px-1.5 rounded bg-surface-container-high">3</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="bilateral-audit" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">receipt_long</span>Ledger proofs</span><span class="font-label-sm text-label-sm text-outline">Sync</span></a></nav></div></div><div class="px-space-md space-y-space-xs"><div class="p-space-sm bg-surface-container-low rounded border border-surface-container text-left"><div class="font-label-sm text-label-sm text-outline">Cryptographic node</div><div class="font-body-sm text-body-sm text-on-surface flex items-center gap-space-xs mt-0.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span>IN-SG Rail 01 Verified</span></div></div></div></aside><div class="pl-64"><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+  <div class="hidden sm:flex items-center gap-3 text-[11px] text-white/70 font-mono">
+    <span>Channel: <strong class="text-white">settlement</strong></span>
+    <span>•</span>
+    <span>Chaincode: <strong class="text-emerald-400">settlement-cc:local</strong></span>
+  </div>
+</div>
+<header class="fixed top-8 left-0 right-0 z-50 h-16 bg-primary-container border-b border-on-primary-fixed-variant"><div class="h-16 w-full px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-sm"><div class="relative flex items-center w-7 h-5"><span class="w-4 h-4 rounded-full bg-[#D9922B] opacity-90 inline-block"></span><span class="w-4 h-4 rounded-full bg-[#167C8B] opacity-90 -ml-1.5 inline-block"></span></div><span class="font-headline-sm text-headline-sm text-on-primary tracking-tight font-medium">AtomicBridge</span><span class="font-label-sm text-label-sm text-on-primary-container px-space-xs py-0.5 rounded bg-primary">PvP</span></div><nav class="flex items-center gap-space-xs">
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
+    <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/trade.html">Trade Detail</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
+  </nav></div><div class="flex items-center gap-space-md">
+    <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
+      <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+      <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
+      <span class="font-label-sm text-label-sm text-outline-variant font-mono" data-bind="msp">BankA1MSP</span>
+    </div>
+    <div class="h-6 w-px bg-on-primary-fixed-variant"></div>
+    <div class="flex items-center gap-space-sm">
+      <div class="text-right">
+        <div class="font-label-sm text-[11px] text-on-primary-container uppercase font-semibold">Active Operator</div>
+        <select data-role="identity" class="bg-primary text-on-primary text-xs rounded border border-outline/30 px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-secondary-fixed cursor-pointer font-mono"></select>
+      </div>
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+      </div>
+    </div>
+  </div></div></header><aside class="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest border-r border-surface-container-high z-40 flex flex-col justify-between py-space-md"><div class="px-space-md space-y-space-lg"><div class="px-space-xs"><div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-space-xs">Corridor settlement</div><div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded border border-surface-container"><span class="font-body-sm text-body-sm text-on-surface">INR Commit window</span><span class="font-amount-sm text-amount-sm text-secondary">04:12s</span></div></div><div class="space-y-space-xs"><div class="px-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Operational queues</div><nav class="space-y-1" data-active-classes="bg-surface-container text-on-surface font-semibold"><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-xs rounded bg-surface-container text-on-surface font-semibold" data-path="trades" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">sync_alt</span>Active settlements</span><span class="font-amount-sm text-amount-sm text-secondary px-1.5 rounded bg-surface-container-high">14</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="approvals" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">fact_check</span>Pending signoff</span><span class="font-amount-sm text-amount-sm text-on-tertiary-container px-1.5 rounded bg-surface-container-high">3</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="bilateral-audit" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">receipt_long</span>Ledger proofs</span><span class="font-label-sm text-label-sm text-outline">Sync</span></a></nav></div></div><div class="px-space-md space-y-space-xs"><div class="p-space-sm bg-surface-container-low rounded border border-surface-container text-left"><div class="font-label-sm text-label-sm text-outline">Cryptographic node</div><div class="font-body-sm text-body-sm text-on-surface flex items-center gap-space-xs mt-0.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span>IN-SG Rail 01 Verified</span></div></div></div></aside><div class="pl-64"><main class="w-full pt-24 bg-surface min-h-screen"><div class="flex flex-col w-full">
 <!-- Hatch Pattern Definitions in inline SVG -->
 <svg class="sr-only" height="0" width="0">
 <defs>
@@ -59,63 +120,69 @@
 </div>
 <!-- Trade Header & Context Block -->
 <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] space-y-space-md shadow-sm">
-  <div class="flex flex-wrap items-center justify-between gap-space-md">
+  <div class="flex flex-wrap items-center justify-between gap-space-md border-b border-[#D3DBD9] pb-space-md">
     <div class="flex items-center gap-space-md">
       <div aria-hidden="true" class="relative flex items-center w-9 h-6 select-none">
         <span class="w-6 h-6 rounded-full bg-[#D9922B] opacity-95 inline-block"></span>
-        <span class="w-6 h-6 rounded-full bg-[#167C8B] opacity-95 -ml-3 inline-block"></span>
+        <span class="w-6 h-6 rounded-full bg-[#167C8B] opacity-95 -ml-2.5 inline-block mix-blend-multiply"></span>
       </div>
-      <div class="flex items-center gap-space-sm">
-        <span class="font-headline-md text-headline-md text-primary font-bold tracking-tight" data-bind="trade-id">T-1042</span>
-        <span data-bind="status" class="font-label-md text-xs px-2 py-0.5 rounded bg-surface-container text-primary font-bold uppercase">PROPOSED</span>
-        <span data-bind="in-transit" class="hidden font-label-md text-xs px-2 py-0.5 rounded bg-cyan-100 text-cyan-900 font-bold uppercase">IN TRANSIT</span>
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">Trade <span data-bind="trade-id" class="font-mono">T-1042</span></h1>
+          <span data-bind="trade-status" class="px-3 py-1 rounded-full font-mono font-bold text-xs bg-blue-100 text-blue-900 border border-blue-400">PROPOSED</span>
+        </div>
+        <p class="font-body-sm text-body-sm text-outline mt-0.5 font-mono">
+          <span data-bind="trade-proposer" class="text-[#8A5A0B] font-bold">BankA1MSP</span> &rarr; <span data-bind="trade-cparty" class="text-[#0F5560] font-bold">BankB1MSP</span> | FX Rate: <span data-bind="trade-fx-rate">0.016</span>
+        </p>
       </div>
     </div>
-    <!-- Countdowns -->
-    <div class="flex items-center gap-space-sm">
-      <div class="flex items-center gap-space-xs px-space-md py-1.5 rounded-[6px] bg-surface-container-low border border-[#D3DBD9]">
-        <span class="font-label-sm text-label-sm text-[#7C8A96]">Acceptance:</span>
-        <span data-bind="accept-countdown" class="font-amount-sm text-amount-sm text-primary font-medium tabular-nums">--</span>
-      </div>
-      <div class="flex items-center gap-space-xs px-space-md py-1.5 rounded-[6px] bg-surface-container-low border border-[#D3DBD9]">
-        <span class="font-label-sm text-label-sm text-[#7C8A96]">Cutoff:</span>
-        <span data-bind="cutoff-countdown" class="font-amount-sm text-amount-sm text-primary font-medium tabular-nums">--</span>
-      </div>
+
+    <!-- Lifecycle Action Buttons -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-action="settle" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1">
+        <span class="material-symbols-outlined text-[16px]">handshake</span><span>Settle (Public Endorsement)</span>
+      </button>
+      <button type="button" data-action="credit-b" class="px-3 py-2 bg-[#0F5560] hover:opacity-90 text-white rounded text-xs font-bold shadow-xs active:scale-95 transition-all">
+        Credit B (SGD)
+      </button>
+      <button type="button" data-action="credit-a" class="px-3 py-2 bg-[#8A5A0B] hover:opacity-90 text-white rounded text-xs font-bold shadow-xs active:scale-95 transition-all">
+        Credit A (INR)
+      </button>
+      <button type="button" data-action="debit-a" class="px-3 py-2 bg-white border border-[#D3DBD9] hover:bg-slate-50 text-slate-700 rounded text-xs font-bold">
+        Debit A
+      </button>
+      <button type="button" data-action="debit-b" class="px-3 py-2 bg-white border border-[#D3DBD9] hover:bg-slate-50 text-slate-700 rounded text-xs font-bold">
+        Debit B
+      </button>
+      <button type="button" data-action="expire" class="px-3 py-2 bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 rounded text-xs font-bold">
+        Expire
+      </button>
+      <button type="button" data-action="cancel" class="px-3 py-2 bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 rounded text-xs font-bold">
+        Cancel
+      </button>
     </div>
   </div>
 
-  <div class="space-y-space-xs pt-space-xs border-t border-[#D3DBD9]">
-    <div class="flex justify-between items-center flex-wrap gap-2">
-      <h1 class="font-headline-md text-primary tracking-tight">
-        <span data-bind="proposer" class="font-bold">Bank A1</span> sells <span data-bind="ccy-a">INR</span> to <span data-bind="cparty" class="font-bold">Bank B1</span> for <span data-bind="ccy-b">SGD</span>
-      </h1>
-      <span class="font-amount-sm text-outline tabular-nums">Agreed Rate: <strong data-bind="fxRate" class="text-primary font-semibold">0.016</strong></span>
-    </div>
-
-    <!-- Dual Leg Summary Card -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-      <div class="p-3 bg-[#F8FAF9] rounded border border-[#D3DBD9] flex justify-between items-center">
-        <div>
-          <div class="text-xs text-[#8A5A0B] font-bold uppercase">Leg A (<span data-bind="ccy-a">INR</span>)</div>
-          <div class="font-amount-md font-bold text-[#8A5A0B] tabular-nums" data-bind="amount-a">₹ 100,000,000.00</div>
-        </div>
-        <div class="text-right text-xs">
-          <div>Hold: <span data-bind="leg-a-hold" class="font-bold">HELD</span></div>
-          <div>Credit: <span data-bind="leg-a-credit" class="font-bold">NONE</span></div>
-        </div>
+  <!-- Bilateral Acceptance Area with Paste Button -->
+  <form data-action="accept" class="p-4 bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-2">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+        <span class="font-label-sm text-xs font-bold text-primary">Bilateral Counterparty Acceptance</span>
       </div>
-      <div class="p-3 bg-[#F8FAF9] rounded border border-[#D3DBD9] flex justify-between items-center">
-        <div>
-          <div class="text-xs text-[#0F5560] font-bold uppercase">Leg B (<span data-bind="ccy-b">SGD</span>)</div>
-          <div class="font-amount-md font-bold text-[#0F5560] tabular-nums" data-bind="amount-b">S$ 1,600,000.00</div>
-        </div>
-        <div class="text-right text-xs">
-          <div>Hold: <span data-bind="leg-b-hold" class="font-bold">NONE</span></div>
-          <div>Credit: <span data-bind="leg-b-credit" class="font-bold">NONE</span></div>
-        </div>
-      </div>
+      <button type="button" data-action="paste-clipboard" class="px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-[#D3DBD9] rounded text-xs font-bold flex items-center gap-1 shadow-2xs">
+        <span class="material-symbols-outlined text-[15px]">content_paste</span>
+        <span>Paste from Clipboard</span>
+      </button>
     </div>
-  </div>
+    <textarea name="details" rows="3" placeholder="Paste bilateral TradeDetail JSON (including secret agreement salt) here to accept..." class="w-full p-2.5 bg-white border border-[#D3DBD9] rounded text-xs font-mono select-all focus:outline-none focus:ring-1 focus:ring-secondary-fixed" required></textarea>
+    <div class="flex justify-end">
+      <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-container text-white font-bold text-xs rounded shadow-xs active:scale-95 transition-all flex items-center gap-1">
+        <span class="material-symbols-outlined text-[16px]">check_circle</span>
+        <span>Accept Trade & Place Counterparty Hold</span>
+      </button>
+    </div>
+  </form>
 </div>
 <!-- Signature Large Twin-Lane Settlement Rail Panel -->
 <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] space-y-space-lg">
@@ -244,59 +311,6 @@
 </div>
 </div>
 </div>
-
-<!-- Action Controls & Counterparty Acceptance -->
-<div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] space-y-space-md shadow-sm mb-6">
-  <div class="flex items-center justify-between border-b border-[#D3DBD9] pb-3">
-    <h3 class="font-headline-sm text-primary font-semibold">Trade Lifecycle Actions</h3>
-    <span class="text-xs text-outline">Bilateral Protocol Operations</span>
-  </div>
-
-  <!-- Counterparty Accept Box -->
-  <div data-bind="accept-panel" class="p-4 bg-emerald-50/70 rounded-[10px] border border-emerald-300 flex flex-col gap-3">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-emerald-800 text-[18px]">handshake</span>
-        <span class="font-label-md font-bold text-emerald-950">Counterparty Acceptance (Bank B1)</span>
-      </div>
-      <span class="text-xs text-emerald-800">Places matching hold on Leg B</span>
-    </div>
-    <p class="text-xs text-emerald-900">
-      If you are the counterparty, paste the proposer's full TradeDetail JSON (including bilateral agreement salt) below to execute bilateral lock:
-    </p>
-    <textarea name="details" placeholder='Paste bilateral TradeDetail JSON (including salt)...' class="w-full h-24 p-2.5 font-mono text-xs bg-white border border-emerald-300 rounded-[6px] text-slate-900 focus:outline-none"></textarea>
-    <div class="flex justify-end">
-      <button type="button" data-action="accept" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer shadow-xs">
-        Accept Trade & Place Hold
-      </button>
-    </div>
-  </div>
-
-  <!-- Operational Action Buttons -->
-  <div class="flex flex-wrap items-center gap-3 pt-2">
-    <button type="button" data-action="settle" class="px-4 py-2 bg-primary hover:bg-primary-container text-white font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer shadow-xs">
-      Settle Trade (Both Regulators)
-    </button>
-    <button type="button" data-action="credit-a" class="px-3.5 py-2 bg-teal-50 border border-teal-300 text-teal-900 hover:bg-teal-100 font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer">
-      Credit Payee Leg A
-    </button>
-    <button type="button" data-action="credit-b" class="px-3.5 py-2 bg-teal-50 border border-teal-300 text-teal-900 hover:bg-teal-100 font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer">
-      Credit Payee Leg B
-    </button>
-    <button type="button" data-action="debit-a" class="px-3.5 py-2 bg-slate-50 border border-slate-300 text-slate-800 hover:bg-slate-100 font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer">
-      Debit Payer Leg A
-    </button>
-    <button type="button" data-action="debit-b" class="px-3.5 py-2 bg-slate-50 border border-slate-300 text-slate-800 hover:bg-slate-100 font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer">
-      Debit Payer Leg B
-    </button>
-    <button type="button" data-action="expire" class="px-3.5 py-2 bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer">
-      Expire Trade
-    </button>
-    <button type="button" data-action="cancel" class="px-3.5 py-2 bg-red-50 border border-red-300 text-red-900 hover:bg-red-100 font-label-md text-xs font-semibold rounded-[6px] transition-colors cursor-pointer">
-      Cancel Proposal
-    </button>
-  </div>
-</div>
 <!-- Lower Two-Column Grid: Safety Determinism & Ledger Verification -->
 <div class="grid grid-cols-2 gap-space-lg">
 <!-- Column 1: If Something Goes Wrong -->
@@ -335,29 +349,51 @@
 <span class="font-label-sm text-label-sm text-outline">as of block 413</span>
 </div>
 <p class="font-body-sm text-body-sm text-outline mb-space-md">Real-time immutable state sequence for trade T-1042.</p>
-
-<!-- Dynamic Ledger History -->
-<div data-list="history" class="space-y-0 divide-y divide-[#D3DBD9]">
-  <div data-empty="history" class="py-6 text-center text-outline text-xs">
-    No immutable ledger history records yet.
-  </div>
-  <template>
-    <div class="flex gap-space-md py-3 first:pt-0">
-      <div class="flex flex-col items-center">
-        <div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center font-label-sm text-[11px] text-on-primary">
-          #
-        </div>
-      </div>
-      <div class="space-y-1 flex-1 text-xs">
-        <div class="flex justify-between items-center font-mono">
-          <span data-bind="txId" class="font-bold text-primary">tx-xxxx</span>
-          <span data-bind="ts" class="text-outline font-amount-sm tabular-nums">--</span>
-        </div>
-        <div class="text-outline font-mono text-[11px]" data-bind="key">KEY</div>
-        <pre data-bind="value" class="bg-surface-container-low p-2 rounded text-[11px] font-mono text-slate-800 overflow-x-auto max-h-36"></pre>
-      </div>
-    </div>
-  </template>
+<!-- Structured Sequence Timeline -->
+<div class="space-y-0">
+<div class="flex gap-space-md pb-space-md border-b border-[#D3DBD9]">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center font-label-sm text-label-sm text-primary">
+                    411
+                  </div>
+<div class="w-px h-full bg-[#D3DBD9] my-1"></div>
+</div>
+<div class="space-y-0.5 flex-1">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-primary">Intent match & parameter lock</span>
+<span class="font-amount-sm text-amount-sm text-outline">13:04 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mutual quote accepted at 0.016000 INR/SGD.</p>
+</div>
+</div>
+<div class="flex gap-space-md py-space-md border-b border-[#D3DBD9]">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center font-label-sm text-label-sm text-primary">
+                    412
+                  </div>
+<div class="w-px h-full bg-[#D3DBD9] my-1"></div>
+</div>
+<div class="space-y-0.5 flex-1">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-primary">Bilateral escrow hold established</span>
+<span class="font-amount-sm text-amount-sm text-outline">13:12 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">₹100,000,000 and S$1,600,000 quarantined in central bank gateways.</p>
+</div>
+</div>
+<div class="flex gap-space-md pt-space-md">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center font-label-sm text-label-sm text-on-primary">
+                    413
+                  </div>
+</div>
+<div class="space-y-0.5 flex-1">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-primary">Dual cryptographic commitment verified</span>
+<span class="font-amount-sm text-amount-sm text-secondary font-medium">13:18 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pre-image challenge accepted. Ready for bilateral release.</p>
+</div>
 </div>
 </div>
 </div>
@@ -468,4 +504,35 @@
 </div></main></div>  <!-- Toast Notification Container -->
   <div data-toast class="fixed bottom-6 right-6 z-50 hidden max-w-md p-4 rounded-lg shadow-xl text-white font-medium transition-all"></div>
   <script type="module" src="/app.js"></script>
-</body></html>
+</body></html<!-- Section: Immutable Ledger Audit Trail Sheet -->
+<section class="bg-surface-container-lowest rounded-[14px] border border-[#D3DBD9] overflow-hidden shadow-sm">
+  <div class="p-space-md border-b border-[#D3DBD9] flex items-center justify-between bg-surface-container-lowest">
+    <div>
+      <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Ledger Transaction History Trail</h3>
+      <p class="font-body-sm text-body-sm text-outline mt-0.5">Chronological record of state mutations retrieved via GetHistoryForKey</p>
+    </div>
+  </div>
+  <div class="overflow-x-auto w-full">
+    <table class="w-full text-left border-collapse" data-list="history">
+      <thead>
+        <tr class="bg-surface-container-low border-b border-[#D3DBD9]">
+          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Timestamp</th>
+          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Key</th>
+          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Tx ID</th>
+          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">State Payload</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#F3F5F4] font-mono text-xs">
+        <template>
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2.5 px-space-md text-slate-500 whitespace-nowrap" data-bind="history-ts">-</td>
+            <td class="py-2.5 px-space-md font-bold text-primary whitespace-nowrap" data-bind="history-key">-</td>
+            <td class="py-2.5 px-space-md text-secondary select-all whitespace-nowrap" data-bind="history-tx">-</td>
+            <td class="py-2.5 px-space-md text-slate-700 break-all max-w-md" data-bind="history-val">-</td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+</section>
+>

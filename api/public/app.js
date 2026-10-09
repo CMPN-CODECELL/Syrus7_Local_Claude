@@ -13,6 +13,9 @@ let currentCcy = 'INR';
 let isPaused = false;
 let tradeIdFromUrl = new URLSearchParams(window.location.search).get('id') || '';
 
+// Balance tracking for live micro-animations
+const prevBalances = new Map();
+
 // --- CURRENCY & NUMBER FORMATTING (Minor units only, BigInt division, no parseFloat) ---
 export function formatMinor(amountStr, ccy) {
   if (amountStr === null || amountStr === undefined || amountStr === '') return '-';
@@ -45,13 +48,39 @@ function formatTimestamp(sec) {
 
 // Calculate countdown string
 function getCountdown(sec) {
-  if (!sec) return '-';
+  if (!sec) return { text: '--', isExpired: false };
   const now = Math.floor(Date.now() / 1000);
   const diff = Number(sec) - now;
   if (diff <= 0) return { text: 'Past cutoff', isExpired: true };
   const m = Math.floor(diff / 60);
   const s = diff % 60;
   return { text: `${m}m ${s.toString().padStart(2, '0')}s`, isExpired: false };
+}
+
+// --- HIGH-VISIBILITY STATUS BADGES ---
+export function renderStatusBadge(el, status) {
+  if (!el) return;
+  const s = String(status || '').toUpperCase();
+  el.textContent = s;
+
+  if (s === 'SETTLED') {
+    el.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-950 border-2 border-emerald-500 shadow-xs';
+    el.innerHTML = '<span class="material-symbols-outlined text-[15px] text-emerald-700">verified</span> SETTLED';
+  } else if (s === 'PROPOSED') {
+    el.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-blue-100 text-blue-950 border-2 border-blue-500 shadow-xs';
+    el.innerHTML = '<span class="material-symbols-outlined text-[15px] text-blue-700">hourglass_top</span> PROPOSED';
+  } else if (s === 'ACCEPTED') {
+    el.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-amber-100 text-amber-950 border-2 border-amber-500 shadow-xs';
+    el.innerHTML = '<span class="material-symbols-outlined text-[15px] text-amber-700">handshake</span> ACCEPTED';
+  } else if (s === 'EXPIRED') {
+    el.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-800 border-2 border-slate-500 shadow-xs';
+    el.innerHTML = '<span class="material-symbols-outlined text-[15px]">timer_off</span> EXPIRED';
+  } else if (s === 'CANCELLED') {
+    el.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-950 border-2 border-rose-500 shadow-xs';
+    el.innerHTML = '<span class="material-symbols-outlined text-[15px]">cancel</span> CANCELLED';
+  } else {
+    el.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300';
+  }
 }
 
 // --- UNIFIED TOAST NOTIFICATION SYSTEM ---
@@ -116,9 +145,24 @@ export async function apiFetch(url, options = {}) {
   return data;
 }
 
+// --- HIGHLIGHT ACTIVE NODE IN CONSORTIUM BAR ---
+function highlightActiveNode() {
+  const currentPort = window.location.port;
+  document.querySelectorAll('#consortium-node-pills a').forEach(a => {
+    if (a.getAttribute('data-port') === currentPort) {
+      a.className = 'node-pill px-3 py-0.5 rounded font-bold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow-sm flex items-center gap-1.5';
+      const indicator = document.createElement('span');
+      indicator.className = 'w-1.5 h-1.5 rounded-full bg-emerald-800 animate-ping';
+      a.appendChild(indicator);
+    }
+  });
+}
+
 // --- INITIALIZATION & IDENTITY ---
 async function initSession() {
   try {
+    highlightActiveNode();
+
     const me = await apiFetch('/me');
     currentOrg = me.org;
     currentMsp = me.msp;
@@ -189,7 +233,7 @@ async function initSession() {
 
 // --- DATA REFRESHERS ---
 
-// 1. Accounts list
+// 1. Accounts list with live credit/debit pulse micro-animations
 async function refreshAccounts() {
   const container = document.querySelector('[data-list="accounts"]');
   if (!container) return;
@@ -200,49 +244,72 @@ async function refreshAccounts() {
 
   try {
     const accounts = await apiFetch('/accounts');
-    // Clear old rows except template
-    const rows = tbody.querySelectorAll('tr:not(template)');
+    const rows = tbody.querySelectorAll('tr:not(template), div:not(template):not([data-empty])');
     rows.forEach(r => r.remove());
 
     accounts.forEach(acc => {
-      const clone = template.content.cloneNode(true);
-      const tr = clone.querySelector('tr');
-      if (!tr) return;
+      const key = `${acc.bank}~${acc.ccy}`;
+      const prev = prevBalances.get(key);
 
-      const bankEl = tr.querySelector('[data-bind="account-bank"]');
+      const clone = template.content.cloneNode(true);
+      const root = clone.querySelector('tr') || clone.querySelector('div');
+      if (!root) return;
+
+      const bankEl = root.querySelector('[data-bind="account-bank"]');
       if (bankEl) bankEl.textContent = acc.bank;
 
-      const ccyEl = tr.querySelector('[data-bind="account-ccy"]');
+      const ccyEl = root.querySelector('[data-bind="account-ccy"]') || root.querySelector('[data-bind="ccy"]');
       if (ccyEl) ccyEl.textContent = acc.ccy;
 
-      const availEl = tr.querySelector('[data-bind="account-available"]');
-      if (availEl) availEl.textContent = formatMinor(acc.available, acc.ccy);
-
-      const heldEl = tr.querySelector('[data-bind="account-held"]');
-      if (heldEl) heldEl.textContent = formatMinor(acc.held, acc.ccy);
-
-      const totalEl = tr.querySelector('[data-bind="account-total"]');
-      if (totalEl) totalEl.textContent = formatMinor(acc.balance, acc.ccy);
-
-      const statusEl = tr.querySelector('[data-bind="account-status"]');
-      if (statusEl) {
-        if (acc.status === 'FROZEN') {
-          statusEl.textContent = 'FROZEN';
-          statusEl.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-[#ffdad6] text-[#B5413A] border border-[#B5413A]/40';
-        } else {
-          statusEl.textContent = 'ACTIVE';
-          statusEl.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-[#e8f7fa] text-[#0F5560] border border-[#167C8B]/40';
+      const availEl = root.querySelector('[data-bind="account-available"]') || root.querySelector('[data-bind="available"]');
+      if (availEl) {
+        availEl.textContent = formatMinor(acc.available, acc.ccy);
+        if (prev !== undefined) {
+          if (BigInt(acc.available) > BigInt(prev.available)) {
+            availEl.classList.remove('animate-balance-credit', 'animate-balance-debit');
+            void availEl.offsetWidth; // trigger reflow
+            availEl.classList.add('animate-balance-credit');
+          } else if (BigInt(acc.available) < BigInt(prev.available)) {
+            availEl.classList.remove('animate-balance-credit', 'animate-balance-debit');
+            void availEl.offsetWidth;
+            availEl.classList.add('animate-balance-debit');
+          }
         }
       }
 
-      tbody.appendChild(tr);
+      const heldEl = root.querySelector('[data-bind="account-held"]') || root.querySelector('[data-bind="held"]');
+      if (heldEl) {
+        heldEl.textContent = formatMinor(acc.held, acc.ccy);
+        if (prev !== undefined && BigInt(acc.held) !== BigInt(prev.held)) {
+          heldEl.classList.remove('animate-balance-debit');
+          void heldEl.offsetWidth;
+          heldEl.classList.add('animate-balance-debit');
+        }
+      }
+
+      const totalEl = root.querySelector('[data-bind="account-total"]') || root.querySelector('[data-bind="balance"]');
+      if (totalEl) totalEl.textContent = formatMinor(acc.balance, acc.ccy);
+
+      const statusEl = root.querySelector('[data-bind="account-status"]') || root.querySelector('[data-bind="status"]');
+      if (statusEl) {
+        if (acc.status === 'FROZEN') {
+          statusEl.textContent = 'FROZEN';
+          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-rose-100 text-rose-900 border border-rose-400';
+        } else {
+          statusEl.textContent = 'ACTIVE';
+          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-emerald-100 text-emerald-900 border border-emerald-400';
+        }
+      }
+
+      prevBalances.set(key, { available: acc.available, held: acc.held, balance: acc.balance });
+      tbody.appendChild(root);
     });
   } catch (err) {
     console.debug('Error refreshing accounts:', err.message);
   }
 }
 
-// 2. Trades list
+// 2. Trades list with rich status badges and twin-lane elements
 async function refreshTrades() {
   const container = document.querySelector('[data-list="trades"]');
   if (!container) return;
@@ -253,7 +320,7 @@ async function refreshTrades() {
 
   try {
     const trades = await apiFetch('/trades');
-    const rows = tbody.querySelectorAll('tr:not(template)');
+    const rows = tbody.querySelectorAll('tr:not(template), div:not(template):not([data-empty])');
     rows.forEach(r => r.remove());
 
     trades.forEach(item => {
@@ -263,79 +330,104 @@ async function refreshTrades() {
       const settle = item.settle || {};
 
       const clone = template.content.cloneNode(true);
-      const tr = clone.querySelector('tr');
-      if (!tr) return;
+      const root = clone.querySelector('tr') || clone.querySelector('div');
+      if (!root) return;
 
       // Trade ID link
-      const idEl = tr.querySelector('[data-bind="trade-id"]');
+      const idEl = root.querySelector('[data-bind="trade-id"]');
       if (idEl) {
         idEl.textContent = t.tradeId;
         idEl.href = `/trade.html?id=${encodeURIComponent(t.tradeId)}`;
       }
 
-      // Trade status pill
-      const statusEl = tr.querySelector('[data-bind="trade-status"]');
-      if (statusEl) {
-        statusEl.textContent = t.status;
-        if (t.status === 'SETTLED') {
-          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-[#e8f7fa] text-[#0F5560] border border-[#167C8B]/40';
-        } else if (t.status === 'PROPOSED' || t.status === 'ACCEPTED') {
-          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-[#fff5e6] text-[#8A5A0B] border border-[#D9922B]/40';
-        } else {
-          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-[#ffdad6] text-[#B5413A] border border-[#B5413A]/40';
-        }
-      }
+      // Status Badge
+      const statusEl = root.querySelector('[data-bind="status"]') || root.querySelector('[data-bind="trade-status"]');
+      renderStatusBadge(statusEl, t.status);
 
       // In transit badge
-      const inTransitEl = tr.querySelector('[data-bind="trade-in-transit"]');
+      const inTransitEl = root.querySelector('[data-bind="in-transit"]') || root.querySelector('[data-bind="trade-in-transit"]');
       if (inTransitEl) {
         const isInTransit = settle.status === 'SETTLED' && (legA.creditStatus === 'NONE' || legB.creditStatus === 'NONE');
         if (isInTransit) {
           inTransitEl.classList.remove('hidden');
+          inTransitEl.className = 'inline-flex items-center gap-1 font-mono font-bold text-xs px-3 py-1 rounded-full bg-amber-100 text-amber-950 border-2 border-amber-500 shadow-xs animate-pulse';
+          inTransitEl.innerHTML = '<span class="material-symbols-outlined text-[15px]">sync</span> IN TRANSIT';
         } else {
           inTransitEl.classList.add('hidden');
         }
       }
 
       // Parties & Corridor
-      const partiesEl = tr.querySelector('[data-bind="trade-parties"]');
+      const partiesEl = root.querySelector('[data-bind="trade-parties"]');
       if (partiesEl) partiesEl.textContent = `${t.proposer} → ${t.cparty}`;
 
-      const corridorEl = tr.querySelector('[data-bind="trade-corridor"]');
+      const proposerEl = root.querySelector('[data-bind="proposer"]');
+      if (proposerEl) proposerEl.textContent = t.proposer;
+
+      const cpartyEl = root.querySelector('[data-bind="cparty"]');
+      if (cpartyEl) cpartyEl.textContent = t.cparty;
+
+      const rateEl = root.querySelector('[data-bind="rate"]');
+      if (rateEl) rateEl.textContent = `Rate: ${t.fxRate || '-'}`;
+
+      const corridorEl = root.querySelector('[data-bind="trade-corridor"]');
       if (corridorEl) corridorEl.textContent = `${t.ccyA}/${t.ccyB}`;
 
+      // Currency A & B labels
+      const ccyAEl = root.querySelector('[data-bind="ccy-a"]');
+      if (ccyAEl) ccyAEl.textContent = t.ccyA;
+
+      const ccyBEl = root.querySelector('[data-bind="ccy-b"]');
+      if (ccyBEl) ccyBEl.textContent = t.ccyB;
+
       // Amounts
-      const amountsEl = tr.querySelector('[data-bind="trade-amounts"]');
+      const amountsEl = root.querySelector('[data-bind="trade-amounts"]');
       if (amountsEl) {
         amountsEl.textContent = `${formatMinor(t.amountA, t.ccyA)} / ${formatMinor(t.amountB, t.ccyB)}`;
       }
 
-      // Leg statuses chip
-      const legsEl = tr.querySelector('[data-bind="trade-legs"]');
+      const amountAEl = root.querySelector('[data-bind="amount-a"]');
+      if (amountAEl) amountAEl.textContent = formatMinor(t.amountA, t.ccyA);
+
+      const amountBEl = root.querySelector('[data-bind="amount-b"]');
+      if (amountBEl) amountBEl.textContent = formatMinor(t.amountB, t.ccyB);
+
+      // Leg status chips
+      const legAStatusEl = root.querySelector('[data-bind="leg-a-status"]');
+      if (legAStatusEl) legAStatusEl.textContent = `${legA.holdStatus || 'NONE'}/${legA.creditStatus || 'NONE'}`;
+
+      const legBStatusEl = root.querySelector('[data-bind="leg-b-status"]');
+      if (legBStatusEl) legBStatusEl.textContent = `${legB.holdStatus || 'NONE'}/${legB.creditStatus || 'NONE'}`;
+
+      const legsEl = root.querySelector('[data-bind="trade-legs"]');
       if (legsEl) {
         legsEl.textContent = `A: ${legA.holdStatus || '-'}/${legA.creditStatus || '-'} | B: ${legB.holdStatus || '-'}/${legB.creditStatus || '-'}`;
       }
 
+      // Action Link
+      const actionLinkEl = root.querySelector('[data-bind="trade-action-link"]');
+      if (actionLinkEl) actionLinkEl.href = `/trade.html?id=${encodeURIComponent(t.tradeId)}`;
+
       // Countdown
-      const cdEl = tr.querySelector('[data-bind="trade-countdown"]');
+      const cdEl = root.querySelector('[data-bind="countdown"]') || root.querySelector('[data-bind="trade-countdown"]');
       if (cdEl) {
         const cd = getCountdown(t.cutoffAt || t.acceptBy);
         cdEl.textContent = cd.text;
         if (cd.isExpired) {
-          cdEl.classList.add('text-[#B5413A]', 'font-bold');
+          cdEl.classList.add('text-rose-600', 'font-bold');
         } else {
-          cdEl.classList.remove('text-[#B5413A]', 'font-bold');
+          cdEl.classList.remove('text-rose-600', 'font-bold');
         }
       }
 
-      tbody.appendChild(tr);
+      tbody.appendChild(root);
     });
   } catch (err) {
     console.debug('Error refreshing trades:', err.message);
   }
 }
 
-// 3. Refusals list
+// 3. Refusals list with prominent formatting
 async function refreshRefusals() {
   const container = document.querySelector('[data-list="refusals"]');
   if (!container) return;
@@ -346,33 +438,33 @@ async function refreshRefusals() {
 
   try {
     const refusals = await apiFetch('/refusals');
-    const rows = tbody.querySelectorAll('tr:not(template)');
+    const rows = tbody.querySelectorAll('tr:not(template), div:not(template):not([data-empty])');
     rows.forEach(r => r.remove());
 
     refusals.slice().reverse().forEach(ref => {
       const clone = template.content.cloneNode(true);
-      const tr = clone.querySelector('tr');
-      if (!tr) return;
+      const root = clone.querySelector('tr') || clone.querySelector('div');
+      if (!root) return;
 
-      const tsEl = tr.querySelector('[data-bind="refusal-ts"]');
+      const tsEl = root.querySelector('[data-bind="refusal-ts"]') || root.querySelector('[data-bind="ts"]');
       if (tsEl) tsEl.textContent = formatTimestamp(ref.timestamp);
 
-      const codeEl = tr.querySelector('[data-bind="refusal-code"]');
+      const codeEl = root.querySelector('[data-bind="refusal-code"]') || root.querySelector('[data-bind="reasonCode"]');
       if (codeEl) codeEl.textContent = ref.reasonCode;
 
-      const jurEl = tr.querySelector('[data-bind="refusal-jur"]');
+      const jurEl = root.querySelector('[data-bind="refusal-jur"]') || root.querySelector('[data-bind="jurisdiction"]');
       if (jurEl) jurEl.textContent = ref.jurisdiction;
 
-      const verEl = tr.querySelector('[data-bind="refusal-version"]');
+      const verEl = root.querySelector('[data-bind="refusal-version"]') || root.querySelector('[data-bind="ruleVersion"]');
       if (verEl) verEl.textContent = `v${ref.ruleVersion}`;
 
-      const mspEl = tr.querySelector('[data-bind="refusal-msp"]');
+      const mspEl = root.querySelector('[data-bind="refusal-msp"]');
       if (mspEl) mspEl.textContent = ref.invokerMsp;
 
-      const tradeEl = tr.querySelector('[data-bind="refusal-trade"]');
+      const tradeEl = root.querySelector('[data-bind="refusal-trade"]') || root.querySelector('[data-bind="tradeId"]');
       if (tradeEl) tradeEl.textContent = ref.tradeId || '-';
 
-      tbody.appendChild(tr);
+      tbody.appendChild(root);
     });
   } catch (err) {
     console.debug('Error refreshing refusals:', err.message);
@@ -417,7 +509,6 @@ async function refreshRegulator() {
 
     if (rules) {
       const form = document.querySelector('form[data-action="rules"]');
-      // Only prefill if form is not actively focused
       if (form && !form.contains(document.activeElement)) {
         if (form.elements['opStartMin']) form.elements['opStartMin'].value = rules.opStartMin;
         if (form.elements['opEndMin']) form.elements['opEndMin'].value = rules.opEndMin;
@@ -449,20 +540,10 @@ async function refreshTradeDetail() {
     const t = item.trade;
     const legA = item.legA || {};
     const legB = item.legB || {};
-    const settle = item.settle || {};
 
     // Header & metadata bindings
     document.querySelectorAll('[data-bind="trade-id"]').forEach(el => el.textContent = t.tradeId);
-    document.querySelectorAll('[data-bind="trade-status"]').forEach(el => {
-      el.textContent = t.status;
-      if (t.status === 'SETTLED') {
-        el.className = 'font-label-sm text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-[#e8f7fa] text-[#0F5560] border border-[#167C8B]/40';
-      } else if (t.status === 'PROPOSED' || t.status === 'ACCEPTED') {
-        el.className = 'font-label-sm text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-[#fff5e6] text-[#8A5A0B] border border-[#D9922B]/40';
-      } else {
-        el.className = 'font-label-sm text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-[#ffdad6] text-[#B5413A] border border-[#B5413A]/40';
-      }
-    });
+    document.querySelectorAll('[data-bind="trade-status"]').forEach(el => renderStatusBadge(el, t.status));
 
     document.querySelectorAll('[data-bind="trade-proposer"]').forEach(el => el.textContent = t.proposer);
     document.querySelectorAll('[data-bind="trade-cparty"]').forEach(el => el.textContent = t.cparty);
@@ -480,10 +561,6 @@ async function refreshTradeDetail() {
     document.querySelectorAll('[data-bind="leg-a-credit"]').forEach(el => el.textContent = legA.creditStatus || 'NONE');
     document.querySelectorAll('[data-bind="leg-b-hold"]').forEach(el => el.textContent = legB.holdStatus || 'NONE');
     document.querySelectorAll('[data-bind="leg-b-credit"]').forEach(el => el.textContent = legB.creditStatus || 'NONE');
-
-    // Update Action button states
-    const isProposer = currentMsp === t.proposer;
-    const isCparty = currentMsp === t.cparty;
 
     // Fetch and render Trade History Trail
     const historyList = document.querySelector('[data-list="history"]');
@@ -576,6 +653,9 @@ function initActions() {
           }
           const idEl = shareBox.querySelector('[data-bind="share-trade-id"]');
           if (idEl) idEl.textContent = resp.tradeId;
+
+          // Smooth scroll to share box
+          shareBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         refreshAllData();
@@ -704,7 +784,7 @@ function initActions() {
     }
   });
 
-  // Button clicks (Settle, Cancel, Expire, Debits, Credits, Returns)
+  // Button clicks
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
@@ -718,7 +798,30 @@ function initActions() {
       if (text) {
         navigator.clipboard.writeText(text).then(() => {
           showToast('Copied bilateral details JSON to clipboard!', 'ok');
+          const origHtml = btn.innerHTML;
+          btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">done</span><span>✓ Copied!</span>';
+          setTimeout(() => { btn.innerHTML = origHtml; }, 2500);
         });
+      }
+      return;
+    }
+
+    if (action === 'paste-clipboard') {
+      try {
+        const text = await navigator.clipboard.readText();
+        const textarea = document.querySelector('textarea[name="details"]');
+        if (textarea && text) {
+          try {
+            const parsed = JSON.parse(text);
+            textarea.value = JSON.stringify(parsed, null, 2);
+            showToast('Pasted and formatted bilateral trade details!', 'ok');
+          } catch {
+            textarea.value = text;
+            showToast('Pasted text from clipboard', 'ok');
+          }
+        }
+      } catch (err) {
+        showToast('Clipboard access unavailable. Please use Ctrl+V.', 'refused');
       }
       return;
     }
