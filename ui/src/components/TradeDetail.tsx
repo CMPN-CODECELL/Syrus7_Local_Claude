@@ -140,6 +140,13 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
 
     setActionInProgress('accept');
     try {
+      // Ensure API operator matches the current connected node
+      const currentOp = api.getOperator();
+      if (!currentOp || (me?.identities && !me.identities.includes(currentOp))) {
+        const safeOp = me?.default || me?.identities?.[0] || (currentPort === 3004 ? 'b1-trader' : 'a1-trader');
+        api.setOperator(safeOp);
+      }
+
       const res = await api.acceptTrade(activeTradeId, parsed);
       onToast({
         id: String(Date.now()),
@@ -190,6 +197,11 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
   const handleSettle = async () => {
     setActionInProgress('settle');
     try {
+      const currentOp = api.getOperator();
+      if (!currentOp || (me?.identities && !me.identities.includes(currentOp))) {
+        const safeOp = me?.default || me?.identities?.[0] || (currentPort === 3004 ? 'b1-trader' : 'a1-trader');
+        api.setOperator(safeOp);
+      }
       const res = await api.settleTrade(activeTradeId);
       onToast({
         id: String(Date.now()),
@@ -218,6 +230,11 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
     const key = `${action}-${leg.toLowerCase()}`;
     setActionInProgress(key);
     try {
+      const currentOp = api.getOperator();
+      if (!currentOp || (me?.identities && !me.identities.includes(currentOp))) {
+        const safeOp = me?.default || me?.identities?.[0] || (currentPort === 3004 ? 'b1-trader' : 'a1-trader');
+        api.setOperator(safeOp);
+      }
       const res = await api.legAction(activeTradeId, leg, action);
       onToast({
         id: String(Date.now()),

@@ -68,6 +68,7 @@ export class ApiClient {
     } else {
       this.baseUrl = `http://localhost:${port}`;
     }
+    this.operator = ''; // Reset operator so previous node's identity does not leak
   }
 
   setOperator(operator: string) {
@@ -112,7 +113,23 @@ export class ApiClient {
   }
 
   async getMe(): Promise<MeResponse> {
-    return this.request<MeResponse>('/me');
+    // /me is for node discovery and must never be blocked by a stale identity header
+    const url = `${this.baseUrl}/me`;
+    const res = await fetch(url);
+    const text = await res.text();
+    let data: any;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+    if (!res.ok) {
+      const err: any = new Error(data?.error || data?.message || `HTTP ${res.status}: ${text}`);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data as MeResponse;
   }
 
   async getAccounts(): Promise<Account[]> {

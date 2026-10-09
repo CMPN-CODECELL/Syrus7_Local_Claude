@@ -52,14 +52,15 @@ export function App() {
       setActiveOperator(defaultOp);
       api.setOperator(defaultOp);
 
-      // Route screen based on node org type
-      if (meData.orgType === 'regulator') {
-        setCurrentScreen('regulator');
-      } else if (meData.orgType === 'auditor') {
-        setCurrentScreen('auditor');
-      } else {
-        setCurrentScreen('desk');
-      }
+      // Route screen based on node org type, but keep active screen if the user is viewing trade-detail or execution
+      setCurrentScreen((prevScreen) => {
+        if (prevScreen === 'trade-detail' || prevScreen === 'execution' || prevScreen === 'new-trade') {
+          return prevScreen;
+        }
+        if (meData.orgType === 'regulator') return 'regulator';
+        if (meData.orgType === 'auditor') return 'auditor';
+        return 'desk';
+      });
     } catch (err) {
       console.warn(`Failed to connect to node at :${port}`, err);
     }
@@ -104,8 +105,9 @@ export function App() {
     return () => clearInterval(timer);
   }, [refreshData, activeOperator]);
 
-  const handleSelectNode = (port: number) => {
+  const handleSelectNode = async (port: number) => {
     setCurrentPort(port);
+    await setupNode(port);
     addToast({
       id: String(Date.now()),
       type: 'info',

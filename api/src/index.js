@@ -37,7 +37,7 @@ const regJur = E.ORG === 'rega' ? 'JUR-A' : E.ORG === 'regb' ? 'JUR-B' : null;
 
 // Identity selection middleware
 app.use((req, res, next) => {
-  if (req.path === '/health') return next();
+  if (req.path === '/health' || req.path === '/me') return next();
   const id = req.get('X-Operator') || E.DEFAULT_IDENTITY;
   if (!allowedIdentities.includes(id)) {
     return res.status(403).json({ error: `identity ${id} not permitted for ${E.ORG}` });
