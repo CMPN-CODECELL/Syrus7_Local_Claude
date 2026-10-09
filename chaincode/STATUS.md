@@ -5,7 +5,7 @@
 | CC-01 | Go module setup (`go.mod`, `go.sum` with fabric-contract-api-go v1.2+) | `cd chaincode && go mod verify` | - | DONE | `go mod verify` -> all modules verified |
 | CC-02 | Core ledger types (`types.go` from SPEC §2) | `cd chaincode && go vet types.go` | CC-01 | DONE | `go vet types.go` passes; canonical JSON tags and int64 minor units |
 | CC-03 | Composite keys, constants, & MSP maps (`keys.go`) | `cd chaincode && go test -v -run TestKeys ./...` | CC-02 | DONE | `go test -v -run TestKeys` PASS (0.00s); keys, collections, and HMAC refs verified |
-| CC-04 | In-memory test fake stub (`internal/fakestub/fakestub.go`) | `cd chaincode && go test -v ./internal/fakestub/...` | CC-02 | TODO | - |
+| CC-04 | In-memory test fake stub (`internal/fakestub/fakestub.go`) | `cd chaincode && go test -v ./internal/fakestub/...` | CC-02 | DONE | `go test -v ./internal/fakestub/...` PASS; in-memory public/private states and hashes verified |
 | CC-05 | Contract struct and InitLedger (`contract.go`) | `cd chaincode && go test -v -run TestInitLedger ./...` | CC-03, CC-04 | TODO | - |
 | CC-06 | Read & ledger query functions (`queries.go`) | `cd chaincode && go test -v -run TestQueries ./...` | CC-05 | TODO | - |
 | CC-07 | Regulator AttestReserve (`regulator.go`) | `cd chaincode && go test -v -run TestAttestReserve ./...` | CC-05 | TODO | - |
