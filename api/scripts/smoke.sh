@@ -114,6 +114,11 @@ wait_leg() {
   done
 }
 
+BOOTSTRAP_ONLY=false
+if [ "${1:-}" = "--bootstrap-only" ]; then
+  BOOTSTRAP_ONLY=true
+fi
+
 echo -e "${C_BOLD}Starting Cross-Border PvP Settlement Smoke Test Suite${C_RESET}"
 echo "Testing against live API endpoints :3001, :3002, :3003, :3004, :3005"
 
@@ -172,6 +177,14 @@ A1_SGD_AFTER=$(bal "${PORT_A1}" "${ID_A1}" "SGD")
 [ "${A1_SGD_AFTER}" -gt "${A1_SGD_BEFORE}" ] || fail "A1 SGD balance did not increase after mint"
 
 pass "Bootstrap verified: reserves attested, rules active, and four accounts funded"
+
+if [ "${BOOTSTRAP_ONLY}" = "true" ]; then
+  echo ""
+  echo -e "${C_GREEN}${C_BOLD}===================================================================${C_RESET}"
+  echo -e "${C_GREEN}${C_BOLD}BOOTSTRAP COMPLETE: LEDGER FUNDED & ACTIVE (Ready for Demo)         ${C_RESET}"
+  echo -e "${C_GREEN}${C_BOLD}===================================================================${C_RESET}"
+  exit 0
+fi
 
 # ==============================================================================
 # SCENE 1: Issuance with Headroom Verification (Optional / Demo Scene 1)
@@ -233,10 +246,10 @@ A1_SGD_S2_POST=$(bal "${PORT_A1}" "${ID_A1}" "SGD")
 B1_INR_S2_POST=$(bal "${PORT_B1}" "${ID_B1}" "INR")
 B1_SGD_S2_POST=$(bal "${PORT_B1}" "${ID_B1}" "SGD")
 
-[ "${A1_INR_S2_POST}" -eq $((A1_INR_S2_PRE - 10000000000)) ] || fail "A1 INR balance did not decrease by 10,000,000,000"
-[ "${A1_SGD_S2_POST}" -eq $((A1_SGD_S2_PRE + 160000000)) ] || fail "A1 SGD balance did not increase by 160,000,000"
-[ "${B1_INR_S2_POST}" -eq $((B1_INR_S2_PRE + 10000000000)) ] || fail "B1 INR balance did not increase by 10,000,000,000"
-[ "${B1_SGD_S2_POST}" -eq $((B1_SGD_S2_PRE - 160000000)) ] || fail "B1 SGD balance did not decrease by 160,000,000"
+[ "${A1_INR_S2_POST}" -eq $((A1_INR_S2_PRE - 10000000000)) ] || fail "A1 INR balance did not decrease by 10000000000 minor (₹100,000,000.00)"
+[ "${A1_SGD_S2_POST}" -eq $((A1_SGD_S2_PRE + 160000000)) ] || fail "A1 SGD balance did not increase by 160000000 minor (S\$1,600,000.00)"
+[ "${B1_INR_S2_POST}" -eq $((B1_INR_S2_PRE + 10000000000)) ] || fail "B1 INR balance did not increase by 10000000000 minor (₹100,000,000.00)"
+[ "${B1_SGD_S2_POST}" -eq $((B1_SGD_S2_PRE - 160000000)) ] || fail "B1 SGD balance did not decrease by 160000000 minor (S\$1,600,000.00)"
 
 # Privacy check: B1's /accounts must NOT contain BankA1MSP account
 B1_ACCTS=$(api "${PORT_B1}" "${ID_B1}" GET "/accounts")
@@ -335,7 +348,7 @@ step "SCENE 5: JUR-B Dark After Settle — Autonomous Unilateral Completion"
 
 A1_SGD_S5_PRE=$(bal "${PORT_A1}" "${ID_A1}" "SGD")
 
-PROP_S5=$(api "${PORT_A1}" "${ID_A1}" POST "/trades" '{"ccyA":"INR","amountA":"1000000000","ccyB":"SGD","amountB":"16000000","cparty":"BankB1MSP","acceptBySec":300,"cutoffSec":600,"fxRate":"0.016","reference":"smoke-scene5"}')
+PROP_S5=$(api "${PORT_A1}" "${ID_A1}" POST "/trades" '{"ccyA":"INR","amountA":"10000000000","ccyB":"SGD","amountB":"160000000","cparty":"BankB1MSP","acceptBySec":300,"cutoffSec":600,"fxRate":"0.016","reference":"smoke-scene5"}')
 T5_ID=$(echo "${PROP_S5}" | jq -r .tradeId)
 T5_DET=$(echo "${PROP_S5}" | jq -c .details)
 
@@ -360,8 +373,8 @@ CREDIT_B=$(api "${PORT_A1}" "${ID_A1}" POST "/trades/${T5_ID}/legs/B/credit")
 echo "${CREDIT_B}" | jq -e '.status == "OK"' >/dev/null || fail "Scene 5: CreditPayee failed while JUR-B was dark"
 
 A1_SGD_S5_POST=$(bal "${PORT_A1}" "${ID_A1}" "SGD")
-[ "${A1_SGD_S5_POST}" -eq $((A1_SGD_S5_PRE + 16000000)) ] || fail "Scene 5: A1 SGD balance did not increase while JUR-B was down"
-pass "BankA1 unilateral credit succeeded while JUR-B was offline (+16,000,000 SGD)"
+[ "${A1_SGD_S5_POST}" -eq $((A1_SGD_S5_PRE + 160000000)) ] || fail "Scene 5: A1 SGD balance did not increase while JUR-B was down"
+pass "BankA1 unilateral credit succeeded while JUR-B was offline (+160000000 minor (S\$1,600,000.00))"
 
 info "Starting JUR-B back up (make start-jurb)..."
 make start-jurb >/dev/null 2>&1 || true
@@ -381,7 +394,7 @@ done
 wait_leg "${T5_ID}" "B" "holdStatus" "DEBITED" 60 || fail "Scene 5: Leg B was not debited by B1 after restart"
 wait_leg "${T5_ID}" "A" "creditStatus" "CREDITED" 60 || fail "Scene 5: Leg A was not credited to B1 after restart"
 
-pass "Scene 5: JUR-B caught up, debited hold, and credited INR autonomously"
+pass "Scene 5: JUR-B caught up, debited hold (-160000000 minor (S\$1,600,000.00)), and credited INR (+10000000000 minor (₹100,000,000.00)) autonomously"
 
 echo ""
 echo -e "${C_GREEN}${C_BOLD}===================================================================${C_RESET}"

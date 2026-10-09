@@ -10,7 +10,7 @@ else
     .SHELLFLAGS := -c
 endif
 
-.PHONY: doctor up down redeploy-cc stop-jurb start-jurb up-app down-app logs smoke demo test-cc
+.PHONY: doctor up down redeploy-cc stop-jurb start-jurb up-app down-app logs smoke reset-demo demo test-cc
 
 doctor:
 	@echo "Checking environment prerequisites..."
@@ -67,6 +67,9 @@ logs:
 
 smoke:
 	@"$(SHELL)" ./api/scripts/smoke.sh
+
+reset-demo:
+	@"$(SHELL)" ./api/scripts/smoke.sh --bootstrap-only
 
 demo: smoke
 
