@@ -8,7 +8,13 @@ export function startAutomation({ log, defaultId, mspId, orgType, regCcy }) {
     return;
   }
 
-  log.info('automation loop initialized (interval 10s)');
+  const intervalMs = process.env.AUTOMATION_INTERVAL_MS
+    ? Number(process.env.AUTOMATION_INTERVAL_MS)
+    : process.env.ORG
+    ? 5000
+    : 10000;
+
+  log.info({ intervalMs }, 'automation loop initialized');
 
   setInterval(async () => {
     if (!isReady()) return;
@@ -52,6 +58,16 @@ export function startAutomation({ log, defaultId, mspId, orgType, regCcy }) {
           for (const leg of legs) {
             if (!leg) continue;
 
+            // Payee credits account first (different legs for proposer and cparty, avoiding MVCC conflicts)
+            if (leg.payee === mspId && leg.creditStatus === 'NONE') {
+              try {
+                const res = await submit(defaultId, 'CreditPayee', { args: [t.tradeId, leg.leg] });
+                log.info({ fn: 'CreditPayee', tradeId: t.tradeId, leg: leg.leg, status: res?.status || 'OK' }, 'auto-credited leg');
+              } catch (err) {
+                log.warn({ fn: 'CreditPayee', tradeId: t.tradeId, leg: leg.leg, err: err.message }, 'credit failed');
+              }
+            }
+
             // Payer debits hold
             if (leg.payer === mspId && leg.holdStatus === 'HELD') {
               try {
@@ -59,16 +75,6 @@ export function startAutomation({ log, defaultId, mspId, orgType, regCcy }) {
                 log.info({ fn: 'SettleDebit', tradeId: t.tradeId, leg: leg.leg, status: res?.status || 'OK' }, 'auto-debited leg');
               } catch (err) {
                 log.warn({ fn: 'SettleDebit', tradeId: t.tradeId, leg: leg.leg, err: err.message }, 'debit failed');
-              }
-            }
-
-            // Payee credits account
-            if (leg.payee === mspId && leg.creditStatus === 'NONE') {
-              try {
-                const res = await submit(defaultId, 'CreditPayee', { args: [t.tradeId, leg.leg] });
-                log.info({ fn: 'CreditPayee', tradeId: t.tradeId, leg: leg.leg, status: res?.status || 'OK' }, 'auto-credited leg');
-              } catch (err) {
-                log.warn({ fn: 'CreditPayee', tradeId: t.tradeId, leg: leg.leg, err: err.message }, 'credit failed');
               }
             }
 
