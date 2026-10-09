@@ -201,3 +201,100 @@ func TestFreeze(t *testing.T) {
 	require.Contains(t, err.Error(), "unknown bank MSP")
 }
 
+func TestMint(t *testing.T) {
+	fake := fakestub.NewFakeStub()
+	mockStub := &fakestub.MockChaincodeStub{FakeStub: fake}
+	ctx := &mockContext{stub: mockStub}
+	contract := &SmartContract{}
+
+	// Initialize ledger
+	_, err := contract.InitLedger(ctx)
+	require.NoError(t, err)
+
+	// Attest reserve of 100,000,000 paise
+	fake.CallerMSP = "RegAMSP"
+	fake.Transient["approver2"] = []byte("approver-rega-sec")
+	_, err = contract.AttestReserve(ctx, "INR", "100000000", "STMT-INIT")
+	require.NoError(t, err)
+
+	// 1. Valid Mint: 40,000,000 to BankA1MSP
+	res, err := contract.Mint(ctx, "INR", "BankA1MSP", "40000000", "RTGS-001")
+	require.NoError(t, err)
+	require.Equal(t, "OK", res.Status)
+
+	// Verify Account balance
+	acctRaw, err := fake.GetPrivateData(CollName("INR", "BankA1MSP"), AccountKey("INR", "BankA1MSP"))
+	require.NoError(t, err)
+	var acct Account
+	require.NoError(t, json.Unmarshal(acctRaw, &acct))
+	require.Equal(t, int64(40000000), acct.Available)
+	require.Equal(t, int64(0), acct.Held)
+
+	// Verify Supply
+	supRaw, err := fake.GetState(SupplyKey("INR"))
+	require.NoError(t, err)
+	var sup Supply
+	require.NoError(t, json.Unmarshal(supRaw, &sup))
+	require.Equal(t, int64(40000000), sup.Total)
+	require.Equal(t, int64(40000000), sup.MintedToday)
+
+	// Verify Issuance private record
+	issRaw, err := fake.GetPrivateData(CollName("INR", "BankA1MSP"), IssuanceKey("INR", "RTGS-001"))
+	require.NoError(t, err)
+	var iss Issuance
+	require.NoError(t, json.Unmarshal(issRaw, &iss))
+	require.Equal(t, "MINT", iss.Type)
+	require.Equal(t, "BankA1MSP", iss.Bank)
+	require.Equal(t, int64(40000000), iss.Amount)
+
+	// 2. Duplicate RTGS ref -> Go error
+	_, err = contract.Mint(ctx, "INR", "BankA1MSP", "10000000", "RTGS-001")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "duplicate rtgsRef")
+
+	// 3. Exceeds reserve -> REFUSED (nil error), account balance unchanged
+	fake.TxID = "tx-mint-exceed"
+	resExceed, err := contract.Mint(ctx, "INR", "BankA1MSP", "70000000", "RTGS-002")
+	require.NoError(t, err)
+	require.Equal(t, "REFUSED", resExceed.Status)
+	require.Equal(t, "EXCEEDS_RESERVE", resExceed.ReasonCode)
+
+	// Check balance still 40,000,000
+	acctRaw2, _ := fake.GetPrivateData(CollName("INR", "BankA1MSP"), AccountKey("INR", "BankA1MSP"))
+	var acct2 Account
+	_ = json.Unmarshal(acctRaw2, &acct2)
+	require.Equal(t, int64(40000000), acct2.Available)
+
+	// Check REFUSAL public record written
+	refRaw, err := fake.GetState(RefusalKey("tx-mint-exceed"))
+	require.NoError(t, err)
+	require.NotEmpty(t, refRaw)
+	var ref Refusal
+	require.NoError(t, json.Unmarshal(refRaw, &ref))
+	require.Equal(t, "EXCEEDS_RESERVE", ref.ReasonCode)
+
+	// Check REFUSALDETAIL in caller implicit collection
+	refDetRaw, err := fake.GetPrivateData(ImplicitColl("RegAMSP"), RefusalDetailKey("tx-mint-exceed"))
+	require.NoError(t, err)
+	require.NotEmpty(t, refDetRaw)
+
+	// 4. Jurisdiction Halted -> REFUSED
+	fake.TxID = "tx-mint-halted"
+	haltRulesPayload := `{
+		"opStartMin": 540,
+		"opEndMin": 1020,
+		"utcOffsetMin": 330,
+		"maxTxAmount": 50000000000,
+		"maxDailyMint": 1000000000000,
+		"halted": true
+	}`
+	_, err = contract.UpdateRules(ctx, "JUR-A", haltRulesPayload)
+	require.NoError(t, err)
+
+	resHalted, err := contract.Mint(ctx, "INR", "BankA1MSP", "1000000", "RTGS-003")
+	require.NoError(t, err)
+	require.Equal(t, "REFUSED", resHalted.Status)
+	require.Equal(t, "JURISDICTION_HALTED", resHalted.ReasonCode)
+}
+
+

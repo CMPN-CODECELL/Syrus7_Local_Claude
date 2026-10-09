@@ -267,3 +267,182 @@ func (s *SmartContract) Freeze(ctx contractapi.TransactionContextInterface, ccy,
 	}, nil
 }
 
+// Mint issues currency into a bank's private account after regulatory reserve checks
+func (s *SmartContract) Mint(ctx contractapi.TransactionContextInterface, ccy, bankMSP, amount, rtgsRef string) (*Result, error) {
+	stub := ctx.GetStub()
+
+	expectedMSP, ok := IssuerOf[ccy]
+	if !ok {
+		return nil, fmt.Errorf("Mint: unsupported currency %s", ccy)
+	}
+
+	callerMSP, err := getCallerMSP(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: %w", err)
+	}
+	if callerMSP != expectedMSP {
+		return nil, fmt.Errorf("Mint: caller %s unauthorized to mint %s (expected %s)", callerMSP, ccy, expectedMSP)
+	}
+
+	if _, ok := MSPToCode[bankMSP]; !ok {
+		return nil, fmt.Errorf("Mint: unknown bank MSP %s", bankMSP)
+	}
+
+	invokerID, err := getInvokerID(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: %w", err)
+	}
+
+	approver2, err := getApprover2(ctx, invokerID)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: %w", err)
+	}
+
+	amt, err := strconv.ParseInt(amount, 10, 64)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: invalid amount %s: %w", amount, err)
+	}
+	if amt <= 0 {
+		return nil, fmt.Errorf("Mint: amount must be positive: %d", amt)
+	}
+
+	coll := CollName(ccy, bankMSP)
+	issKey := IssuanceKey(ccy, rtgsRef)
+
+	// Precondition check: Duplicate RTGS reference check -> Go error, nothing written
+	existingIss, err := stub.GetPrivateData(coll, issKey)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: check duplicate rtgsRef: %w", err)
+	}
+	if len(existingIss) > 0 {
+		return nil, fmt.Errorf("Mint: duplicate rtgsRef %s", rtgsRef)
+	}
+
+	jur := JurOf[ccy]
+	rules, err := s.GetRules(ctx, jur)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: read rules: %w", err)
+	}
+
+	reserve, err := s.GetReserve(ctx, ccy)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: read reserve: %w", err)
+	}
+
+	supply, err := s.GetSupply(ctx, ccy)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: read supply: %w", err)
+	}
+
+	txTs, err := getTxTime(stub)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: get timestamp: %w", err)
+	}
+
+	acctKey := AccountKey(ccy, bankMSP)
+	argsList := []string{ccy, bankMSP, amount, rtgsRef}
+
+	// Refusal check 1: Jurisdiction halted
+	if rules.Halted {
+		reasonCode := "JURISDICTION_HALTED"
+		_ = recordRefusal(ctx, jur, rules.Version, reasonCode, acctKey, "", amt, "Mint", argsList)
+		return &Result{
+			Status:      "REFUSED",
+			ReasonCode:  reasonCode,
+			RuleVersion: rules.Version,
+			TxID:        stub.GetTxID(),
+		}, nil
+	}
+
+	// Refusal check 2: Supply headroom exceeds reserve
+	if supply.Total+amt > reserve.RtgsBalance {
+		reasonCode := "EXCEEDS_RESERVE"
+		_ = recordRefusal(ctx, jur, rules.Version, reasonCode, acctKey, "", amt, "Mint", argsList)
+		return &Result{
+			Status:      "REFUSED",
+			ReasonCode:  reasonCode,
+			RuleVersion: rules.Version,
+			TxID:        stub.GetTxID(),
+		}, nil
+	}
+
+	// Calculate jurisdiction-local day start
+	localSec := txTs + int64(rules.UtcOffsetMin*60)
+	dayStart := txTs - ((localSec%86400 + 86400) % 86400)
+	if supply.DayStart != dayStart {
+		supply.MintedToday = 0
+		supply.DayStart = dayStart
+	}
+
+	// Refusal check 3: Exceeds daily mint limit
+	if supply.MintedToday+amt > rules.MaxDailyMint {
+		reasonCode := "EXCEEDS_DAILY_MINT"
+		_ = recordRefusal(ctx, jur, rules.Version, reasonCode, acctKey, "", amt, "Mint", argsList)
+		return &Result{
+			Status:      "REFUSED",
+			ReasonCode:  reasonCode,
+			RuleVersion: rules.Version,
+			TxID:        stub.GetTxID(),
+		}, nil
+	}
+
+	// All checks passed -> mutate state
+	rawAcct, err := stub.GetPrivateData(coll, acctKey)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: read account %s from %s: %w", acctKey, coll, err)
+	}
+	if len(rawAcct) == 0 {
+		return nil, fmt.Errorf("Mint: account %s not found in %s", acctKey, coll)
+	}
+
+	var acct Account
+	if err := json.Unmarshal(rawAcct, &acct); err != nil {
+		return nil, fmt.Errorf("Mint: unmarshal account: %w", err)
+	}
+
+	// Balance mutation
+	acct.Available += amt
+	acctBytes, err := json.Marshal(acct)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: marshal account: %w", err)
+	}
+	if err := stub.PutPrivateData(coll, acctKey, acctBytes); err != nil {
+		return nil, fmt.Errorf("Mint: put account: %w", err)
+	}
+
+	// Record Issuance
+	issuance := Issuance{
+		Type:       "MINT",
+		Ccy:        ccy,
+		Bank:       bankMSP,
+		Amount:     amt,
+		RtgsRef:    rtgsRef,
+		ApprovedBy: []string{invokerID, approver2},
+		Ts:         txTs,
+	}
+	issBytes, err := json.Marshal(issuance)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: marshal issuance: %w", err)
+	}
+	if err := stub.PutPrivateData(coll, issKey, issBytes); err != nil {
+		return nil, fmt.Errorf("Mint: put issuance: %w", err)
+	}
+
+	// Update Supply
+	supply.Total += amt
+	supply.MintedToday += amt
+	supplyBytes, err := json.Marshal(supply)
+	if err != nil {
+		return nil, fmt.Errorf("Mint: marshal supply: %w", err)
+	}
+	if err := stub.PutState(SupplyKey(ccy), supplyBytes); err != nil {
+		return nil, fmt.Errorf("Mint: put supply: %w", err)
+	}
+
+	return &Result{
+		Status: "OK",
+		TxID:   stub.GetTxID(),
+	}, nil
+}
+
+
