@@ -2,7 +2,7 @@
 
 | id | task | exit test | depends on | state | proof |
 |---|---|---|---|---|---|
-| CC-01 | Go module setup (`go.mod`, `go.sum` with fabric-contract-api-go v1.2+) | `cd chaincode && go mod verify` | - | TODO | - |
+| CC-01 | Go module setup (`go.mod`, `go.sum` with fabric-contract-api-go v1.2+) | `cd chaincode && go mod verify` | - | DONE | `go mod verify` -> all modules verified |
 | CC-02 | Core ledger types (`types.go` from SPEC §2) | `cd chaincode && go build ./...` | CC-01 | TODO | - |
 | CC-03 | Composite keys, constants, & MSP maps (`keys.go`) | `cd chaincode && go test -v -run TestKeys ./...` | CC-02 | TODO | - |
 | CC-04 | In-memory test fake stub (`internal/fakestub/fakestub.go`) | `cd chaincode && go test -v ./internal/fakestub/...` | CC-02 | TODO | - |
