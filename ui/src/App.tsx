@@ -176,6 +176,10 @@ export function App() {
                 refreshData(tId);
               }}
               onToast={addToast}
+              accounts={accounts}
+              currentPort={currentPort}
+              me={me}
+              onSwitchNode={handleSelectNode}
             />
           )}
 

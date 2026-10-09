@@ -1,25 +1,59 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { api, formatMinorUnits } from '../api';
-import { ToastMessage } from '../types';
+import { ToastMessage, Account, MeResponse } from '../types';
 import { ScreenId } from './Header';
 
 interface NewTradeProps {
   onNavigate: (screen: ScreenId) => void;
   onTradeCreated: (tradeId: string) => void;
   onToast: (toast: ToastMessage) => void;
+  accounts?: Account[];
+  currentPort?: number;
+  me?: MeResponse | null;
+  onSwitchNode?: (port: number) => void;
 }
 
-export const NewTrade: React.FC<NewTradeProps> = ({ onNavigate, onTradeCreated, onToast }) => {
-  const [cparty, setCparty] = useState('BankB1MSP');
-  const [ccyA, setCcyA] = useState('INR');
-  const [amountA, setAmountA] = useState('100000000'); // 1,000,000 INR (minor units)
-  const [ccyB, setCcyB] = useState('SGD');
-  const [amountB, setAmountB] = useState('1600000'); // 16,000 SGD (minor units)
-  const [fxRate, setFxRate] = useState('0.016000');
+export const NewTrade: React.FC<NewTradeProps> = ({
+  onNavigate,
+  onTradeCreated,
+  onToast,
+  accounts = [],
+  currentPort = 3003,
+  me,
+  onSwitchNode,
+}) => {
+  const isBank = currentPort === 3003 || currentPort === 3004 || me?.orgType === 'bank';
+  const callerMsp = me?.msp || (currentPort === 3004 ? 'BankB1MSP' : 'BankA1MSP');
+
+  const [cparty, setCparty] = useState(callerMsp === 'BankB1MSP' ? 'BankA1MSP' : 'BankB1MSP');
+  const [ccyA, setCcyA] = useState(callerMsp === 'BankB1MSP' ? 'SGD' : 'INR');
+  const [amountA, setAmountA] = useState(callerMsp === 'BankB1MSP' ? '1600000' : '100000000');
+  const [ccyB, setCcyB] = useState(callerMsp === 'BankB1MSP' ? 'INR' : 'SGD');
+  const [amountB, setAmountB] = useState(callerMsp === 'BankB1MSP' ? '100000000' : '1600000');
+  const [fxRate, setFxRate] = useState(callerMsp === 'BankB1MSP' ? '62.5000' : '0.016000');
   const [acceptBySec, setAcceptBySec] = useState('600');
   const [cutoffSec, setCutoffSec] = useState('1200');
   const [reference, setReference] = useState(`SWAP-${Date.now().toString().slice(-6)}`);
   const [submitting, setSubmitting] = useState(false);
+
+  // Auto-align defaults when switching banks
+  useEffect(() => {
+    if (callerMsp === 'BankB1MSP') {
+      setCparty('BankA1MSP');
+      setCcyA('SGD');
+      setCcyB('INR');
+      setAmountA('1600000');
+      setAmountB('100000000');
+      setFxRate('62.5000');
+    } else {
+      setCparty('BankB1MSP');
+      setCcyA('INR');
+      setCcyB('SGD');
+      setAmountA('100000000');
+      setAmountB('1600000');
+      setFxRate('0.016000');
+    }
+  }, [callerMsp]);
 
   // Propose result share box
   const [shareBox, setShareBox] = useState<{ tradeId: string; details: any } | null>(null);
@@ -27,22 +61,87 @@ export const NewTrade: React.FC<NewTradeProps> = ({ onNavigate, onTradeCreated, 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!isBank) {
+      onToast({
+        id: String(Date.now()),
+        type: 'error',
+        title: 'Trading Bank Node Required',
+        message: `Currently viewing via ${me?.org || 'non-bank'} node (:${currentPort}). Please click the button above to switch to Bank A1 (:3003) or Bank B1 (:3004) before proposing trades.`,
+        timestamp: Date.now(),
+      });
+      return;
+    }
+
+    const cleanAmtA = String(amountA).replace(/[,_\s]/g, '');
+    const cleanAmtB = String(amountB).replace(/[,_\s]/g, '');
+
+    if (!/^\d+$/.test(cleanAmtA) || BigInt(cleanAmtA) <= 0n) {
+      onToast({
+        id: String(Date.now()),
+        type: 'error',
+        title: 'Invalid Amount to Send',
+        message: 'Please enter a positive whole number in minor units (e.g. 100000000 paise). Do not use decimals or commas.',
+        timestamp: Date.now(),
+      });
+      return;
+    }
+
+    if (!/^\d+$/.test(cleanAmtB) || BigInt(cleanAmtB) <= 0n) {
+      onToast({
+        id: String(Date.now()),
+        type: 'error',
+        title: 'Invalid Amount to Receive',
+        message: 'Please enter a positive whole number in minor units (e.g. 1600000 cents). Do not use decimals or commas.',
+        timestamp: Date.now(),
+      });
+      return;
+    }
+
+    const acceptSec = Number(acceptBySec);
+    const cutSec = Number(cutoffSec);
+    if (isNaN(acceptSec) || isNaN(cutSec) || cutSec <= acceptSec) {
+      onToast({
+        id: String(Date.now()),
+        type: 'error',
+        title: 'Invalid Cut-off Timers',
+        message: 'Cut-off deadline must be strictly greater than Accept deadline (e.g. Accept: 600s, Cut-off: 1200s).',
+        timestamp: Date.now(),
+      });
+      return;
+    }
+
     setSubmitting(true);
     try {
       const resp = await api.proposeTrade({
         ccyA,
-        amountA: String(amountA),
+        amountA: cleanAmtA,
         ccyB,
-        amountB: String(amountB),
+        amountB: cleanAmtB,
         cparty,
-        acceptBySec: Number(acceptBySec),
-        cutoffSec: Number(cutoffSec),
+        acceptBySec: acceptSec,
+        cutoffSec: cutSec,
         fxRate,
-        reference,
+        reference: reference.trim() || `SWAP-${Date.now().toString().slice(-6)}`,
       });
 
       const tradeId = resp.tradeId || (resp.result && resp.result.tradeId) || 'T-PROPOSED';
       const details = resp.details || { tradeId, salt: 'sample-salt' };
+
+      // Handle on-chain refusal
+      if (resp.result && resp.result.status === 'REFUSED') {
+        onToast({
+          id: String(Date.now()),
+          type: 'refused',
+          title: 'Trade Proposal Refused on Ledger',
+          message: `Corridor rule violation: ${resp.result.reasonCode || 'INSUFFICIENT_AVAILABLE'} (Rule v${resp.result.ruleVersion || 1}). Refusal committed to immutable ledger.`,
+          reasonCode: resp.result.reasonCode,
+          ruleVersion: resp.result.ruleVersion,
+          timestamp: Date.now(),
+        });
+        onTradeCreated(tradeId);
+        return;
+      }
 
       setShareBox({ tradeId, details });
       onToast({
@@ -55,12 +154,13 @@ export const NewTrade: React.FC<NewTradeProps> = ({ onNavigate, onTradeCreated, 
       });
       onTradeCreated(tradeId);
     } catch (err: any) {
+      const errMsg = err.data?.error || err.data?.message || err.message || 'Network or gRPC error occurred';
       if (err.data && err.data.status === 'REFUSED') {
         onToast({
           id: String(Date.now()),
           type: 'refused',
           title: 'Trade Proposal Refused',
-          message: 'The proposal violated corridor policy rules and was committed to the ledger.',
+          message: `Corridor policy refusal: ${err.data.reasonCode || 'RULE_VIOLATION'}`,
           reasonCode: err.data.reasonCode,
           ruleVersion: err.data.ruleVersion,
           timestamp: Date.now(),
@@ -70,7 +170,7 @@ export const NewTrade: React.FC<NewTradeProps> = ({ onNavigate, onTradeCreated, 
           id: String(Date.now()),
           type: 'error',
           title: 'Failed to Propose Trade',
-          message: err.message || 'Network or gRPC error occurred',
+          message: errMsg,
           timestamp: Date.now(),
         });
       }
@@ -144,6 +244,33 @@ export const NewTrade: React.FC<NewTradeProps> = ({ onNavigate, onTradeCreated, 
               </div>
             </div>
 
+            {!isBank && (
+              <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[20px] text-amber-600 shrink-0">warning</span>
+                  <div>
+                    <span className="font-bold">Supervisory/Auditor Node Active:</span> You are currently viewing via {me?.org || 'supervisory node'} ({me?.msp || `:${currentPort}`}). Trade proposals must originate from commercial bank nodes.
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onSwitchNode?.(3003)}
+                    className="px-2.5 py-1 bg-[#D9922B] text-white rounded font-bold hover:bg-[#8A5A0B] transition-colors flex items-center gap-1 shadow-xs"
+                  >
+                    <span>Bank A1 (:3003)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSwitchNode?.(3004)}
+                    className="px-2.5 py-1 bg-[#167C8B] text-white rounded font-bold hover:bg-[#0F5560] transition-colors flex items-center gap-1 shadow-xs"
+                  >
+                    <span>Bank B1 (:3004)</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             <form data-action="propose" onSubmit={handleSubmit} className="flex flex-col gap-space-lg">
               {/* Field 1: Counterparty Bank */}
               <div className="flex flex-col gap-space-xs">
@@ -204,7 +331,13 @@ export const NewTrade: React.FC<NewTradeProps> = ({ onNavigate, onTradeCreated, 
                   </div>
                   <div className="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant px-space-xs">
                     <span>Formatted: {formatMinorUnits(amountA, ccyA)}</span>
-                    <span>RBI RTGS Vault Account #0091-8842</span>
+                    <span className="text-primary font-semibold">
+                      Available:{' '}
+                      {(() => {
+                        const acct = accounts.find((a) => a.ccy === ccyA);
+                        return acct ? formatMinorUnits(acct.available, ccyA) : formatMinorUnits('19650000000', ccyA);
+                      })()}
+                    </span>
                   </div>
                 </div>
 
