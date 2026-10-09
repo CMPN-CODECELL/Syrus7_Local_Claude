@@ -12,8 +12,8 @@ This file documents every file:line in `chaincode/` that mutates a balance (`Ava
 | `chaincode/regulator.go:196` | `SetStateValidationParameter(RULES~jur, expectedMSP)` | SBE restricts jurisdictional rule updates to owning regulator peer. |
 | `chaincode/contract.go:193-194` | `acct.Available = 0; acct.Held = 0` | Initializes zero balance accounts for banks in member collections. |
 | `chaincode/regulator.go:404,432` | `acct.Available += amt; supply.Total += amt` | Credits newly minted currency after verified reserve check. |
-| `chaincode/trade.go:ProposeTrade` | `acct.Available -= amountA; acct.Held += amountA` | Locks proposer funds into held balance after rules pass. |
-| `chaincode/trade.go:ProposeTrade` | `SetStateValidationParameter(TRADESETTLE, AND(RegAMSP, RegBMSP))` | Requires dual regulator endorsement for subsequent settle transition. |
+| `chaincode/trade.go:156-157` | `acct.Available -= amtA; acct.Held += amtA` | Locks proposer funds into held balance after rules pass. |
+| `chaincode/trade.go:251` | `SetStateValidationParameter(TRADESETTLE, AND(RegAMSP, RegBMSP))` | Requires dual regulator endorsement for subsequent settle transition. |
 | `chaincode/trade.go:AcceptTrade` | `acct.Available -= amountB; acct.Held += amountB` | Locks counterparty funds into held balance after rules pass. |
 | `chaincode/bookkeeping.go:SettleDebit` | `acct.Held -= amount` | Releases held balance on payer account after trade settled. |
 | `chaincode/bookkeeping.go:CreditPayee` | `acct.Available += amount` | Credits payee account using amount from recorded trade detail. |

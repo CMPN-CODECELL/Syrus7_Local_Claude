@@ -13,7 +13,7 @@
 | CC-09 | Regulator Freeze account (`regulator.go`) | `cd chaincode && go test -v -run TestFreeze ./...` | CC-05 | DONE | `go test -v -run TestFreeze` PASS (0.00s); freeze, unfreeze, authorization, single collection write verified |
 | CC-10 | Regulator Mint currency with reserve checks (`regulator.go`) | `cd chaincode && go test -v -run TestMint ./...` | CC-07, CC-08 | DONE | `go test -v -run TestMint` PASS (0.00s); mint, duplicate rtgsRef error, reserve check refusal, issuance and supply tracking verified |
 | CC-11 | Business rules check, localMinute, & refusal semantics (`rules.go`) | `cd chaincode && go test -v -run TestRulesCheck ./...` | CC-08 | DONE | `go test -v -run TestRulesCheck` PASS (0.00s); non-negative local minute, halted, frozen, operating hours, tx limit, available balance refusals verified |
-| CC-12 | Trade ProposeTrade with SBE AND(RegA,RegB) (`trade.go`) | `cd chaincode && go test -v -run TestProposeTrade ./...` | CC-11 | TODO | - |
+| CC-12 | Trade ProposeTrade with SBE AND(RegA,RegB) (`trade.go`) | `cd chaincode && go test -v -run TestProposeTrade ./...` | CC-11 | DONE | `go test -v -run TestProposeTrade` PASS (0.00s); proposal creation, dual-regulator SBE on settle key, leg A hold & hash, balance movement, refusal verified |
 | CC-13 | Trade AcceptTrade with bilateral detail and hold hash checks (`trade.go`) | `cd chaincode && go test -v -run TestAcceptTrade ./...` | CC-12 | TODO | - |
 | CC-14 | Trade Settle with dual regulator endorsement (`trade.go`) | `cd chaincode && go test -v -run TestSettle ./...` | CC-13 | TODO | - |
 | CC-15 | Trade CancelTrade & ExpireTrade (`trade.go`) | `cd chaincode && go test -v -run TestCancelExpire ./...` | CC-12, CC-13 | TODO | - |
