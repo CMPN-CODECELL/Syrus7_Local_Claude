@@ -141,8 +141,8 @@ docker run --rm \
       peer lifecycle chaincode querycommitted --channelID \"${CHANNEL_NAME}\" --name \"${CC_NAME}\"
     done
 
-    echo \"=== Invoking InitLedger once from RegA ===\"
-    setGlobals rega
+    echo \"=== Invoking InitLedger once from Auditor ===\"
+    setGlobals auditor
     peer chaincode invoke \
       -o orderer.consortium.local:7050 \
       --ordererTLSHostnameOverride orderer.consortium.local \
@@ -150,7 +150,7 @@ docker run --rm \
       --cafile \"\${ORDERER_CA}\" \
       -C \"${CHANNEL_NAME}\" \
       -n \"${CC_NAME}\" \
-      --peerAddresses peer0.rega.consortium.local:7051 --tlsRootCertFiles \"\${PEER0_REGA_CA}\" \
+      --peerAddresses peer0.auditor.consortium.local:11051 --tlsRootCertFiles \"\${PEER0_AUDITOR_CA}\" \
       -c '{\"function\":\"InitLedger\",\"Args\":[]}' \
       --waitForEvent
   "
