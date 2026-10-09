@@ -203,3 +203,67 @@ func (s *SmartContract) UpdateRules(ctx contractapi.TransactionContextInterface,
 		RuleVersion: newRules.Version,
 	}, nil
 }
+
+// Freeze updates account status to FROZEN or ACTIVE in currency's private collection
+func (s *SmartContract) Freeze(ctx contractapi.TransactionContextInterface, ccy, bankMSP, frozen string) (*Result, error) {
+	stub := ctx.GetStub()
+
+	expectedMSP, ok := IssuerOf[ccy]
+	if !ok {
+		return nil, fmt.Errorf("Freeze: unsupported currency %s", ccy)
+	}
+
+	callerMSP, err := getCallerMSP(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("Freeze: %w", err)
+	}
+	if callerMSP != expectedMSP {
+		return nil, fmt.Errorf("Freeze: caller %s unauthorized to freeze %s (expected %s)", callerMSP, ccy, expectedMSP)
+	}
+
+	if _, ok := MSPToCode[bankMSP]; !ok {
+		return nil, fmt.Errorf("Freeze: unknown bank MSP %s", bankMSP)
+	}
+
+	isFrozen, err := strconv.ParseBool(frozen)
+	if err != nil {
+		return nil, fmt.Errorf("Freeze: invalid frozen flag %s: %w", frozen, err)
+	}
+
+	coll := CollName(ccy, bankMSP)
+	key := AccountKey(ccy, bankMSP)
+
+	rawAcct, err := stub.GetPrivateData(coll, key)
+	if err != nil {
+		return nil, fmt.Errorf("Freeze: error reading %s from %s: %w", key, coll, err)
+	}
+	if len(rawAcct) == 0 {
+		return nil, fmt.Errorf("Freeze: account %s not found in %s", key, coll)
+	}
+
+	var acct Account
+	if err := json.Unmarshal(rawAcct, &acct); err != nil {
+		return nil, fmt.Errorf("Freeze: unmarshal account error: %w", err)
+	}
+
+	if isFrozen {
+		acct.Status = "FROZEN"
+	} else {
+		acct.Status = "ACTIVE"
+	}
+
+	acctBytes, err := json.Marshal(acct)
+	if err != nil {
+		return nil, fmt.Errorf("Freeze: marshal account error: %w", err)
+	}
+
+	if err := stub.PutPrivateData(coll, key, acctBytes); err != nil {
+		return nil, fmt.Errorf("Freeze: put private data error: %w", err)
+	}
+
+	return &Result{
+		Status: "OK",
+		TxID:   stub.GetTxID(),
+	}, nil
+}
+

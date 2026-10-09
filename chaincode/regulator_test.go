@@ -149,3 +149,55 @@ func TestUpdateRules(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "invalid operating hours")
 }
+
+func TestFreeze(t *testing.T) {
+	fake := fakestub.NewFakeStub()
+	mockStub := &fakestub.MockChaincodeStub{FakeStub: fake}
+	ctx := &mockContext{stub: mockStub}
+	contract := &SmartContract{}
+
+	// Initialize ledger
+	_, err := contract.InitLedger(ctx)
+	require.NoError(t, err)
+
+	// 1. Freeze BankA1MSP INR account by RegAMSP
+	fake.CallerMSP = "RegAMSP"
+	res, err := contract.Freeze(ctx, "INR", "BankA1MSP", "true")
+	require.NoError(t, err)
+	require.Equal(t, "OK", res.Status)
+
+	// Verify status is FROZEN
+	acctRaw, err := fake.GetPrivateData(CollName("INR", "BankA1MSP"), AccountKey("INR", "BankA1MSP"))
+	require.NoError(t, err)
+	var acct Account
+	require.NoError(t, json.Unmarshal(acctRaw, &acct))
+	require.Equal(t, "FROZEN", acct.Status)
+
+	// 2. Unfreeze
+	res, err = contract.Freeze(ctx, "INR", "BankA1MSP", "false")
+	require.NoError(t, err)
+	require.Equal(t, "OK", res.Status)
+
+	acctRaw, err = fake.GetPrivateData(CollName("INR", "BankA1MSP"), AccountKey("INR", "BankA1MSP"))
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(acctRaw, &acct))
+	require.Equal(t, "ACTIVE", acct.Status)
+
+	// 3. Unauthorized caller (RegBMSP trying to freeze INR)
+	fake.CallerMSP = "RegBMSP"
+	_, err = contract.Freeze(ctx, "INR", "BankA1MSP", "true")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "unauthorized")
+
+	// 4. Invalid boolean string
+	fake.CallerMSP = "RegAMSP"
+	_, err = contract.Freeze(ctx, "INR", "BankA1MSP", "not-a-bool")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "invalid frozen flag")
+
+	// 5. Unknown bank
+	_, err = contract.Freeze(ctx, "INR", "UnknownBankMSP", "true")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "unknown bank MSP")
+}
+
