@@ -191,6 +191,9 @@ export function App() {
               onNavigate={setCurrentScreen}
               onToast={addToast}
               onRefreshTrades={refreshData}
+              currentPort={currentPort}
+              me={me}
+              onSwitchNode={handleSelectNode}
             />
           )}
 

@@ -143,6 +143,10 @@ export const NewTrade: React.FC<NewTradeProps> = ({
         return;
       }
 
+      try {
+        localStorage.setItem(`atomic_details_${tradeId}`, typeof details === 'string' ? details : JSON.stringify(details));
+      } catch {}
+
       setShareBox({ tradeId, details });
       onToast({
         id: String(Date.now()),
@@ -508,17 +512,43 @@ export const NewTrade: React.FC<NewTradeProps> = ({
                     ? shareBox.details
                     : JSON.stringify(shareBox.details, null, 2)}
                 </pre>
-                <div className="flex justify-end">
-                  <button
-                    onClick={() => {
-                      onTradeCreated(shareBox.tradeId);
-                      onNavigate('trade-detail');
-                    }}
-                    className="text-xs text-emerald-800 hover:underline font-semibold flex items-center gap-1"
-                  >
-                    <span>View Trade {shareBox.tradeId} Details</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                  </button>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-emerald-200">
+                  <span className="text-xs text-emerald-800">
+                    Counterparty required to accept: <strong>{cparty}</strong>
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetPort = cparty === 'BankB1MSP' ? 3004 : 3003;
+                        onTradeCreated(shareBox.tradeId);
+                        onSwitchNode?.(targetPort);
+                        onNavigate('trade-detail');
+                        onToast({
+                          id: String(Date.now()),
+                          type: 'info',
+                          title: 'Switched to Counterparty Node',
+                          message: `Connected to ${cparty === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)'}. You can now accept trade ticket ${shareBox.tradeId}.`,
+                          timestamp: Date.now(),
+                        });
+                      }}
+                      className="px-3.5 py-1.5 bg-[#167C8B] hover:bg-[#0F5560] text-white text-xs font-bold rounded-[6px] transition-colors flex items-center gap-1 shadow-xs"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">swap_horiz</span>
+                      <span>Switch to {cparty === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)'} &amp; Accept &rarr;</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onTradeCreated(shareBox.tradeId);
+                        onNavigate('trade-detail');
+                      }}
+                      className="text-xs text-emerald-800 hover:underline font-semibold flex items-center gap-1"
+                    >
+                      <span>View Details</span>
+                      <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

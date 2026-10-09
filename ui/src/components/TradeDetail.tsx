@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api, formatMinorUnits } from '../api';
-import { TradeComposite, HistoryEntry, ToastMessage } from '../types';
+import { TradeComposite, HistoryEntry, ToastMessage, MeResponse } from '../types';
 import { ScreenId } from './Header';
 
 interface TradeDetailProps {
@@ -10,6 +10,9 @@ interface TradeDetailProps {
   onNavigate: (screen: ScreenId) => void;
   onToast: (toast: ToastMessage) => void;
   onRefreshTrades: () => void;
+  currentPort?: number;
+  me?: MeResponse | null;
+  onSwitchNode?: (port: number) => void;
 }
 
 export const TradeDetail: React.FC<TradeDetailProps> = ({
@@ -19,6 +22,9 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
   onNavigate,
   onToast,
   onRefreshTrades,
+  currentPort,
+  me,
+  onSwitchNode,
 }) => {
   const sortedTrades = [...trades].sort((a, b) => Number(b.trade?.createdAt || 0) - Number(a.trade?.createdAt || 0));
   const activeTradeId =
@@ -57,6 +63,26 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
     return () => clearInterval(interval);
   }, [activeTradeId]);
 
+  // Auto-populate bilateral agreement details from localStorage if available
+  useEffect(() => {
+    if (activeTradeId && activeTradeId !== 'T-1042') {
+      const saved = localStorage.getItem('atomic_details_' + activeTradeId);
+      if (saved) {
+        setAcceptDetails(saved);
+      } else {
+        const latest = localStorage.getItem('atomic_latest_details');
+        if (latest) {
+          try {
+            const parsed = JSON.parse(latest);
+            if (parsed.tradeId === activeTradeId) {
+              setAcceptDetails(latest);
+            }
+          } catch {}
+        }
+      }
+    }
+  }, [activeTradeId]);
+
   const handlePasteClipboard = async () => {
     try {
       const text = await navigator.clipboard.readText();
@@ -68,6 +94,25 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
 
   const handleAccept = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const targetAcceptPort = (trade?.cparty === 'BankB1MSP' || !trade?.cparty) ? 3004 : 3003;
+    const counterpartyLabel = trade?.cparty === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)';
+
+    // Verify caller node authorization
+    if (me?.msp && trade?.cparty && me.msp !== trade.cparty) {
+      onToast({
+        id: String(Date.now()),
+        type: 'error',
+        title: 'Action Requires Counterparty Node',
+        message: `Current node is ${me.org || me.msp} (Proposer). Only counterparty ${trade.cparty} can accept this trade. Switching node to ${counterpartyLabel}...`,
+        timestamp: Date.now(),
+      });
+      if (onSwitchNode) {
+        onSwitchNode(targetAcceptPort);
+      }
+      return;
+    }
+
     if (!acceptDetails.trim()) {
       onToast({
         id: String(Date.now()),
@@ -95,7 +140,7 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
 
     setActionInProgress('accept');
     try {
-      const res = await api.acceptTrade(tradeId, parsed);
+      const res = await api.acceptTrade(activeTradeId, parsed);
       onToast({
         id: String(Date.now()),
         type: 'success',
@@ -118,13 +163,24 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
           timestamp: Date.now(),
         });
       } else {
-        onToast({
-          id: String(Date.now()),
-          type: 'error',
-          title: 'Accept Failed',
-          message: err.message,
-          timestamp: Date.now(),
-        });
+        const errorMsg = err.message || '';
+        if (errorMsg.includes('not trade counterparty') || errorMsg.includes('Node Mismatch')) {
+          onToast({
+            id: String(Date.now()),
+            type: 'error',
+            title: 'Accept Failed — Wrong Node',
+            message: `Current node is not counterparty ${trade?.cparty || 'BankB1MSP'}. Please switch to ${counterpartyLabel}.`,
+            timestamp: Date.now(),
+          });
+        } else {
+          onToast({
+            id: String(Date.now()),
+            type: 'error',
+            title: 'Accept Failed',
+            message: errorMsg,
+            timestamp: Date.now(),
+          });
+        }
       }
     } finally {
       setActionInProgress(null);
@@ -134,7 +190,7 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
   const handleSettle = async () => {
     setActionInProgress('settle');
     try {
-      const res = await api.settleTrade(tradeId);
+      const res = await api.settleTrade(activeTradeId);
       onToast({
         id: String(Date.now()),
         type: 'success',
@@ -162,7 +218,7 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
     const key = `${action}-${leg.toLowerCase()}`;
     setActionInProgress(key);
     try {
-      const res = await api.legAction(tradeId, leg, action);
+      const res = await api.legAction(activeTradeId, leg, action);
       onToast({
         id: String(Date.now()),
         type: 'success',
@@ -192,6 +248,15 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
   const status = trade?.status || 'PROPOSED';
   const isSettled = status === 'SETTLED';
   const isAccepted = status === 'ACCEPTED';
+
+  // Identify trade parties and roles
+  const proposerMsp = trade?.proposer || trade?.proposerMsp || 'BankA1MSP';
+  const counterpartyMsp = trade?.cparty || trade?.counterpartyMsp || 'BankB1MSP';
+  const currentMsp = me?.msp || (currentPort === 3004 ? 'BankB1MSP' : 'BankA1MSP');
+  const isProposer = currentMsp === proposerMsp;
+  const isCounterparty = currentMsp === counterpartyMsp;
+  const targetAcceptPort = counterpartyMsp === 'BankB1MSP' ? 3004 : 3003;
+  const counterpartyLabel = counterpartyMsp === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)';
 
   return (
     <div className="flex flex-col w-full pb-16">
@@ -467,6 +532,50 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
               </button>
             </div>
 
+            {/* Status & Guidance Alert */}
+            {!isAccepted && !isSettled ? (
+              isCounterparty ? (
+                <div className="p-3 bg-teal-50 border border-teal-200 rounded-[8px] text-xs text-teal-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[18px] text-teal-600">verified_user</span>
+                    <span>Connected as <strong>{me?.org || 'Bank B1'}</strong> (Counterparty). Ready to accept and place SGD escrow hold.</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-[8px] text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                  <div className="flex items-start gap-2.5">
+                    <span className="material-symbols-outlined text-[20px] text-amber-600 mt-0.5 shrink-0">warning</span>
+                    <div>
+                      <p className="font-bold text-amber-950">Awaiting Counterparty Acceptance ({counterpartyMsp})</p>
+                      <p className="text-[11px] text-amber-800 mt-0.5">
+                        You are connected to <strong>{me?.org || currentMsp}</strong> (: {currentPort || 3003}). In PvP settlement, Bank A1 proposes and Bank B1 accepts. Switch to Bank B1 to execute counterparty acceptance.
+                      </p>
+                    </div>
+                  </div>
+                  {onSwitchNode && (
+                    <button
+                      type="button"
+                      onClick={() => onSwitchNode(targetAcceptPort)}
+                      className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-[6px] text-xs font-bold whitespace-nowrap flex items-center gap-1 shadow-xs transition-colors shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">swap_horiz</span>
+                      <span>Switch to {counterpartyLabel} &rarr;</span>
+                    </button>
+                  )}
+                </div>
+              )
+            ) : isAccepted ? (
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-[8px] text-xs text-blue-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px] text-blue-600">check_circle</span>
+                <span><strong>Trade Accepted:</strong> Counterparty hold placed on ledger. Ready for dual-regulator settlement.</span>
+              </div>
+            ) : (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-[8px] text-xs text-emerald-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px] text-emerald-600">task_alt</span>
+                <span><strong>Atomic Settlement Complete:</strong> Both legs are settled. Proceed with debit/credit lifecycle steps.</span>
+              </div>
+            )}
+
             <form data-action="accept" onSubmit={handleAccept} className="flex flex-col gap-3">
               <label className="text-xs text-outline font-label-md">
                 Paste bilateral TradeDetail JSON (including agreement salt from proposer):
@@ -478,15 +587,37 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                 placeholder='Paste bilateral TradeDetail JSON (e.g. {"tradeId":"...", "salt":"..."})...'
                 className="w-full h-28 p-3 text-xs font-mono bg-surface-container-low border border-[#D3DBD9] rounded-[6px] focus:outline-none focus:bg-white resize-none"
               ></textarea>
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2 items-center">
+                {!isCounterparty && !isAccepted && !isSettled && onSwitchNode && (
+                  <button
+                    type="button"
+                    onClick={() => onSwitchNode(targetAcceptPort)}
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-label-md font-bold rounded-[6px] transition-colors shadow-xs flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">swap_horiz</span>
+                    <span>Switch to {counterpartyLabel} to Accept &rarr;</span>
+                  </button>
+                )}
                 <button
                   type="submit"
-                  disabled={actionInProgress === 'accept'}
+                  disabled={actionInProgress === 'accept' || isAccepted || isSettled}
                   data-action="accept"
-                  className="px-5 py-2 bg-primary hover:bg-primary-container text-white text-xs font-label-md font-bold rounded-[6px] transition-colors shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+                  className={`px-5 py-2 text-white text-xs font-label-md font-bold rounded-[6px] transition-colors shadow-xs disabled:opacity-50 flex items-center gap-1.5 ${
+                    !isCounterparty && !isAccepted && !isSettled
+                      ? 'bg-primary/70 hover:bg-primary'
+                      : 'bg-primary hover:bg-primary-container'
+                  }`}
                 >
                   <span className="material-symbols-outlined text-[16px]">done_all</span>
-                  <span>{actionInProgress === 'accept' ? 'Accepting...' : 'Accept Bilateral Trade'}</span>
+                  <span>
+                    {actionInProgress === 'accept'
+                      ? 'Accepting...'
+                      : isAccepted
+                      ? 'Already Accepted'
+                      : isSettled
+                      ? 'Already Settled'
+                      : 'Accept Bilateral Trade'}
+                  </span>
                 </button>
               </div>
             </form>

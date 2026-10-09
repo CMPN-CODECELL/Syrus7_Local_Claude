@@ -240,6 +240,11 @@ app.post(
     }
 
     const body = req.body;
+    if (body.cparty && body.cparty !== E.MSP_ID) {
+      const e = new Error(`Node Mismatch: Current node is ${E.ORG} (${E.MSP_ID}), but this trade must be accepted by counterparty ${body.cparty}. Please switch to ${body.cparty === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)'} to accept.`);
+      e.status = 400;
+      throw e;
+    }
     const rebuilt = {
       tradeId: req.params.id,
       ccyA: body.ccyA,
