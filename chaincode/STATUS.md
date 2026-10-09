@@ -8,7 +8,7 @@
 | CC-04 | In-memory test fake stub (`internal/fakestub/fakestub.go`) | `cd chaincode && go test -v ./internal/fakestub/...` | CC-02 | DONE | `go test -v ./internal/fakestub/...` PASS; in-memory public/private states and hashes verified |
 | CC-05 | Contract struct and InitLedger (`contract.go`) | `cd chaincode && go test -v -run TestInitLedger ./...` | CC-03, CC-04 | DONE | `go test -v -run TestInitLedger` PASS (0.00s); rules, SBE, supplies, reserves, and accounts initialized |
 | CC-06 | Read & ledger query functions (`queries.go`) | `cd chaincode && go test -v -run TestQueries ./...` | CC-05 | DONE | `go test -v -run TestQueries` PASS (0.00s); GetRules, GetReserve, GetSupply, GetAccount auth, GetTrade, ListTrades, ListRefusals, GetTradeHistory verified |
-| CC-07 | Regulator AttestReserve (`regulator.go`) | `cd chaincode && go test -v -run TestAttestReserve ./...` | CC-05 | TODO | - |
+| CC-07 | Regulator AttestReserve (`regulator.go`) | `cd chaincode && go test -v -run TestAttestReserve ./...` | CC-05 | DONE | `go test -v -run TestAttestReserve` PASS (0.00s); dual auth approver2, balance validation, reserve key write, SBE verified |
 | CC-08 | Regulator UpdateRules (`regulator.go`) | `cd chaincode && go test -v -run TestUpdateRules ./...` | CC-07 | TODO | - |
 | CC-09 | Regulator Freeze account (`regulator.go`) | `cd chaincode && go test -v -run TestFreeze ./...` | CC-05 | TODO | - |
 | CC-10 | Regulator Mint currency with reserve checks (`regulator.go`) | `cd chaincode && go test -v -run TestMint ./...` | CC-07, CC-08 | TODO | - |
