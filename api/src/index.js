@@ -24,6 +24,9 @@ const orgType =
 const regCcy = E.ORG === 'rega' ? 'INR' : E.ORG === 'regb' ? 'SGD' : null;
 const regJur = E.ORG === 'rega' ? 'JUR-A' : E.ORG === 'regb' ? 'JUR-B' : null;
 
+// In-memory trade details cache for privately agreed parameters (amounts, fxRate)
+const tradeDetailsCache = new Map();
+
 // Identity selection middleware
 app.use((req, res, next) => {
   if (req.path === '/health') return next();
@@ -99,14 +102,30 @@ app.get(
 app.get(
   '/trades',
   h(async (req) => {
-    return (await evaluate(req.operator, 'ListTrades')) || [];
+    const list = (await evaluate(req.operator, 'ListTrades')) || [];
+    return list.map((item) => {
+      if (item?.trade?.tradeId && tradeDetailsCache.has(item.trade.tradeId)) {
+        const cached = tradeDetailsCache.get(item.trade.tradeId);
+        item.trade.amountA = cached.amountA;
+        item.trade.amountB = cached.amountB;
+        item.trade.fxRate = cached.fxRate;
+      }
+      return item;
+    });
   })
 );
 
 app.get(
   '/trades/:id',
   h(async (req) => {
-    return await evaluate(req.operator, 'GetTrade', [req.params.id]);
+    const item = await evaluate(req.operator, 'GetTrade', [req.params.id]);
+    if (item?.trade?.tradeId && tradeDetailsCache.has(item.trade.tradeId)) {
+      const cached = tradeDetailsCache.get(item.trade.tradeId);
+      item.trade.amountA = cached.amountA;
+      item.trade.amountB = cached.amountB;
+      item.trade.fxRate = cached.fxRate;
+    }
+    return item;
   })
 );
 
@@ -215,6 +234,7 @@ app.post(
       },
     });
 
+    tradeDetailsCache.set(tradeId, details);
     return { result, tradeId, details };
   })
 );
@@ -242,13 +262,16 @@ app.post(
       salt: String(body.salt),
     };
 
-    return await submit(req.operator, 'AcceptTrade', {
+    const result = await submit(req.operator, 'AcceptTrade', {
       args: [req.params.id],
       transient: {
         detail: JSON.stringify(rebuilt),
         salt: newSalt(),
       },
     });
+
+    tradeDetailsCache.set(req.params.id, rebuilt);
+    return result;
   })
 );
 

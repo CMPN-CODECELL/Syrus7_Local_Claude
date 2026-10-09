@@ -349,6 +349,8 @@ async function refreshAccounts() {
 }
 
 // 2. Trades list with rich status badges and twin-lane elements
+let currentTradesFilter = 'all';
+
 async function refreshTrades() {
   const container = document.querySelector('[data-list="trades"]');
   if (!container) return;
@@ -359,10 +361,44 @@ async function refreshTrades() {
 
   try {
     const trades = await apiFetch('/trades');
-    const rows = tbody.querySelectorAll('tr:not(template), div:not(template):not([data-empty])');
-    rows.forEach(r => r.remove());
 
-    trades.forEach(item => {
+    // Sort newest-first by creation timestamp and ULID
+    const sorted = [...(trades || [])].sort((a, b) => {
+      const tsA = Number(a.trade?.createdAt || 0);
+      const tsB = Number(b.trade?.createdAt || 0);
+      if (tsB !== tsA) return tsB - tsA;
+      return (b.trade?.tradeId || '').localeCompare(a.trade?.tradeId || '');
+    });
+
+    // Update active count pill in header
+    const countEl = document.querySelector('[data-bind="open-trades-count"]') || document.querySelector('h1 + span');
+    if (countEl) {
+      const activeCount = sorted.filter(x => x.trade?.status === 'PROPOSED' || x.trade?.status === 'ACCEPTED').length;
+      countEl.textContent = `${activeCount} pending commit • ${sorted.length} total`;
+    }
+
+    // Filter trades based on active filter button
+    const filtered = sorted.filter(item => {
+      const s = String(item.trade?.status || '').toUpperCase();
+      if (currentTradesFilter === 'pending') return s === 'PROPOSED' || s === 'ACCEPTED';
+      if (currentTradesFilter === 'settled') return s === 'SETTLED';
+      return true; // 'all'
+    });
+
+    // Remove only previous rendered trade rows (keep template)
+    Array.from(tbody.children).forEach(child => {
+      if (child.tagName !== 'TEMPLATE') child.remove();
+    });
+
+    if (filtered.length === 0) {
+      const emptyDiv = document.createElement('div');
+      emptyDiv.className = 'py-8 text-center text-outline text-sm italic font-medium';
+      emptyDiv.textContent = currentTradesFilter === 'pending' ? 'No pending trades in corridor. Propose a new bilateral ticket to start.' : 'No trades found.';
+      tbody.appendChild(emptyDiv);
+      return;
+    }
+
+    filtered.forEach(item => {
       const t = item.trade;
       const legA = item.legA || {};
       const legB = item.legB || {};
@@ -573,10 +609,21 @@ async function refreshTradeDetail() {
   if (!currentId) {
     try {
       const list = await apiFetch('/trades');
-      if (Array.isArray(list) && list.length > 0 && list[0]?.trade?.tradeId) {
-        currentId = list[0].trade.tradeId;
-        const searchInput = document.querySelector('input[name="tradeId"]');
-        if (searchInput && !searchInput.value) searchInput.value = currentId;
+      if (Array.isArray(list) && list.length > 0) {
+        // Pick newest active trade, or newest trade overall
+        const sorted = [...list].sort((a, b) => {
+          const tsA = Number(a.trade?.createdAt || 0);
+          const tsB = Number(b.trade?.createdAt || 0);
+          if (tsB !== tsA) return tsB - tsA;
+          return (b.trade?.tradeId || '').localeCompare(a.trade?.tradeId || '');
+        });
+        const active = sorted.find(x => x.trade?.status === 'PROPOSED' || x.trade?.status === 'ACCEPTED');
+        const latest = active || sorted[0];
+        if (latest?.trade?.tradeId) {
+          currentId = latest.trade.tradeId;
+          const searchInput = document.querySelector('input[name="tradeId"]');
+          if (searchInput && !searchInput.value) searchInput.value = currentId;
+        }
       }
     } catch {
       // ignore
@@ -925,6 +972,18 @@ function initActions() {
     } catch (err) {
       console.error(`Action ${action} error:`, err);
     }
+  });
+
+  // Filter pills on Desk
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-filter]').forEach(b => {
+        b.className = 'px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors';
+      });
+      btn.className = 'px-3 py-1 font-label-md text-label-md bg-white text-primary rounded-[4px] border border-[#D3DBD9] shadow-xs font-bold';
+      currentTradesFilter = btn.getAttribute('data-filter') || 'all';
+      refreshTrades();
+    });
   });
 }
 

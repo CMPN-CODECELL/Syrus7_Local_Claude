@@ -203,15 +203,15 @@ input, select, textarea { font-size: 14px !important; }
 <div>
 <div class="flex items-center gap-3">
 <h1 class="font-headline-md text-headline-md text-primary tracking-tight font-semibold">Open trades</h1>
-<span class="px-2.5 py-0.5 text-xs font-amount-sm bg-surface-container text-primary font-medium rounded-full">4 active in corridor</span>
+<span data-bind="open-trades-count" class="px-2.5 py-0.5 text-xs font-amount-sm bg-surface-container text-primary font-medium rounded-full">--</span>
 </div>
 <p class="font-body-sm text-body-sm text-outline mt-0.5">Real-time payment-versus-payment atomic escrow settlement contracts</p>
 </div>
 <!-- Segmented Filter Pills -->
-<div class="inline-flex bg-[#F3F5F4] p-1 rounded-md border border-[#D3DBD9]">
-<button class="px-3 py-1 font-label-md text-label-md bg-white text-primary rounded-[4px] border border-[#D3DBD9] shadow-xs" type="button">All active</button>
-<button class="px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Pending commit (3)</button>
-<button class="px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Settled today (18)</button>
+<div class="inline-flex bg-[#F3F5F4] p-1 rounded-md border border-[#D3DBD9]" id="trades-filter-group">
+<button data-filter="all" class="px-3 py-1 font-label-md text-label-md bg-white text-primary rounded-[4px] border border-[#D3DBD9] shadow-xs font-bold" type="button">All trades</button>
+<button data-filter="pending" class="px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Pending commit</button>
+<button data-filter="settled" class="px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Settled</button>
 </div>
 </div>
 <!-- Twin-Lane Rails Container -->
