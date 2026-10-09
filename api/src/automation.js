@@ -36,10 +36,10 @@ export function startAutomation({ log, defaultId, mspId, orgType, regCcy }) {
           try {
             const res = await submit(defaultId, 'ExpireTrade', { args: [t.tradeId] });
             log.info({ fn: 'ExpireTrade', tradeId: t.tradeId, status: res?.status || 'OK' }, 'auto-expired trade');
+            t.status = 'EXPIRED';
           } catch (err) {
             log.debug({ fn: 'ExpireTrade', tradeId: t.tradeId, err: err.message }, 'expire failed or already processed');
           }
-          continue;
         }
 
         // 2. Proposer auto-settle when trade is ACCEPTED
@@ -115,5 +115,5 @@ export function startAutomation({ log, defaultId, mspId, orgType, regCcy }) {
     } catch (loopErr) {
       log.debug({ err: loopErr.message }, 'automation tick error');
     }
-  }, 10000);
+  }, intervalMs);
 }
