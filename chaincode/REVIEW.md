@@ -14,7 +14,7 @@ This file documents every file:line in `chaincode/` that mutates a balance (`Ava
 | `chaincode/regulator.go:404,432` | `acct.Available += amt; supply.Total += amt` | Credits newly minted currency after verified reserve check. |
 | `chaincode/trade.go:156-157` | `acct.Available -= amtA; acct.Held += amtA` | Locks proposer funds into held balance after rules pass. |
 | `chaincode/trade.go:251` | `SetStateValidationParameter(TRADESETTLE, AND(RegAMSP, RegBMSP))` | Requires dual regulator endorsement for subsequent settle transition. |
-| `chaincode/trade.go:AcceptTrade` | `acct.Available -= amountB; acct.Held += amountB` | Locks counterparty funds into held balance after rules pass. |
+| `chaincode/trade.go:402-403` | `acct.Available -= detail.AmountB; acct.Held += detail.AmountB` | Locks counterparty funds into held balance after rules pass. |
 | `chaincode/bookkeeping.go:SettleDebit` | `acct.Held -= amount` | Releases held balance on payer account after trade settled. |
 | `chaincode/bookkeeping.go:CreditPayee` | `acct.Available += amount` | Credits payee account using amount from recorded trade detail. |
 | `chaincode/bookkeeping.go:ReturnHold` | `acct.Held -= amount; acct.Available += amount` | Restores held funds to payer on expired or cancelled. |

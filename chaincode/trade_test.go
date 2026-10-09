@@ -155,3 +155,122 @@ func TestProposeTrade(t *testing.T) {
 	require.Equal(t, int64(40000000), acct3.Available)
 	require.Equal(t, int64(10000000), acct3.Held)
 }
+
+func TestAcceptTrade(t *testing.T) {
+	fake := fakestub.NewFakeStub()
+	mockStub := &fakestub.MockChaincodeStub{FakeStub: fake}
+	ctx := &mockContext{stub: mockStub}
+	contract := &SmartContract{}
+
+	// Initialize ledger
+	_, err := contract.InitLedger(ctx)
+	require.NoError(t, err)
+
+	// Set timestamp to 10:00 local JUR-A and 12:30 local JUR-B (both within operating hours)
+	// UTC 04:30 = 270 min = 16200 sec. In JUR-A (+5:30): 10:00 (600 min). In JUR-B (+8:00): 12:30 (750 min).
+	txTs := int64(86400*1000 + 16200)
+	fake.SetTxTimestamp(txTs)
+
+	// Setup funds for BankA1 in INR and BankB1 in SGD
+	fake.CallerMSP = "RegAMSP"
+	fake.Transient["approver2"] = []byte("approver-rega-sec")
+	_, err = contract.AttestReserve(ctx, "INR", "100000000", "STMT-INR")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "INR", "BankA1MSP", "50000000", "RTGS-MINT-INR")
+	require.NoError(t, err)
+
+	fake.CallerMSP = "RegBMSP"
+	fake.Transient["approver2"] = []byte("approver-regb-sec")
+	_, err = contract.AttestReserve(ctx, "SGD", "100000000", "STMT-SGD")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "SGD", "BankB1MSP", "10000000", "RTGS-MINT-SGD")
+	require.NoError(t, err)
+
+	// Propose trade
+	saltA := "0123456789abcdef0123456789abcdef"
+	saltB := "fedcba9876543210fedcba9876543210"
+	tradeID := "T-ACCEPT-1"
+	amtA := int64(10000000)
+	amtB := int64(200000)
+	acceptBy := txTs + 100
+	cutoffAt := txTs + 200
+
+	detail := TradeDetail{
+		TradeID:   tradeID,
+		CcyA:      "INR",
+		AmountA:   amtA,
+		CcyB:      "SGD",
+		AmountB:   amtB,
+		Proposer:  "BankA1MSP",
+		Cparty:    "BankB1MSP",
+		FxRate:    "0.02",
+		Reference: "REF-001",
+		Salt:      saltA,
+	}
+	detailBytes, _ := json.Marshal(detail)
+
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = detailBytes
+
+	_, err = contract.ProposeTrade(ctx, tradeID, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	// 1. Valid AcceptTrade by BankB1MSP
+	fake.CallerMSP = "BankB1MSP"
+	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["detail"] = detailBytes
+
+	res, err := contract.AcceptTrade(ctx, tradeID)
+	require.NoError(t, err)
+	require.Equal(t, "OK", res.Status)
+
+	// Verify Trade Status is ACCEPTED
+	tradeRaw, err := fake.GetState(TradeKey(tradeID))
+	require.NoError(t, err)
+	var trade Trade
+	require.NoError(t, json.Unmarshal(tradeRaw, &trade))
+	require.Equal(t, "ACCEPTED", trade.Status)
+
+	// Verify Leg B Status is HELD with valid hash
+	legBRaw, err := fake.GetState(TradeLegKey(tradeID, "B"))
+	require.NoError(t, err)
+	var legB TradeLeg
+	require.NoError(t, json.Unmarshal(legBRaw, &legB))
+	require.Equal(t, "HELD", legB.HoldStatus)
+	require.NotEmpty(t, legB.HoldHash)
+
+	// Verify BankB1MSP Account balance: Available 10M -> 9.8M, Held 0 -> 200K
+	acctRaw, err := fake.GetPrivateData(CollName("SGD", "BankB1MSP"), AccountKey("SGD", "BankB1MSP"))
+	require.NoError(t, err)
+	var acct Account
+	require.NoError(t, json.Unmarshal(acctRaw, &acct))
+	require.Equal(t, int64(9800000), acct.Available)
+	require.Equal(t, int64(200000), acct.Held)
+
+	// Verify Hold in coll_SGD_B1
+	holdRaw, err := fake.GetPrivateData(CollName("SGD", "BankB1MSP"), HoldKey("SGD", tradeID))
+	require.NoError(t, err)
+	var hold Hold
+	require.NoError(t, json.Unmarshal(holdRaw, &hold))
+	require.Equal(t, "HELD", hold.Status)
+	require.Equal(t, amtB, hold.Amount)
+	require.Equal(t, saltB, hold.Salt)
+
+	// 2. Precondition: Wrong caller on proposed trade
+	tradeID2 := "T-ACCEPT-2"
+	detail2 := detail
+	detail2.TradeID = tradeID2
+	detail2Bytes, _ := json.Marshal(detail2)
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = detail2Bytes
+	_, err = contract.ProposeTrade(ctx, tradeID2, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	fake.CallerMSP = "BankA1MSP" // BankA1 trying to accept
+	_, err = contract.AcceptTrade(ctx, tradeID2)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "not trade counterparty")
+}
+
