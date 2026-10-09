@@ -451,3 +451,114 @@ func (s *SmartContract) AcceptTrade(ctx contractapi.TransactionContextInterface,
 	}, nil
 }
 
+// Settle transitions trade to SETTLED status after verifying both bilateral holds
+func (s *SmartContract) Settle(ctx contractapi.TransactionContextInterface, tradeID string) (*Result, error) {
+	stub := ctx.GetStub()
+
+	// 1. Read existing trade
+	rawTrade, err := stub.GetState(TradeKey(tradeID))
+	if err != nil {
+		return nil, fmt.Errorf("Settle: read trade: %w", err)
+	}
+	if len(rawTrade) == 0 {
+		return nil, fmt.Errorf("Settle: trade %s not found", tradeID)
+	}
+
+	var trade Trade
+	if err := json.Unmarshal(rawTrade, &trade); err != nil {
+		return nil, fmt.Errorf("Settle: unmarshal trade: %w", err)
+	}
+
+	// Precondition: status must be ACCEPTED
+	if trade.Status != "ACCEPTED" {
+		return nil, fmt.Errorf("Settle: trade %s status is %s (expected ACCEPTED)", tradeID, trade.Status)
+	}
+
+	// Precondition: txTs < CutoffAt
+	txTs, err := getTxTime(stub)
+	if err != nil {
+		return nil, fmt.Errorf("Settle: get timestamp: %w", err)
+	}
+	if txTs >= trade.CutoffAt {
+		return nil, fmt.Errorf("Settle: CUTOFF_PASSED (txTs %d >= cutoffAt %d)", txTs, trade.CutoffAt)
+	}
+
+	// Read and verify Leg A
+	rawLegA, err := stub.GetState(TradeLegKey(tradeID, "A"))
+	if err != nil || len(rawLegA) == 0 {
+		return nil, fmt.Errorf("Settle: leg A not found")
+	}
+	var legA TradeLeg
+	if err := json.Unmarshal(rawLegA, &legA); err != nil {
+		return nil, fmt.Errorf("Settle: unmarshal legA: %w", err)
+	}
+	if legA.HoldStatus != "HELD" {
+		return nil, fmt.Errorf("Settle: leg A holdStatus is %s (expected HELD)", legA.HoldStatus)
+	}
+	holdAHashBytes, err := stub.GetPrivateDataHash(legA.HoldColl, HoldKey(trade.CcyA, tradeID))
+	if err != nil || len(holdAHashBytes) == 0 {
+		return nil, fmt.Errorf("Settle: leg A private hold not found")
+	}
+	if hex.EncodeToString(holdAHashBytes) != legA.HoldHash {
+		return nil, fmt.Errorf("Settle: leg A HOLD_HASH_MISMATCH")
+	}
+
+	// Read and verify Leg B
+	rawLegB, err := stub.GetState(TradeLegKey(tradeID, "B"))
+	if err != nil || len(rawLegB) == 0 {
+		return nil, fmt.Errorf("Settle: leg B not found")
+	}
+	var legB TradeLeg
+	if err := json.Unmarshal(rawLegB, &legB); err != nil {
+		return nil, fmt.Errorf("Settle: unmarshal legB: %w", err)
+	}
+	if legB.HoldStatus != "HELD" {
+		return nil, fmt.Errorf("Settle: leg B holdStatus is %s (expected HELD)", legB.HoldStatus)
+	}
+	holdBHashBytes, err := stub.GetPrivateDataHash(legB.HoldColl, HoldKey(trade.CcyB, tradeID))
+	if err != nil || len(holdBHashBytes) == 0 {
+		return nil, fmt.Errorf("Settle: leg B private hold not found")
+	}
+	if hex.EncodeToString(holdBHashBytes) != legB.HoldHash {
+		return nil, fmt.Errorf("Settle: leg B HOLD_HASH_MISMATCH")
+	}
+
+	// Read existing TRADESETTLE~T
+	rawSettle, err := stub.GetState(TradeSettleKey(tradeID))
+	if err != nil || len(rawSettle) == 0 {
+		return nil, fmt.Errorf("Settle: settle record not found")
+	}
+	var settle TradeSettle
+	if err := json.Unmarshal(rawSettle, &settle); err != nil {
+		return nil, fmt.Errorf("Settle: unmarshal settle: %w", err)
+	}
+
+	// Update TRADESETTLE~T to SETTLED
+	settle.Status = "SETTLED"
+	settle.SettledAt = txTs
+	settleBytes, err := json.Marshal(settle)
+	if err != nil {
+		return nil, fmt.Errorf("Settle: marshal settle: %w", err)
+	}
+	if err := stub.PutState(TradeSettleKey(tradeID), settleBytes); err != nil {
+		return nil, fmt.Errorf("Settle: put settle: %w", err)
+	}
+
+	// Update TRADE~T to SETTLED
+	trade.Status = "SETTLED"
+	tradeBytes, err := json.Marshal(trade)
+	if err != nil {
+		return nil, fmt.Errorf("Settle: marshal trade: %w", err)
+	}
+	if err := stub.PutState(TradeKey(tradeID), tradeBytes); err != nil {
+		return nil, fmt.Errorf("Settle: put trade: %w", err)
+	}
+
+	return &Result{
+		Status:  "OK",
+		TxID:    stub.GetTxID(),
+		TradeID: tradeID,
+	}, nil
+}
+
+

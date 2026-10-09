@@ -274,3 +274,118 @@ func TestAcceptTrade(t *testing.T) {
 	require.Contains(t, err.Error(), "not trade counterparty")
 }
 
+func TestSettle(t *testing.T) {
+	fake := fakestub.NewFakeStub()
+	mockStub := &fakestub.MockChaincodeStub{FakeStub: fake}
+	ctx := &mockContext{stub: mockStub}
+	contract := &SmartContract{}
+
+	// Initialize ledger
+	_, err := contract.InitLedger(ctx)
+	require.NoError(t, err)
+
+	txTs := int64(86400*1000 + 16200)
+	fake.SetTxTimestamp(txTs)
+
+	// Setup funds
+	fake.CallerMSP = "RegAMSP"
+	fake.Transient["approver2"] = []byte("approver-rega-sec")
+	_, err = contract.AttestReserve(ctx, "INR", "100000000", "STMT-INR")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "INR", "BankA1MSP", "50000000", "RTGS-MINT-INR")
+	require.NoError(t, err)
+
+	fake.CallerMSP = "RegBMSP"
+	fake.Transient["approver2"] = []byte("approver-regb-sec")
+	_, err = contract.AttestReserve(ctx, "SGD", "100000000", "STMT-SGD")
+	require.NoError(t, err)
+	_, err = contract.Mint(ctx, "SGD", "BankB1MSP", "10000000", "RTGS-MINT-SGD")
+	require.NoError(t, err)
+
+	// Propose and Accept trade
+	saltA := "0123456789abcdef0123456789abcdef"
+	saltB := "fedcba9876543210fedcba9876543210"
+	tradeID := "T-SETTLE-1"
+	amtA := int64(10000000)
+	amtB := int64(200000)
+	acceptBy := txTs + 100
+	cutoffAt := txTs + 200
+
+	detail := TradeDetail{
+		TradeID:   tradeID,
+		CcyA:      "INR",
+		AmountA:   amtA,
+		CcyB:      "SGD",
+		AmountB:   amtB,
+		Proposer:  "BankA1MSP",
+		Cparty:    "BankB1MSP",
+		Salt:      saltA,
+	}
+	detailBytes, _ := json.Marshal(detail)
+
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = detailBytes
+	_, err = contract.ProposeTrade(ctx, tradeID, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	fake.CallerMSP = "BankB1MSP"
+	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["detail"] = detailBytes
+	_, err = contract.AcceptTrade(ctx, tradeID)
+	require.NoError(t, err)
+
+	// Clear written collections tracking before Settle to test Hard Rule 11 (zero private writes)
+	fake.WrittenCollections = nil
+	fake.PrivateWriteLog = nil
+
+	// 1. Valid Settle
+	res, err := contract.Settle(ctx, tradeID)
+	require.NoError(t, err)
+	require.Equal(t, "OK", res.Status)
+
+	// Verify TRADESETTLE~T is SETTLED
+	rawSettle, err := fake.GetState(TradeSettleKey(tradeID))
+	require.NoError(t, err)
+	var settle TradeSettle
+	require.NoError(t, json.Unmarshal(rawSettle, &settle))
+	require.Equal(t, "SETTLED", settle.Status)
+	require.Equal(t, txTs, settle.SettledAt)
+
+	// Verify TRADE~T is SETTLED
+	rawTrade, err := fake.GetState(TradeKey(tradeID))
+	require.NoError(t, err)
+	var trade Trade
+	require.NoError(t, json.Unmarshal(rawTrade, &trade))
+	require.Equal(t, "SETTLED", trade.Status)
+
+	// Verify zero private writes occurred
+	require.Empty(t, fake.WrittenCollections)
+	require.Empty(t, fake.PrivateWriteLog)
+
+	// 2. Precondition: Cutoff passed -> error
+	tradeID2 := "T-SETTLE-2"
+	detail2 := detail
+	detail2.TradeID = tradeID2
+	detail2Bytes, _ := json.Marshal(detail2)
+
+	fake.CallerMSP = "BankA1MSP"
+	fake.Transient["salt"] = []byte(saltA)
+	fake.Transient["detail"] = detail2Bytes
+	_, err = contract.ProposeTrade(ctx, tradeID2, "INR", "10000000", "SGD", "200000", "BankB1MSP", strconv.FormatInt(acceptBy, 10), strconv.FormatInt(cutoffAt, 10))
+	require.NoError(t, err)
+
+	fake.CallerMSP = "BankB1MSP"
+	fake.Transient["salt"] = []byte(saltB)
+	fake.Transient["detail"] = detail2Bytes
+	_, err = contract.AcceptTrade(ctx, tradeID2)
+	require.NoError(t, err)
+
+	// Advance time past CutoffAt
+	fake.SetTxTimestamp(cutoffAt + 1)
+	_, err = contract.Settle(ctx, tradeID2)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "CUTOFF_PASSED")
+}
+
+
