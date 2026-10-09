@@ -1,6 +1,79 @@
-<!DOC<div class="flex items-center gap-space-md">
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+/* Global Readability and High-Contrast Typography */
+html { font-size: 16px; }
+table { font-size: 14px; }
+table th { font-size: 13px !important; font-weight: 700 !important; letter-spacing: 0.03em; }
+table td { font-size: 14px !important; }
+input, select, textarea { font-size: 14px !important; }
+.node-pill { transition: all 0.15s ease; }
+.node-pill:hover { transform: translateY(-1px); }
+
+/* Live Balance Animation Pulses */
+@keyframes balanceCreditPulse {
+  0% { background-color: rgba(16, 185, 129, 0.45); transform: scale(1.05); }
+  50% { background-color: rgba(16, 185, 129, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+@keyframes balanceDebitPulse {
+  0% { background-color: rgba(245, 158, 11, 0.45); transform: scale(1.05); }
+  50% { background-color: rgba(245, 158, 11, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+.animate-balance-credit {
+  animation: balanceCreditPulse 2s ease-out;
+  border-radius: 4px;
+}
+.animate-balance-debit {
+  animation: balanceDebitPulse 2s ease-out;
+  border-radius: 4px;
+}
+</style><script src="/vendor/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f3fbf9","outline":"#74777e","on-secondary-container":"#006d7b","primary-fixed-dim":"#b4c8e8","secondary":"#006876","on-secondary":"#ffffff","tertiary-fixed-dim":"#ffb95d","surface-container-lowest":"#ffffff","on-tertiary-container":"#c17e15","secondary-fixed-dim":"#7ed3e4","primary-container":"#12263f","error-container":"#ffdad6","on-error":"#ffffff","surface-tint":"#4d5f7b","on-secondary-fixed":"#001f24","on-tertiary-fixed-variant":"#653e00","tertiary-fixed":"#ffddb7","secondary-fixed":"#9fefff","secondary-container":"#98edfd","on-secondary-fixed-variant":"#004e59","on-primary-fixed-variant":"#354862","inverse-surface":"#2a3231","surface-container-low":"#edf5f3","on-primary":"#ffffff","surface-container":"#e8f0ed","on-tertiary-fixed":"#2a1700","on-error-container":"#93000a","tertiary-container":"#382000","primary-fixed":"#d4e3ff","surface-container-high":"#e2eae8","surface-container-highest":"#dce4e2","on-tertiary":"#ffffff","outline-variant":"#c4c6ce","surface":"#f3fbf9","error":"#ba1a1a","surface-dim":"#d4dcda","inverse-on-surface":"#eaf2f0","primary":"#001126","on-background":"#151d1c","on-surface":"#151d1c","tertiary":"#1b0d00","on-primary-container":"#7b8eac","inverse-primary":"#b4c8e8","on-primary-fixed":"#061c35","on-surface-variant":"#44474d","surface-variant":"#dce4e2","background":"#f3fbf9"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"space-sm":"0.5rem","space-xl":"2.25rem",margin:"1rem","space-lg":"1.5rem","space-xs":"0.25rem","margin-md":"1.5rem","space-md":"1rem","gutter-lg":"1.5rem","gutter-md":"1.25rem","margin-lg":"2rem",gutter:"1rem"},fontFamily:{"amount-sm":["Space Grotesk"],"body-md":["Atkinson Hyperlegible Next"],"amount-md":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"label-sm":["Atkinson Hyperlegible Next"],"amount-lg":["Space Grotesk"],"headline-md":["Space Grotesk"],"headline-xl":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-md":["Atkinson Hyperlegible Next"],"body-sm":["Atkinson Hyperlegible Next"],"headline-xl-mobile":["Space Grotesk"],"headline-sm":["Space Grotesk"]},fontSize:{"amount-sm":["14px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"500"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"amount-md":["18px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"600"}],"amount-lg":["28px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-md":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-md":["13px",{lineHeight:"16px",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-sm":["16px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"500"}]}}}}</script></head><body class="bg-background font-body-md text-on-surface antialiased">
+<!-- Consortium Multi-Node Quick Switcher Bar -->
+<div id="consortium-bar" class="fixed top-0 left-0 right-0 h-8 bg-[#071320] text-slate-200 border-b border-white/10 px-4 flex items-center justify-between text-xs z-50 select-none shadow-md">
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-1.5 font-bold tracking-wider uppercase text-[11px] text-amber-400">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      Consortium Nodes:
+    </div>
+    <div class="flex items-center gap-1.5" id="consortium-node-pills">
+      <a href="http://localhost:3001/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-amber-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3001">
+        🏛️ RegA <span class="text-[11px] text-white/50">(RBI :3001)</span>
+      </a>
+      <a href="http://localhost:3002/regulator.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-cyan-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3002">
+        🏛️ RegB <span class="text-[11px] text-white/50">(MAS :3002)</span>
+      </a>
+      <a href="http://localhost:3003/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-blue-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3003">
+        🏦 Bank A1 <span class="text-[11px] text-white/50">(Mumbai :3003)</span>
+      </a>
+      <a href="http://localhost:3004/" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-teal-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3004">
+        🏦 Bank B1 <span class="text-[11px] text-white/50">(SG :3004)</span>
+      </a>
+      <a href="http://localhost:3005/auditor.html" class="node-pill px-2.5 py-0.5 rounded font-medium text-xs border border-white/10 hover:border-purple-400/60 hover:text-white transition-all flex items-center gap-1" data-port="3005">
+        🔍 Auditor <span class="text-[11px] text-white/50">(:3005)</span>
+      </a>
+    </div>
+  </div>
+  <div class="hidden sm:flex items-center gap-3 text-[11px] text-white/70 font-mono">
+    <span>Channel: <strong class="text-white">settlement</strong></span>
+    <span>•</span>
+    <span>Chaincode: <strong class="text-emerald-400">settlement-cc:local</strong></span>
+  </div>
+</div>
+<header class="fixed top-8 left-0 right-0 h-16 bg-primary-container z-50 flex items-center justify-between px-margin-lg"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><div class="relative flex items-center w-7 h-5"><div class="w-4 h-4 rounded-full bg-[#D9922B] opacity-90"></div><div class="w-4 h-4 rounded-full bg-[#167C8B] opacity-90 -ml-2 mix-blend-screen"></div></div><div class="flex items-baseline gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-primary tracking-tight font-medium">AtomicBridge</span><span class="font-label-sm text-label-sm text-on-primary-container tracking-wider">PvP</span></div></div><div class="h-5 w-px bg-outline/20 mx-space-xs"></div><nav class="flex items-center gap-space-xs">
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
+    <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/new-trade.html">+ New Propose</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/trade.html">Trade Detail</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
+    <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
+  </nav></div><div class="flex items-center gap-space-md">
     <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
       <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+      <span class="font-amount-sm text-amount-sm text-on-primary font-bold">LIVE</span>
+      <span class="text-on-primary-container font-label-sm text-label-sm">•</span>
       <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
       <span class="font-label-sm text-label-sm text-outline-variant font-mono" data-bind="msp">BankA1MSP</span>
     </div>
@@ -14,7 +87,7 @@
         <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
       </div>
     </div>
-  </div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-primary px-space-md py-1 rounded"><span class="w-2 h-2 rounded-full bg-secondary-fixed-dim animate-pulse"></span><span class="font-amount-sm text-amount-sm text-on-primary">LIVE</span><span class="text-on-primary-container font-label-sm text-label-sm">•</span><span class="font-label-sm text-label-sm text-on-primary">Bank A1</span></div><div class="h-4 w-px bg-outline/20"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-primary leading-tight">Priya</span><span class="font-label-sm text-label-sm text-on-primary-container leading-tight">trader</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div><div class="h-4 w-px bg-outline/20"></div><button class="flex items-center gap-space-xs px-space-sm py-1 rounded hover:bg-primary text-on-primary-container hover:text-on-primary transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">sync_alt</span><span class="font-label-sm text-label-sm">Switch session</span></button></div></header><aside class="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest z-40 flex flex-col justify-between py-space-md"><div class="flex flex-col"><div class="px-space-md py-space-sm"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Settlement Rails</span></div><nav class="flex flex-col gap-space-xs px-space-sm" data-active-classes="bg-surface-container text-on-surface font-label-md"><a class="flex items-center justify-between px-space-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="desk" href="#"><span class="font-label-md text-label-md">Bilateral Execution</span><span class="font-amount-sm text-amount-sm text-secondary">INR/SGD</span></a><a class="flex items-center justify-between px-space-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="trades" href="#"><span class="font-label-md text-label-md">Commit Pipeline</span><span class="font-amount-sm text-amount-sm text-outline">14</span></a><a class="flex items-center justify-between px-space-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="approvals" href="#"><span class="font-label-md text-label-md">Dual Authorization</span><span class="font-amount-sm text-amount-sm text-tertiary-fixed-dim">2</span></a></nav><div class="px-space-md pt-space-lg pb-space-sm"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Liquidity Reservoirs</span></div><div class="flex flex-col gap-space-xs px-space-md"><div class="p-space-sm bg-surface-container-low rounded"><div class="flex justify-between items-center"><span class="font-label-sm text-label-sm text-on-surface-variant">INR Reserve</span><span class="font-amount-sm text-amount-sm text-on-tertiary-container">₹ 420.5M</span></div><div class="w-full bg-surface-container-high h-1 rounded mt-space-xs"><div class="bg-tertiary-fixed-dim h-1 rounded" style="width: 72%"></div></div></div><div class="p-space-sm bg-surface-container-low rounded"><div class="flex justify-between items-center"><span class="font-label-sm text-label-sm text-on-surface-variant">SGD Reserve</span><span class="font-amount-sm text-amount-sm text-on-secondary-container">S$ 6.82M</span></div><div class="w-full bg-surface-container-high h-1 rounded mt-space-xs"><div class="bg-secondary h-1 rounded" style="width: 58%"></div></div></div></div></div><div class="px-space-md"><div class="p-space-sm bg-surface-container rounded"><div class="flex items-center gap-space-xs"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface">RBI • MAS Gateway</span></div><span class="font-body-sm text-body-sm text-outline block mt-space-xs">Latency: 18ms • Block #982,104</span></div></div></aside><div class="pl-64"><main class="relative pt-24 bg-background w-full min-h-screen"><div class="flex flex-col w-full">
+  </div></header><aside class="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest z-40 flex flex-col justify-between py-space-md"><div class="flex flex-col"><div class="px-space-md py-space-sm"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Settlement Rails</span></div><nav class="flex flex-col gap-space-xs px-space-sm" data-active-classes="bg-surface-container text-on-surface font-label-md"><a class="flex items-center justify-between px-space-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="desk" href="#"><span class="font-label-md text-label-md">Bilateral Execution</span><span class="font-amount-sm text-amount-sm text-secondary">INR/SGD</span></a><a class="flex items-center justify-between px-space-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="trades" href="#"><span class="font-label-md text-label-md">Commit Pipeline</span><span class="font-amount-sm text-amount-sm text-outline">14</span></a><a class="flex items-center justify-between px-space-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="approvals" href="#"><span class="font-label-md text-label-md">Dual Authorization</span><span class="font-amount-sm text-amount-sm text-tertiary-fixed-dim">2</span></a></nav><div class="px-space-md pt-space-lg pb-space-sm"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Liquidity Reservoirs</span></div><div class="flex flex-col gap-space-xs px-space-md"><div class="p-space-sm bg-surface-container-low rounded"><div class="flex justify-between items-center"><span class="font-label-sm text-label-sm text-on-surface-variant">INR Reserve</span><span class="font-amount-sm text-amount-sm text-on-tertiary-container">₹ 420.5M</span></div><div class="w-full bg-surface-container-high h-1 rounded mt-space-xs"><div class="bg-tertiary-fixed-dim h-1 rounded" style="width: 72%"></div></div></div><div class="p-space-sm bg-surface-container-low rounded"><div class="flex justify-between items-center"><span class="font-label-sm text-label-sm text-on-surface-variant">SGD Reserve</span><span class="font-amount-sm text-amount-sm text-on-secondary-container">S$ 6.82M</span></div><div class="w-full bg-surface-container-high h-1 rounded mt-space-xs"><div class="bg-secondary h-1 rounded" style="width: 58%"></div></div></div></div></div><div class="px-space-md"><div class="p-space-sm bg-surface-container rounded"><div class="flex items-center gap-space-xs"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface">RBI • MAS Gateway</span></div><span class="font-body-sm text-body-sm text-outline block mt-space-xs">Latency: 18ms • Block #982,104</span></div></div></aside><div class="pl-64"><main class="relative pt-24 bg-background w-full min-h-screen"><div class="flex flex-col w-full">
 <div class="px-margin-lg py-space-lg flex flex-col gap-space-lg max-w-[1520px] mx-auto w-full">
 <!-- Breadcrumb & Page Descriptor Header -->
 <section class="flex flex-col gap-space-xs">
@@ -42,446 +115,200 @@
 </section>
 <!-- Main Two-Column Workbench Layout -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
-<!-- LEFT COLUMN: The Deal Form (approx 60% / 7 cols) -->
-<section class="lg:col-span-7 bg-surface-container-lowest rounded-[14px] p-space-lg flex flex-col gap-space-lg">
-<!-- Form Header with Draft Session ID -->
-<div class="flex items-center justify-between pb-space-md bg-surface-container-low/40 p-space-md rounded-[8px]">
-<div class="flex items-center gap-space-sm">
-<span class="font-headline-sm text-headline-sm text-primary font-medium">Trade parameters</span>
-<span class="px-space-sm py-0.5 rounded-[4px] bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Bilateral ticket</span>
-</div>
-<div class="flex items-center gap-space-xs font-amount-sm text-amount-sm text-on-surface-variant">
-<span>Draft</span>
-<span>•</span>
-<span class="text-primary font-medium">D-2025-084</span>
-</div>
-</div>
-<form class="flex flex-col gap-space-lg" onsubmit="return false;">
-<!-- Field 1: Counterparty Bank -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-md text-label-md text-primary flex items-center justify-between">
-<span>Counterparty bank</span>
-<span class="font-label-sm text-label-sm text-outline">Verified LEI active</span>
-</label>
-<div class="relative">
-<select class="w-full h-[38px] bg-surface-container-lowest rounded-[6px] px-space-md pr-8 font-body-md text-body-md text-primary appearance-none focus:outline-none focus:bg-surface-container-low">
-<option selected="" value="sbi_mumbai">State Bank of India — Mumbai Treasury Desk (BIC: SBININBBTDD)</option>
-<option value="dbs_sg">DBS Bank Ltd — Singapore Central Treasury (BIC: DBSSSGSGXXX)</option>
-<option value="ocbc_sg">Oversea-Chinese Banking Corp — Treasury (BIC: OCBCSGSGXXX)</option>
-<option value="icici_in">ICICI Bank Ltd — Global Markets Mumbai (BIC: ICICINBBCTS)</option>
-</select>
-<span class="material-symbols-outlined absolute right-2.5 top-2.5 pointer-events-none text-[20px] text-outline">expand_more</span>
-</div>
-<div class="flex items-center gap-space-xs mt-1 text-on-surface-variant font-body-sm text-body-sm">
-<span class="w-2 h-2 rounded-full bg-secondary"></span>
-<span>Direct liquidity corridor • Bilateral credit limit: ₹1,200,000,000</span>
-</div>
-</div>
-<!-- Currency Exchange Matrix / Twin-Input Cluster -->
-<div class="flex flex-col gap-space-md p-space-md bg-surface-container-low rounded-[8px]">
-<!-- Field 2: You Send (INR) -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">You send</span>
-<span class="font-label-sm text-label-sm text-on-tertiary-container font-medium">Indian Rupee</span>
-</div>
-<div class="relative flex items-center">
-<div class="absolute left-3 flex items-center gap-space-xs">
-<span class="px-2 py-0.5 rounded-[4px] bg-[#D9922B] text-surface-container-lowest font-amount-sm text-amount-sm font-semibold">₹ INR</span>
-</div>
-<input class="w-full h-[42px] bg-surface-container-lowest rounded-[6px] pl-20 pr-space-md text-right font-amount-md text-amount-md text-[#8A5A0B] focus:outline-none focus:bg-surface-container-lowest" type="text" value="100,000,000"/>
-</div>
-<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant px-space-xs">
-<span>Available INR float: ₹450,000,000</span>
-<span>RBI RTGS Account #0091-8842</span>
-</div>
-</div>
-<!-- Intersecting Overlap Motif Node -->
-<div class="relative flex items-center justify-center my-space-xs">
-<div class="w-full h-px bg-surface-container-high"></div>
-<div class="absolute bg-surface-container-low px-space-md flex items-center gap-space-sm">
-<div class="relative flex items-center w-8 h-6">
-<div class="w-5 h-5 rounded-full bg-[#D9922B] opacity-90"></div>
-<div class="w-5 h-5 rounded-full bg-[#167C8B] opacity-90 -ml-2.5 mix-blend-multiply"></div>
-</div>
-<span class="font-label-sm text-label-sm text-outline">Mutual atomicity lock</span>
-</div>
-</div>
-<!-- Field 3: You Receive (SGD) -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">You receive</span>
-<span class="font-label-sm text-label-sm text-secondary font-medium">Singapore Dollar</span>
-</div>
-<div class="relative flex items-center">
-<div class="absolute left-3 flex items-center gap-space-xs">
-<span class="px-2 py-0.5 rounded-[4px] bg-[#167C8B] text-surface-container-lowest font-amount-sm text-amount-sm font-semibold">S$ SGD</span>
-</div>
-<input class="w-full h-[42px] bg-surface-container-lowest rounded-[6px] pl-20 pr-space-md text-right font-amount-md text-amount-md text-[#0F5560] focus:outline-none focus:bg-surface-container-lowest" type="text" value="1,600,000"/>
-</div>
-<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant px-space-xs">
-<span>Settlement target: MAS MEPS+ Settlement Account #SG-2020-0012</span>
-<span class="font-amount-sm text-amount-sm text-secondary">Final settlement</span>
-</div>
-</div>
-</div>
-<!-- Field 4: Agreed Exchange Rate -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<label class="font-label-md text-label-md text-primary">Agreed exchange rate</label>
-<span class="font-label-sm text-label-sm text-outline">Bilateral negotiation</span>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-<div class="relative">
-<input class="w-full h-[38px] bg-surface-container-lowest rounded-[6px] px-space-md font-amount-sm text-amount-sm text-primary focus:outline-none" type="text" value="62.5000 INR per 1 SGD"/>
-</div>
-<div class="relative">
-<input class="w-full h-[38px] bg-surface-container rounded-[6px] px-space-md font-amount-sm text-amount-sm text-on-surface-variant focus:outline-none cursor-default" readonly="" type="text" value="0.016000 SGD per INR"/>
-</div>
-</div>
-<div class="flex items-center gap-space-sm mt-1 px-space-xs">
-<span class="font-body-sm text-body-sm text-on-surface-variant">Off-platform bilateral agreement</span>
-<span class="text-outline">•</span>
-<span class="font-body-sm text-body-sm text-outline">Reference mid: 62.4820 (+2.9 pips)</span>
-</div>
-</div>
-<!-- Field 5: Cut-off Date & Time with Jurisdictional Callout -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<label class="font-label-md text-label-md text-primary">Cut-off date and time</label>
-<span class="font-label-sm text-label-sm text-[#B5413A] font-medium">Commit window: 45 min</span>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-<div class="md:col-span-1">
-<input class="w-full h-[38px] bg-surface-container-lowest rounded-[6px] px-space-md font-body-md text-body-md text-primary focus:outline-none" type="text" value="Today, 14:00 UTC"/>
-</div>
-<div class="md:col-span-2 bg-surface-container-low rounded-[6px] px-space-md flex items-center justify-between">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Multi-zone clock</span>
-<span class="font-amount-sm text-amount-sm text-primary font-medium tracking-tight">14:00 UTC • 19:30 IST • 22:00 SGT</span>
-</div>
-</div>
-<span class="font-body-sm text-body-sm text-on-surface-variant px-space-xs">Both central bank RTGS settlement legs must commit before this timestamp.</span>
-</div>
-<!-- Field 6: Internal Reference & Memo -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-md text-label-md text-primary">Internal reference</label>
-<input class="w-full h-[38px] bg-surface-container-lowest rounded-[6px] px-space-md font-amount-sm text-amount-sm text-primary focus:outline-none" type="text" value="TR-CORR-2025-AUG-0941"/>
-</div>
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-md text-label-md text-primary">Desk memo (Optional)</label>
-<input class="w-full h-[38px] bg-surface-container-lowest rounded-[6px] px-space-md font-body-md text-body-md text-primary focus:outline-none" placeholder="Institutional cross-border funding balance" type="text"/>
-</div>
-</div>
-<!-- Threshold Rule Notice Box -->
-<div class="p-space-md bg-surface-container-low rounded-[8px] flex items-start gap-space-md">
-<span class="material-symbols-outlined text-[20px] text-primary-container mt-0.5">verified_user</span>
-<div class="flex flex-col gap-0.5">
-<span class="font-label-md text-label-md text-primary font-medium">Dual authorization governance</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                Approval threshold rule: For trades &gt; SGD 10,000,000 (₹638,000,000), primary action changes to "Send for approval" requiring dual cryptographic keys. This ticket (S$1,600,000) qualifies for standard single-desk proposal execution.
-              </p>
-</div>
-</div>
-<!-- Action Footer Section -->
-<div class="pt-space-md flex flex-col gap-space-md bg-surface-container-low/20 p-space-md rounded-[8px]">
-<!-- Prominent Brick Pre-Flight Helper Alert -->
-<div class="bg-[#FDF2F2] p-space-md rounded-[8px] flex items-center justify-between">
-<div class="flex items-center gap-space-md">
-<span class="material-symbols-outlined text-[#B5413A] text-[20px]">block</span>
-<div class="flex flex-col">
-<span class="font-label-md text-label-md text-[#B5413A] font-semibold">Trade cannot be proposed</span>
-<span class="font-body-sm text-body-sm text-on-surface">Singapore operating hours check failed. Counterparty corridor opens in 01h 15m.</span>
-</div>
-</div>
-<span class="font-amount-sm text-amount-sm text-[#B5413A] font-medium hidden sm:inline">01h 15m remaining</span>
-</div>
-<!-- Action Buttons Row -->
-<div class="flex items-center justify-between pt-space-xs">
-<button class="h-[38px] px-space-lg rounded-[6px] bg-surface-container-lowest text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" type="button">
-                Save as draft
-              </button>
-<div class="flex items-center gap-space-md">
-<button class="h-[38px] px-space-lg rounded-[6px] bg-surface-container-lowest text-[#B5413A] hover:bg-[#FDF2F2] transition-colors font-label-md text-label-md" type="button">
-                  Discard proposal
-                </button>
-<!-- Disabled Primary Action Button -->
-<button class="h-[38px] px-space-xl rounded-[6px] bg-[#7C8A96]/40 text-surface-container-lowest font-label-md text-label-md cursor-not-allowed select-none" disabled="" type="button">
-                  Propose trade
-                </button>
-</div>
-</div>
-</div>
-</form>
-</section>
-<!-- RIGHT COLUMN: Pre-flight Check Panel (approx 40% / 5 cols) -->
-<section class="lg:col-span-5 bg-surface-container-lowest rounded-[14px] p-space-lg flex flex-col gap-space-lg">
-<!-- Pre-flight Panel Header -->
-<div class="flex items-center justify-between pb-space-sm bg-surface-container-low/40 p-space-md rounded-[8px]">
-<div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-primary font-medium">Pre-flight check</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Real-time jurisdictional and corridor rule validation</span>
-</div>
-<span class="px-space-md py-1 rounded-[6px] bg-[#FDF2F2] text-[#B5413A] font-label-md text-label-md font-semibold">
-            1 failed • 5 passed
-          </span>
-</div>
-<div class="flex flex-col gap-space-lg">
-<!-- JURISDICTION 1: INDIA (RBI RTGS Rail) -->
-<div class="flex flex-col gap-space-sm">
-<div class="flex items-center justify-between py-1 bg-surface-container-low px-space-sm rounded-[4px]">
-<div class="flex items-center gap-space-xs">
-<span class="w-2.5 h-2.5 rounded-sm bg-[#D9922B]"></span>
-<span class="font-label-md text-label-md text-primary font-medium">India — RBI RTGS Rail</span>
-</div>
-<span class="font-amount-sm text-amount-sm text-on-tertiary-container">Leg 1 • ₹100M</span>
-</div>
-<!-- Check 1: Operating Hours (PASS) -->
-<div class="p-space-sm rounded-[6px] bg-surface-container-low/50 flex items-start gap-space-md">
-<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
-<div class="flex flex-col flex-1">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">Operating hours</span>
-<span class="font-label-sm text-label-sm text-secondary font-medium">Pass • Rule v12</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                  RBI RTGS bilateral window is open (03:30 - 18:30 UTC). Current window health nominal.
-                </p>
-</div>
-</div>
-<!-- Check 2: Exposure Limit (PASS) -->
-<div class="p-space-sm rounded-[6px] bg-surface-container-low/50 flex items-start gap-space-md">
-<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
-<div class="flex flex-col flex-1">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">Per-trade exposure limit</span>
-<span class="font-label-sm text-label-sm text-secondary font-medium">Pass • Rule v4</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                  ₹100,000,000 is within Bank A1 bilateral counterparty ceiling (Max ₹500,000,000).
-                </p>
-</div>
-</div>
-<!-- Check 3: Bank Eligibility & KYC Token (PASS) -->
-<div class="p-space-sm rounded-[6px] bg-surface-container-low/50 flex items-start gap-space-md">
-<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
-<div class="flex flex-col flex-1">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">Bank eligibility &amp; KYC token</span>
-<span class="font-label-sm text-label-sm text-secondary font-medium">Pass</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                  State Bank of India bilateral LEI verified and KYC token active on-chain.
-                </p>
-</div>
-</div>
-</div>
-<!-- JURISDICTION 2: SINGAPORE (MAS MEPS+ Rail) -->
-<div class="flex flex-col gap-space-sm">
-<div class="flex items-center justify-between py-1 bg-surface-container-low px-space-sm rounded-[4px]">
-<div class="flex items-center gap-space-xs">
-<span class="w-2.5 h-2.5 rounded-sm bg-[#167C8B]"></span>
-<span class="font-label-md text-label-md text-primary font-medium">Singapore — MAS MEPS+ Rail</span>
-</div>
-<span class="font-amount-sm text-amount-sm text-secondary">Leg 2 • S$1.6M</span>
-</div>
-<!-- Check 1: Operating Hours (FAIL) -->
-<div class="p-space-sm rounded-[6px] bg-[#FDF2F2] flex items-start gap-space-md">
-<span class="material-symbols-outlined text-[#B5413A] text-[18px] mt-0.5">error</span>
-<div class="flex flex-col flex-1">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-[#B5413A] font-semibold">Operating hours</span>
-<span class="font-label-sm text-label-sm text-[#B5413A] font-semibold">Failed • Rule v7</span>
-</div>
-<p class="font-body-sm text-body-sm text-[#B5413A] mt-0.5 leading-snug">
-                  Outside Singapore operating hours. Opens 08:00 SGT (05:30 IST). Current time: 06:45 SGT.
-                </p>
-</div>
-</div>
-<!-- Check 2: Exposure Limit (PASS) -->
-<div class="p-space-sm rounded-[6px] bg-surface-container-low/50 flex items-start gap-space-md">
-<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
-<div class="flex flex-col flex-1">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">Per-trade exposure limit</span>
-<span class="font-label-sm text-label-sm text-secondary font-medium">Pass • Rule v9</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                  S$1,600,000 is within single-transaction MAS MEPS+ threshold.
-                </p>
-</div>
-</div>
-<!-- Check 3: Bank Eligibility & KYC Token (PASS) -->
-<div class="p-space-sm rounded-[6px] bg-surface-container-low/50 flex items-start gap-space-md">
-<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">check_circle</span>
-<div class="flex flex-col flex-1">
-<div class="flex items-center justify-between">
-<span class="font-label-md text-label-md text-primary">Bank eligibility &amp; KYC token</span>
-<span class="font-label-sm text-label-sm text-secondary font-medium">Pass</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                  MAS cross-border wholesale PvP participant in good standing.
-                </p>
-</div>
-</div>
-</div>
-</div>
-<!-- Safeguard Summary Card / Footer -->
-<div class="p-space-md bg-surface-container-low rounded-[8px] flex flex-col gap-space-xs mt-auto">
-<div class="flex items-center gap-space-xs">
-<span class="material-symbols-outlined text-[16px] text-primary">security</span>
-<span class="font-label-md text-label-md text-primary font-medium">Atomic guarantee safeguard</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-            Under the bilateral treaty, neither leg can be executed independently. If Singapore rail is closed at proposal time, commitment cannot be locked in escrow.
-          </p>
-</div>
-</section>
-</div>
-<!-- Active Bilateral Corridors Snapshot Section -->
-<section class="bg-surface-container-lowest rounded-[14px] p-space-lg flex flex-col gap-space-md">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-space-sm">
-<span class="font-headline-sm text-headline-sm text-primary font-medium">Scheduled settlement corridors</span>
-<span class="px-space-sm py-0.5 rounded-[4px] bg-surface-container font-label-sm text-label-sm text-outline">RBI • MAS Synchronizer</span>
-</div>
-<span class="font-amount-sm text-amount-sm text-outline">Sync pulse 1000ms</span>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-<div class="p-space-md bg-surface-container-low rounded-[8px] flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-on-surface-variant">INR Leg Status</span>
-<span class="font-amount-sm text-amount-sm text-[#8A5A0B] mt-1">Ready • Queue clear</span>
-</div>
-<div class="w-3 h-3 rounded-full bg-[#D9922B]"></div>
-</div>
-<div class="p-space-md bg-surface-container-low rounded-[8px] flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-on-surface-variant">SGD Leg Status</span>
-<span class="font-amount-sm text-amount-sm text-[#B5413A] mt-1">Suspended (Off-hours)</span>
-</div>
-<div class="w-3 h-3 rounded-full bg-[#B5413A]"></div>
-</div>
-<div class="p-space-md bg-surface-container-low rounded-[8px] flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-on-surface-variant">Next Synchronized Window</span>
-<span class="font-amount-sm text-amount-sm text-primary mt-1">05:30 IST / 08:00 SGT</span>
-</div>
-<span class="material-symbols-outlined text-[20px] text-primary">schedule</span>
-</div>
-</div>
-</section>
-</div>
-</div></main></div>  <!-- Toast Notification Container -->
+  <!-- LEFT COLUMN: The Deal Form & Bilateral Proposal (7 cols) -->
+  <div class="lg:col-span-7 flex flex-col gap-space-lg">
+    <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] shadow-sm flex flex-col gap-space-md">
+      <div class="flex items-center justify-between pb-space-sm border-b border-[#D3DBD9]">
+        <div>
+          <h2 class="font-headline-md text-headline-md text-primary font-bold">Bilateral Cross-Border Ticket</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Parameters hashed with bilateral secret salt. Holds escrowed atomically upon commit.</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">Phase 1: Propose</span>
+      </div>
+
+      <form data-action="propose" class="flex flex-col gap-space-md">
+        <!-- Twin Leg Exchange Matrix -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <!-- Selling Leg (Proposer Holds) -->
+          <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-xs">
+            <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
+              <span class="font-label-sm text-xs text-[#8A5A0B] uppercase font-bold tracking-wider">Selling Leg (Proposer Holds)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#D9922B]"></span>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
+              <select name="ccyA" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
+                <option value="INR" selected>INR (Indian Rupee)</option>
+                <option value="SGD">SGD (Singapore Dollar)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
+              <input name="amountA" type="text" value="100000000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
+              <span class="text-[12px] text-outline font-mono block">100,000,000 minor = ₹ 1,000,000.00</span>
+            </div>
+          </div>
+
+          <!-- Buying Leg (Counterparty Holds) -->
+          <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-xs">
+            <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
+              <span class="font-label-sm text-xs text-[#0F5560] uppercase font-bold tracking-wider">Buying Leg (Counterparty Holds)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#167C8B]"></span>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
+              <select name="ccyB" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
+                <option value="SGD" selected>SGD (Singapore Dollar)</option>
+                <option value="INR">INR (Indian Rupee)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
+              <input name="amountB" type="text" value="1600000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
+              <span class="text-[12px] text-outline font-mono block">1,600,000 minor = S$ 16,000.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parameter Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          <div class="space-y-1">
+            <label class="font-label-sm text-xs text-outline font-semibold">Counterparty MSP</label>
+            <select name="cparty" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
+              <option value="BankB1MSP" selected>BankB1MSP (Bank B1)</option>
+              <option value="BankA1MSP">BankA1MSP (Bank A1)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="font-label-sm text-xs text-outline font-semibold">FX Reference Rate</label>
+            <input name="fxRate" type="text" value="0.016000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono text-right font-bold" />
+          </div>
+          <div class="space-y-1">
+            <label class="font-label-sm text-xs text-outline font-semibold">External Reference</label>
+            <input name="reference" type="text" value="REF-PVP-TRADE-2026" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[#D3DBD9]">
+          <div class="flex items-center gap-3 text-xs text-outline font-mono">
+            <span>Accept By: <strong class="text-primary font-bold">300s</strong></span>
+            <span>•</span>
+            <span>Cutoff: <strong class="text-primary font-bold">600s</strong></span>
+          </div>
+          <button type="submit" class="h-11 px-6 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-[6px] shadow-sm active:scale-95 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">send</span>
+            <span>Propose Bilateral Trade</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Polish Enhanced Bilateral Share Box (HIDDEN initially) -->
+    <div data-bind="share-box" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-[14px] p-space-lg space-y-space-md shadow-md animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">✓</span>
+          <div>
+            <h3 class="font-headline-sm text-sm font-bold text-emerald-950">Trade Proposed & Proposer Hold Escrowed!</h3>
+            <p class="text-xs text-emerald-800">Trade ID: <strong data-bind="share-trade-id" class="font-mono text-emerald-950 font-bold">T-PENDING</strong></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="copy-share" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[16px]">content_copy</span>
+            <span>Copy Trade Details JSON</span>
+          </button>
+          <a href="http://localhost:3004/trade.html" target="_blank" class="px-4 py-2 bg-[#12263F] hover:bg-primary text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            <span>Open Bank B1 (:3004) to Accept &rarr;</span>
+          </a>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-emerald-900 block mb-1">Bilateral Trade Agreement Details (Includes Secret Agreement Salt):</label>
+        <textarea readonly class="w-full h-32 p-3 bg-white border border-emerald-300 rounded font-mono text-xs text-slate-800 focus:outline-none select-all" data-bind="share-json"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Real-Time Corridor Verification & Settlement Rails (5 cols) -->
+  <div class="lg:col-span-5 flex flex-col gap-space-lg">
+    <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] shadow-sm flex flex-col gap-space-md">
+      <div class="flex items-center justify-between pb-space-sm bg-surface-container-low/40 p-space-md rounded-[8px]">
+        <div>
+          <span class="font-headline-sm text-headline-sm text-primary font-bold">Pre-flight check</span>
+          <span class="font-body-sm text-xs text-on-surface-variant block mt-0.5">Real-time jurisdictional and corridor rule validation</span>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-xs font-bold border border-emerald-300 flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          6 Passed • 0 Failed
+        </span>
+      </div>
+
+      <!-- India RTGS Rail -->
+      <div class="p-space-sm rounded-[8px] bg-surface-container-low/60 border border-[#D3DBD9] flex flex-col gap-2">
+        <div class="flex items-center justify-between py-1 bg-surface-container-low px-space-sm rounded-[4px]">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#D9922B]"></span>
+            <span class="font-label-md text-xs text-primary font-bold">India — RBI RTGS Rail</span>
+          </div>
+          <span class="font-mono text-xs text-on-tertiary-container font-bold">Leg 1 • INR</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Operating hours: Open (00:00 - 24:00 UTC)</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Per-trade exposure ceiling: Nominal</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Participant KYC & LEI token: Active on ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Singapore MEPS+ Rail -->
+      <div class="p-space-sm rounded-[8px] bg-surface-container-low/60 border border-[#D3DBD9] flex flex-col gap-2">
+        <div class="flex items-center justify-between py-1 bg-surface-container-low px-space-sm rounded-[4px]">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#167C8B]"></span>
+            <span class="font-label-md text-xs text-primary font-bold">Singapore — MAS MEPS+ Rail</span>
+          </div>
+          <span class="font-mono text-xs text-on-secondary-container font-bold">Leg 2 • SGD</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Operating hours: Open (00:00 - 24:00 UTC)</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Per-trade exposure ceiling: Nominal</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Participant KYC & LEI token: Active on ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atomic Guarantee Safeguard -->
+      <div class="p-space-sm rounded-[8px] bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+        <span class="material-symbols-outlined text-amber-600 text-[18px] shrink-0 mt-0.5">security</span>
+        <div>
+          <strong class="font-bold block">Atomic Guarantee Safeguard</strong>
+          <span>Under the bilateral treaty, neither leg can be executed independently. Dual central bank endorsement (RegAMSP + RegBMSP) is required for final settlement.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</main></div>  <!-- Toast Notification Container -->
   <div data-toast class="fixed bottom-6 right-6 z-50 hidden max-w-md p-4 rounded-lg shadow-xl text-white font-medium transition-all"></div>
   <script type="module" src="/app.js"></script>
-</body></html
-<form data-action="propose" class="bg-surface-container-lowest rounded-[14px] border border-[#D3DBD9] p-space-lg space-y-space-lg shadow-sm">
-  <div class="border-b border-[#D3DBD9] pb-space-sm flex justify-between items-center">
-    <div>
-      <h2 class="font-headline-md text-headline-md text-primary font-bold">Bilateral Cross-Border Proposal</h2>
-      <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Parameters hashed with bilateral salt. Holds escrowed atomically upon commit.</p>
-    </div>
-    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">Phase 1: Propose</span>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-    <!-- Proposer Leg (A) -->
-    <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-sm">
-      <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
-        <span class="font-label-sm text-xs text-[#8A5A0B] uppercase font-bold tracking-wider">Selling Leg (Proposer Holds)</span>
-        <span class="w-2 h-2 rounded-full bg-[#D9922B]"></span>
-      </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
-        <select name="ccyA" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
-          <option value="INR" selected>INR (Indian Rupee)</option>
-          <option value="SGD">SGD (Singapore Dollar)</option>
-        </select>
-      </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
-        <input name="amountA" type="text" value="100000000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
-        <span class="text-[12px] text-outline font-mono block">100,000,000 minor = ₹ 1,000,000.00</span>
-      </div>
-    </div>
-
-    <!-- Counterparty Leg (B) -->
-    <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-sm">
-      <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
-        <span class="font-label-sm text-xs text-[#0F5560] uppercase font-bold tracking-wider">Buying Leg (Counterparty Holds)</span>
-        <span class="w-2 h-2 rounded-full bg-[#167C8B]"></span>
-      </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
-        <select name="ccyB" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
-          <option value="SGD" selected>SGD (Singapore Dollar)</option>
-          <option value="INR">INR (Indian Rupee)</option>
-        </select>
-      </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
-        <input name="amountB" type="text" value="1600000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
-        <span class="text-[12px] text-outline font-mono block">1,600,000 minor = S$ 16,000.00</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-    <div class="space-y-1">
-      <label class="font-label-sm text-xs text-outline font-semibold">Counterparty MSP</label>
-      <select name="cparty" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono">
-        <option value="BankB1MSP" selected>BankB1MSP (Bank B1)</option>
-        <option value="BankA1MSP">BankA1MSP (Bank A1)</option>
-      </select>
-    </div>
-    <div class="space-y-1">
-      <label class="font-label-sm text-xs text-outline font-semibold">FX Reference Rate</label>
-      <input name="fxRate" type="text" value="0.016000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono text-right" />
-    </div>
-    <div class="space-y-1">
-      <label class="font-label-sm text-xs text-outline font-semibold">External Trade Reference</label>
-      <input name="reference" type="text" value="REF-PVP-TRADE-2026" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono" />
-    </div>
-  </div>
-
-  <div class="flex items-center justify-between pt-2 border-t border-[#D3DBD9]">
-    <div class="flex items-center gap-3 text-xs text-outline">
-      <span>Accept By: <strong class="text-primary font-mono">300s</strong></span>
-      <span>•</span>
-      <span>Cutoff Window: <strong class="text-primary font-mono">600s</strong></span>
-    </div>
-    <button type="submit" class="h-11 px-6 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-[6px] shadow-sm active:scale-95 transition-all flex items-center gap-2">
-      <span class="material-symbols-outlined text-[18px]">send</span>
-      <span>Propose Bilateral Trade</span>
-    </button>
-  </div>
-</form>
-
-<!-- Polish Enhanced Bilateral Share Box -->
-<div data-bind="share-box" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-[14px] p-space-lg space-y-space-md shadow-md animate-fade-in">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
-    <div class="flex items-center gap-2">
-      <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">✓</span>
-      <div>
-        <h3 class="font-headline-sm text-sm font-bold text-emerald-950">Trade Proposed & Proposer Hold Escrowed!</h3>
-        <p class="text-xs text-emerald-800">Trade ID: <strong data-bind="share-trade-id" class="font-mono text-emerald-950 font-bold">T-PENDING</strong></p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button type="button" data-action="copy-share" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all">
-        <span class="material-symbols-outlined text-[16px]">content_copy</span>
-        <span>Copy Trade Details JSON</span>
-      </button>
-      <a href="http://localhost:3004/trade.html" target="_blank" class="px-4 py-2 bg-[#12263F] hover:bg-primary text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
-        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-        <span>Open Bank B1 (:3004) to Accept &rarr;</span>
-      </a>
-    </div>
-  </div>
-  <div>
-    <label class="text-xs font-bold text-emerald-900 block mb-1">Bilateral Trade Agreement Details (Includes Secret Agreement Salt):</label>
-    <textarea readonly class="w-full h-32 p-3 bg-white border border-emerald-300 rounded font-mono text-xs text-slate-800 focus:outline-none select-all" data-bind="share-json"></textarea>
-  </div>
-</div>
->
+</body></html>

@@ -33,7 +33,7 @@ input, select, textarea { font-size: 14px !important; }
 }
 </style><script src="/vendor/tailwind.js"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed-dim":"#b4c8e8","tertiary-fixed-dim":"#ffb95d","on-error-container":"#93000a","secondary":"#006876","on-primary-fixed":"#061c35","outline-variant":"#c4c6ce","tertiary-fixed":"#ffddb7","surface":"#f3fbf9","on-secondary-fixed-variant":"#004e59","on-secondary-fixed":"#001f24","tertiary-container":"#382000","secondary-container":"#98edfd","on-primary":"#ffffff","secondary-fixed-dim":"#7ed3e4","on-primary-container":"#7b8eac","inverse-primary":"#b4c8e8","on-error":"#ffffff","on-tertiary-fixed-variant":"#653e00","surface-variant":"#dce4e2","surface-tint":"#4d5f7b","surface-bright":"#f3fbf9","primary-fixed":"#d4e3ff","surface-container-high":"#e2eae8","on-tertiary-container":"#c17e15","surface-container-highest":"#dce4e2","inverse-on-surface":"#eaf2f0","error-container":"#ffdad6","primary":"#001126","on-background":"#151d1c","error":"#ba1a1a","inverse-surface":"#2a3231","on-tertiary-fixed":"#2a1700","surface-container":"#e8f0ed","on-surface-variant":"#44474d","secondary-fixed":"#9fefff","surface-dim":"#d4dcda","background":"#f3fbf9","on-primary-fixed-variant":"#354862","on-secondary-container":"#006d7b","primary-container":"#12263f","surface-container-low":"#edf5f3","tertiary":"#1b0d00","surface-container-lowest":"#ffffff","on-tertiary":"#ffffff","on-surface":"#151d1c","outline":"#74777e","on-secondary":"#ffffff"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-md":"1rem","gutter":"1rem","space-xl":"2.25rem","margin-lg":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","space-lg":"1.5rem","gutter-lg":"1.5rem","gutter-md":"1.25rem","margin-md":"1.5rem"},fontFamily:{"label-md":["Atkinson Hyperlegible Next"],"body-md":["Atkinson Hyperlegible Next"],"headline-sm":["Space Grotesk"],"body-sm":["Atkinson Hyperlegible Next"],"amount-sm":["Space Grotesk"],"amount-md":["Space Grotesk"],"body-lg":["Atkinson Hyperlegible Next"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-sm":["Atkinson Hyperlegible Next"],"headline-xl":["Space Grotesk"],"amount-lg":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"]},fontSize:{"label-md":["13px",{lineHeight:"16px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-sm":["16px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"amount-sm":["14px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"500"}],"amount-md":["18px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-md":["20px",{lineHeight:"26px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-lg":["24px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"600"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"amount-lg":["28px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}]}}}};</script></head><body class="bg-background text-on-surface antialiased">
 <!-- Consortium Multi-Node Quick Switcher Bar -->
-<div id="consortium-bar" class="fixed top-8 left-0 right-0 h-8 bg-[#071320] text-slate-200 border-b border-white/10 px-4 flex items-center justify-between text-xs z-50 select-none shadow-md">
+<div id="consortium-bar" class="fixed top-0 left-0 right-0 h-8 bg-[#071320] text-slate-200 border-b border-white/10 px-4 flex items-center justify-between text-xs z-50 select-none shadow-md">
   <div class="flex items-center gap-3">
     <div class="flex items-center gap-1.5 font-bold tracking-wider uppercase text-[11px] text-amber-400">
       <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -72,6 +72,8 @@ input, select, textarea { font-size: 14px !important; }
   </nav></div><div class="flex items-center gap-space-md">
     <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
       <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+      <span class="font-amount-sm text-amount-sm text-on-primary font-bold">LIVE</span>
+      <span class="text-on-primary-container font-label-sm text-label-sm">•</span>
       <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
       <span class="font-label-sm text-label-sm text-outline-variant font-mono" data-bind="msp">BankA1MSP</span>
     </div>
@@ -85,7 +87,7 @@ input, select, textarea { font-size: 14px !important; }
         <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
       </div>
     </div>
-  </div></div></header><aside class="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest border-r border-surface-container-high z-40 flex flex-col justify-between py-space-md"><div class="px-space-md space-y-space-lg"><div class="px-space-xs"><div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-space-xs">Corridor settlement</div><div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded border border-surface-container"><span class="font-body-sm text-body-sm text-on-surface">INR Commit window</span><span class="font-amount-sm text-amount-sm text-secondary">04:12s</span></div></div><div class="space-y-space-xs"><div class="px-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Operational queues</div><nav class="space-y-1" data-active-classes="bg-surface-container text-on-surface font-semibold"><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-xs rounded bg-surface-container text-on-surface font-semibold" data-path="trades" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">sync_alt</span>Active settlements</span><span class="font-amount-sm text-amount-sm text-secondary px-1.5 rounded bg-surface-container-high">14</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="approvals" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">fact_check</span>Pending signoff</span><span class="font-amount-sm text-amount-sm text-on-tertiary-container px-1.5 rounded bg-surface-container-high">3</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="bilateral-audit" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">receipt_long</span>Ledger proofs</span><span class="font-label-sm text-label-sm text-outline">Sync</span></a></nav></div></div><div class="px-space-md space-y-space-xs"><div class="p-space-sm bg-surface-container-low rounded border border-surface-container text-left"><div class="font-label-sm text-label-sm text-outline">Cryptographic node</div><div class="font-body-sm text-body-sm text-on-surface flex items-center gap-space-xs mt-0.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span>IN-SG Rail 01 Verified</span></div></div></div></aside><div class="pl-64"><main class="w-full pt-24 bg-surface min-h-screen"><div class="flex flex-col w-full">
+  </div></header><aside class="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest border-r border-surface-container-high z-40 flex flex-col justify-between py-space-md"><div class="px-space-md space-y-space-lg"><div class="px-space-xs"><div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-space-xs">Corridor settlement</div><div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded border border-surface-container"><span class="font-body-sm text-body-sm text-on-surface">INR Commit window</span><span class="font-amount-sm text-amount-sm text-secondary">04:12s</span></div></div><div class="space-y-space-xs"><div class="px-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Operational queues</div><nav class="space-y-1" data-active-classes="bg-surface-container text-on-surface font-semibold"><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-xs rounded bg-surface-container text-on-surface font-semibold" data-path="trades" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">sync_alt</span>Active settlements</span><span class="font-amount-sm text-amount-sm text-secondary px-1.5 rounded bg-surface-container-high">14</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="approvals" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">fact_check</span>Pending signoff</span><span class="font-amount-sm text-amount-sm text-on-tertiary-container px-1.5 rounded bg-surface-container-high">3</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-path="bilateral-audit" href="#"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">receipt_long</span>Ledger proofs</span><span class="font-label-sm text-label-sm text-outline">Sync</span></a></nav></div></div><div class="px-space-md space-y-space-xs"><div class="p-space-sm bg-surface-container-low rounded border border-surface-container text-left"><div class="font-label-sm text-label-sm text-outline">Cryptographic node</div><div class="font-body-sm text-body-sm text-on-surface flex items-center gap-space-xs mt-0.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span>IN-SG Rail 01 Verified</span></div></div></div></aside><div class="pl-64"><main class="w-full pt-24 bg-surface min-h-screen"><div class="flex flex-col w-full">
 <!-- Hatch Pattern Definitions in inline SVG -->
 <svg class="sr-only" height="0" width="0">
 <defs>
@@ -341,70 +343,37 @@ input, select, textarea { font-size: 14px !important; }
 <span>Zero unilateral asset clawback permitted under BIS PvP protocol.</span>
 </div>
 </div>
-<!-- Column 2: Ledger History -->
-<div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] flex flex-col justify-between">
-<div>
-<div class="flex items-center justify-between pb-space-xs">
-<h3 class="font-headline-sm text-headline-sm text-primary">Ledger history</h3>
-<span class="font-label-sm text-label-sm text-outline">as of block 413</span>
-</div>
-<p class="font-body-sm text-body-sm text-outline mb-space-md">Real-time immutable state sequence for trade T-1042.</p>
-<!-- Structured Sequence Timeline -->
-<div class="space-y-0">
-<div class="flex gap-space-md pb-space-md border-b border-[#D3DBD9]">
-<div class="flex flex-col items-center">
-<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center font-label-sm text-label-sm text-primary">
-                    411
-                  </div>
-<div class="w-px h-full bg-[#D3DBD9] my-1"></div>
-</div>
-<div class="space-y-0.5 flex-1">
-<div class="flex justify-between items-center">
-<span class="font-label-md text-label-md text-primary">Intent match & parameter lock</span>
-<span class="font-amount-sm text-amount-sm text-outline">13:04 UTC</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Mutual quote accepted at 0.016000 INR/SGD.</p>
-</div>
-</div>
-<div class="flex gap-space-md py-space-md border-b border-[#D3DBD9]">
-<div class="flex flex-col items-center">
-<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center font-label-sm text-label-sm text-primary">
-                    412
-                  </div>
-<div class="w-px h-full bg-[#D3DBD9] my-1"></div>
-</div>
-<div class="space-y-0.5 flex-1">
-<div class="flex justify-between items-center">
-<span class="font-label-md text-label-md text-primary">Bilateral escrow hold established</span>
-<span class="font-amount-sm text-amount-sm text-outline">13:12 UTC</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">₹100,000,000 and S$1,600,000 quarantined in central bank gateways.</p>
-</div>
-</div>
-<div class="flex gap-space-md pt-space-md">
-<div class="flex flex-col items-center">
-<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center font-label-sm text-label-sm text-on-primary">
-                    413
-                  </div>
-</div>
-<div class="space-y-0.5 flex-1">
-<div class="flex justify-between items-center">
-<span class="font-label-md text-label-md text-primary">Dual cryptographic commitment verified</span>
-<span class="font-amount-sm text-amount-sm text-secondary font-medium">13:18 UTC</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Pre-image challenge accepted. Ready for bilateral release.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="mt-space-md pt-space-sm border-t border-[#D3DBD9] flex items-center justify-between">
-<span class="font-label-sm text-label-sm text-outline">Consensus round: 12 nodes acknowledged</span>
-<button class="px-space-md py-1.5 bg-white text-primary border border-[#12263F] rounded-[6px] font-label-md text-label-md hover:bg-surface-container transition-colors focus:outline-none" type="button">
-              Verify on ledger
-            </button>
-</div>
-</div>
-</div>
+<!-- Column 2: Ledger Transaction History Trail Sheet -->
+<div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] flex flex-col justify-between shadow-sm">
+  <div>
+    <div class="flex items-center justify-between pb-space-xs border-b border-[#D3DBD9]">
+      <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Ledger transaction history trail</h3>
+      <span class="font-label-sm text-xs text-outline font-mono">GetHistoryForKey</span>
+    </div>
+    <p class="font-body-sm text-xs text-outline my-2">Chronological record of committed ledger mutations.</p>
+    <div class="overflow-x-auto w-full">
+      <table class="w-full text-left border-collapse" data-list="history">
+        <thead>
+          <tr class="bg-surface-container-low border-b border-[#D3DBD9]">
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">Timestamp</th>
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">Key</th>
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">Tx ID</th>
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">State</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#F3F5F4] font-mono text-xs">
+          <template>
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="py-2 px-2 text-slate-500 whitespace-nowrap" data-bind="history-ts">-</td>
+              <td class="py-2 px-2 font-bold text-primary whitespace-nowrap" data-bind="history-key">-</td>
+              <td class="py-2 px-2 text-secondary select-all whitespace-nowrap" data-bind="history-tx">-</td>
+              <td class="py-2 px-2 text-slate-700 break-all max-w-xs" data-bind="history-val">-</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 <!-- Pinned Structural Inspection Drawer (Open on Right, width ~390px, casts sole page elevation shadow) -->
 <aside aria-label="Cryptographic settlement evidence" class="w-[390px] min-h-[calc(100vh-4rem)] bg-white border-l border-[#D3DBD9] flex flex-col justify-between" style="box-shadow: -12px 0 32px rgba(18, 38, 63, 0.08);">
@@ -504,35 +473,4 @@ input, select, textarea { font-size: 14px !important; }
 </div></main></div>  <!-- Toast Notification Container -->
   <div data-toast class="fixed bottom-6 right-6 z-50 hidden max-w-md p-4 rounded-lg shadow-xl text-white font-medium transition-all"></div>
   <script type="module" src="/app.js"></script>
-</body></html<!-- Section: Immutable Ledger Audit Trail Sheet -->
-<section class="bg-surface-container-lowest rounded-[14px] border border-[#D3DBD9] overflow-hidden shadow-sm">
-  <div class="p-space-md border-b border-[#D3DBD9] flex items-center justify-between bg-surface-container-lowest">
-    <div>
-      <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Ledger Transaction History Trail</h3>
-      <p class="font-body-sm text-body-sm text-outline mt-0.5">Chronological record of state mutations retrieved via GetHistoryForKey</p>
-    </div>
-  </div>
-  <div class="overflow-x-auto w-full">
-    <table class="w-full text-left border-collapse" data-list="history">
-      <thead>
-        <tr class="bg-surface-container-low border-b border-[#D3DBD9]">
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Timestamp</th>
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Key</th>
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Tx ID</th>
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">State Payload</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-[#F3F5F4] font-mono text-xs">
-        <template>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-space-md text-slate-500 whitespace-nowrap" data-bind="history-ts">-</td>
-            <td class="py-2.5 px-space-md font-bold text-primary whitespace-nowrap" data-bind="history-key">-</td>
-            <td class="py-2.5 px-space-md text-secondary select-all whitespace-nowrap" data-bind="history-tx">-</td>
-            <td class="py-2.5 px-space-md text-slate-700 break-all max-w-md" data-bind="history-val">-</td>
-          </tr>
-        </template>
-      </tbody>
-    </table>
-  </div>
-</section>
->
+</body></html>

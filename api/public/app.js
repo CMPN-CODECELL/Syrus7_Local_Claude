@@ -654,6 +654,13 @@ function initActions() {
           const idEl = shareBox.querySelector('[data-bind="share-trade-id"]');
           if (idEl) idEl.textContent = resp.tradeId;
 
+          const linkEl = shareBox.querySelector('a[href*="/trade.html"]');
+          if (linkEl && resp.tradeId) {
+            const port = payload.cparty === 'BankB1MSP' ? '3004' : '3003';
+            linkEl.href = `http://localhost:${port}/trade.html?id=${encodeURIComponent(resp.tradeId)}`;
+            linkEl.innerHTML = `<span class="material-symbols-outlined text-[16px]">open_in_new</span><span>Open ${payload.cparty === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)'} to Accept &rarr;</span>`;
+          }
+
           // Smooth scroll to share box
           shareBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }

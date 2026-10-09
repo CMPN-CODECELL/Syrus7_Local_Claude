@@ -98,17 +98,18 @@ function applySharedTouchups(html, pageName) {
     html = html.replace('</style>', `${COMMON_CSS_TOUCHUPS}</style>`);
   }
 
-  // 4. Inject Consortium bar after <body>
+  // 4. Adjust existing header, aside, main positions for 32px (top-8) consortium bar
+  // NOTE: MUST RUN BEFORE inserting #consortium-bar so consortium-bar stays at top-0!
+  html = html.replace(/class="([^"]*?)fixed top-0 left-0 right-0([^"]*?)"/g, 'class="$1fixed top-8 left-0 right-0$2"');
+  html = html.replace(/class="([^"]*?)top-16([^"]*?)"/g, 'class="$1top-24$2"');
+  html = html.replace(/class="([^"]*?)pt-16([^"]*?)"/g, 'class="$1pt-24$2"');
+
+  // 5. Inject Consortium bar after <body> (now it stays top-0)
   const bodyIdx = html.indexOf('<body');
   if (bodyIdx !== -1) {
     const bodyClose = html.indexOf('>', bodyIdx) + 1;
     html = html.slice(0, bodyClose) + '\n' + CONSORTIUM_BAR_HTML + html.slice(bodyClose);
   }
-
-  // 5. Adjust header, aside, main positions for top-8 bar
-  html = html.replace(/class="([^"]*?)fixed top-0 left-0 right-0([^"]*?)"/g, 'class="$1fixed top-8 left-0 right-0$2"');
-  html = html.replace(/class="([^"]*?)top-16([^"]*?)"/g, 'class="$1top-24$2"');
-  html = html.replace(/class="([^"]*?)pt-16([^"]*?)"/g, 'class="$1pt-24$2"');
 
   // 6. Ensure toast and app.js before </body>
   if (!html.includes('data-toast')) {
@@ -124,36 +125,41 @@ function buildIndex() {
   let html = fs.readFileSync(src, 'utf8');
 
   // Top Nav
-  const oldNav = `<nav class="flex items-center gap-space-xs" data-active-classes="bg-primary text-on-primary font-label-md"><a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md" data-path="desk" href="#">Desk</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" data-path="trades" href="#">Trades</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" data-path="approvals" href="#">Approvals</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" data-path="accounts" href="#">Accounts</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" data-path="issuance" href="#">Issuance</a></nav>`;
+  const navStart = html.indexOf('<nav class="flex items-center gap-space-xs"');
+  const navEnd = html.indexOf('</nav>', navStart) + 6;
+  const oldNav = html.substring(navStart, navEnd);
   const newNav = `<nav class="flex items-center gap-space-xs">
-    <a class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md" href="/">Desk</a>
+    <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/">Desk</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/trade.html">Trade Detail</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
   </nav>`;
-  html = html.replace(oldNav, newNav);
+  html = html.slice(0, navStart) + newNav + html.slice(navEnd);
 
   // User badge
-  const oldUserBadge = `<div class="flex items-center gap-space-xs bg-primary px-space-md py-1 rounded"><span class="w-2 h-2 rounded-full bg-secondary-fixed-dim animate-pulse"></span><span class="font-amount-sm text-amount-sm text-on-primary">LIVE</span><span class="text-on-primary-container font-label-sm text-label-sm">•</span><span class="font-label-sm text-label-sm text-on-primary">Bank A1</span></div><div class="h-4 w-px bg-outline/20"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-primary leading-tight">Priya</span><span class="font-label-sm text-label-sm text-on-primary-container leading-tight">trader</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div><div class="h-4 w-px bg-outline/20"></div><button class="flex items-center gap-space-xs px-space-sm py-1 rounded hover:bg-primary text-on-primary-container hover:text-on-primary transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">sync_alt</span><span class="font-label-sm text-label-sm">Switch session</span></button>`;
-  const newUserBadge = `<div class="flex items-center gap-space-xs bg-primary px-space-md py-1 rounded">
-    <span class="w-2 h-2 rounded-full bg-secondary-fixed-dim animate-pulse"></span>
-    <span class="font-amount-sm text-amount-sm text-on-primary font-bold">LIVE</span>
-    <span class="text-on-primary-container font-label-sm text-label-sm">•</span>
-    <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
-    <span class="font-label-sm text-label-sm text-on-primary-container font-mono" data-bind="msp">BankA1MSP</span>
-  </div>
-  <div class="h-4 w-px bg-outline/20"></div>
-  <div class="flex items-center gap-space-sm">
-    <div class="flex flex-col text-right">
-      <span class="font-label-sm text-[11px] text-on-primary-container uppercase font-semibold">Active Operator</span>
-      <select data-role="identity" class="bg-primary text-on-primary text-xs rounded border border-outline/30 px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-secondary-fixed cursor-pointer font-mono"></select>
+  const rightStart = html.indexOf('<div class="flex items-center gap-space-md">');
+  const hEnd = html.indexOf('</header>', rightStart);
+  const newHeaderRight = `<div class="flex items-center gap-space-md">
+    <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
+      <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+      <span class="font-amount-sm text-amount-sm text-on-primary font-bold">LIVE</span>
+      <span class="text-on-primary-container font-label-sm text-label-sm">•</span>
+      <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
+      <span class="font-label-sm text-label-sm text-outline-variant font-mono" data-bind="msp">BankA1MSP</span>
     </div>
-    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-      <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+    <div class="h-6 w-px bg-on-primary-fixed-variant"></div>
+    <div class="flex items-center gap-space-sm">
+      <div class="text-right">
+        <div class="font-label-sm text-[11px] text-on-primary-container uppercase font-semibold">Active Operator</div>
+        <select data-role="identity" class="bg-primary text-on-primary text-xs rounded border border-outline/30 px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-secondary-fixed cursor-pointer font-mono"></select>
+      </div>
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+      </div>
     </div>
   </div>`;
-  html = html.replace(oldUserBadge, newUserBadge);
+  html = html.slice(0, rightStart) + newHeaderRight + html.slice(hEnd);
 
   // Trades list template
   const tradeHeaderIndex = html.indexOf('<div class="col-span-3 text-right">Settlement status &amp; action</div>');
@@ -294,7 +300,9 @@ function buildNewTrade() {
   let html = fs.readFileSync(src, 'utf8');
 
   // Header Nav
-  const oldNav = `<nav class="flex items-center gap-space-lg h-16" data-active-classes="text-on-primary border-b-2 border-secondary-fixed"><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="desk" href="#">Desk</a><a aria-current="page" class="font-label-md transition-colors h-16 flex items-center text-on-primary border-b-2 border-secondary-fixed" data-path="trades" href="#">Trades</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="approvals" href="#">Approvals</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="accounts" href="#">Accounts</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="issuance" href="#">Issuance</a></nav>`;
+  const navStart = html.indexOf('<nav class="flex items-center gap-space-xs"');
+  const navEnd = html.indexOf('</nav>', navStart) + 6;
+  const oldNav = html.substring(navStart, navEnd);
   const newNav = `<nav class="flex items-center gap-space-xs">
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
     <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/new-trade.html">+ New Propose</a>
@@ -302,13 +310,16 @@ function buildNewTrade() {
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
   </nav>`;
-  html = html.replace(oldNav, newNav);
+  html = html.slice(0, navStart) + newNav + html.slice(navEnd);
 
   // User badge
-  const oldHeaderRight = html.substring(html.indexOf('<div class="flex items-center gap-space-md">'), html.indexOf('</div></div></header>') + 6);
+  const rightStart = html.indexOf('<div class="flex items-center gap-space-md">');
+  const hEnd = html.indexOf('</header>', rightStart);
   const newHeaderRight = `<div class="flex items-center gap-space-md">
     <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
       <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+      <span class="font-amount-sm text-amount-sm text-on-primary font-bold">LIVE</span>
+      <span class="text-on-primary-container font-label-sm text-label-sm">•</span>
       <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
       <span class="font-label-sm text-label-sm text-outline-variant font-mono" data-bind="msp">BankA1MSP</span>
     </div>
@@ -323,123 +334,210 @@ function buildNewTrade() {
       </div>
     </div>
   </div>`;
-  html = html.replace(oldHeaderRight, newHeaderRight);
+  html = html.slice(0, rightStart) + newHeaderRight + html.slice(hEnd);
 
-  // Propose form & Enhanced Share Box
-  const formStart = html.indexOf('<div class="grid grid-cols-1 md:grid-cols-2 gap-space-xl">');
-  const formEnd = html.indexOf('<!-- Section 3: Summary Metadata Strip -->');
+  // Replace Entire Mockup Workbench with Working Propose Form, Hidden Share Box, and Clean Rails Panel
+  const wbStart = html.indexOf('<!-- Main Two-Column Workbench Layout -->');
+  const mainEnd = html.indexOf('</main>', wbStart);
 
-  const newFormMarkup = `
-<form data-action="propose" class="bg-surface-container-lowest rounded-[14px] border border-[#D3DBD9] p-space-lg space-y-space-lg shadow-sm">
-  <div class="border-b border-[#D3DBD9] pb-space-sm flex justify-between items-center">
-    <div>
-      <h2 class="font-headline-md text-headline-md text-primary font-bold">Bilateral Cross-Border Proposal</h2>
-      <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Parameters hashed with bilateral salt. Holds escrowed atomically upon commit.</p>
-    </div>
-    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">Phase 1: Propose</span>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-    <!-- Proposer Leg (A) -->
-    <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-sm">
-      <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
-        <span class="font-label-sm text-xs text-[#8A5A0B] uppercase font-bold tracking-wider">Selling Leg (Proposer Holds)</span>
-        <span class="w-2 h-2 rounded-full bg-[#D9922B]"></span>
+  const newWorkbench = `<!-- Main Two-Column Workbench Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+  <!-- LEFT COLUMN: The Deal Form & Bilateral Proposal (7 cols) -->
+  <div class="lg:col-span-7 flex flex-col gap-space-lg">
+    <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] shadow-sm flex flex-col gap-space-md">
+      <div class="flex items-center justify-between pb-space-sm border-b border-[#D3DBD9]">
+        <div>
+          <h2 class="font-headline-md text-headline-md text-primary font-bold">Bilateral Cross-Border Ticket</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Parameters hashed with bilateral secret salt. Holds escrowed atomically upon commit.</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">Phase 1: Propose</span>
       </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
-        <select name="ccyA" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
-          <option value="INR" selected>INR (Indian Rupee)</option>
-          <option value="SGD">SGD (Singapore Dollar)</option>
-        </select>
-      </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
-        <input name="amountA" type="text" value="100000000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
-        <span class="text-[12px] text-outline font-mono block">100,000,000 minor = ₹ 1,000,000.00</span>
-      </div>
+
+      <form data-action="propose" class="flex flex-col gap-space-md">
+        <!-- Twin Leg Exchange Matrix -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <!-- Selling Leg (Proposer Holds) -->
+          <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-xs">
+            <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
+              <span class="font-label-sm text-xs text-[#8A5A0B] uppercase font-bold tracking-wider">Selling Leg (Proposer Holds)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#D9922B]"></span>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
+              <select name="ccyA" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
+                <option value="INR" selected>INR (Indian Rupee)</option>
+                <option value="SGD">SGD (Singapore Dollar)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
+              <input name="amountA" type="text" value="100000000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
+              <span class="text-[12px] text-outline font-mono block">100,000,000 minor = ₹ 1,000,000.00</span>
+            </div>
+          </div>
+
+          <!-- Buying Leg (Counterparty Holds) -->
+          <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-xs">
+            <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
+              <span class="font-label-sm text-xs text-[#0F5560] uppercase font-bold tracking-wider">Buying Leg (Counterparty Holds)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#167C8B]"></span>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
+              <select name="ccyB" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
+                <option value="SGD" selected>SGD (Singapore Dollar)</option>
+                <option value="INR">INR (Indian Rupee)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
+              <input name="amountB" type="text" value="1600000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
+              <span class="text-[12px] text-outline font-mono block">1,600,000 minor = S$ 16,000.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parameter Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          <div class="space-y-1">
+            <label class="font-label-sm text-xs text-outline font-semibold">Counterparty MSP</label>
+            <select name="cparty" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
+              <option value="BankB1MSP" selected>BankB1MSP (Bank B1)</option>
+              <option value="BankA1MSP">BankA1MSP (Bank A1)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="font-label-sm text-xs text-outline font-semibold">FX Reference Rate</label>
+            <input name="fxRate" type="text" value="0.016000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono text-right font-bold" />
+          </div>
+          <div class="space-y-1">
+            <label class="font-label-sm text-xs text-outline font-semibold">External Reference</label>
+            <input name="reference" type="text" value="REF-PVP-TRADE-2026" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[#D3DBD9]">
+          <div class="flex items-center gap-3 text-xs text-outline font-mono">
+            <span>Accept By: <strong class="text-primary font-bold">300s</strong></span>
+            <span>•</span>
+            <span>Cutoff: <strong class="text-primary font-bold">600s</strong></span>
+          </div>
+          <button type="submit" class="h-11 px-6 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-[6px] shadow-sm active:scale-95 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">send</span>
+            <span>Propose Bilateral Trade</span>
+          </button>
+        </div>
+      </form>
     </div>
 
-    <!-- Counterparty Leg (B) -->
-    <div class="p-space-md bg-surface-container-low rounded-[8px] border border-[#D3DBD9] space-y-space-sm">
-      <div class="flex items-center justify-between pb-1 border-b border-[#D3DBD9]">
-        <span class="font-label-sm text-xs text-[#0F5560] uppercase font-bold tracking-wider">Buying Leg (Counterparty Holds)</span>
-        <span class="w-2 h-2 rounded-full bg-[#167C8B]"></span>
+    <!-- Polish Enhanced Bilateral Share Box (HIDDEN initially) -->
+    <div data-bind="share-box" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-[14px] p-space-lg space-y-space-md shadow-md animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">✓</span>
+          <div>
+            <h3 class="font-headline-sm text-sm font-bold text-emerald-950">Trade Proposed & Proposer Hold Escrowed!</h3>
+            <p class="text-xs text-emerald-800">Trade ID: <strong data-bind="share-trade-id" class="font-mono text-emerald-950 font-bold">T-PENDING</strong></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="copy-share" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[16px]">content_copy</span>
+            <span>Copy Trade Details JSON</span>
+          </button>
+          <a href="http://localhost:3004/trade.html" target="_blank" class="px-4 py-2 bg-[#12263F] hover:bg-primary text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            <span>Open Bank B1 (:3004) to Accept &rarr;</span>
+          </a>
+        </div>
       </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Currency</label>
-        <select name="ccyB" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold">
-          <option value="SGD" selected>SGD (Singapore Dollar)</option>
-          <option value="INR">INR (Indian Rupee)</option>
-        </select>
-      </div>
-      <div class="space-y-1">
-        <label class="font-label-sm text-xs text-outline font-semibold">Amount (minor units)</label>
-        <input name="amountB" type="text" value="1600000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono font-bold text-right" required />
-        <span class="text-[12px] text-outline font-mono block">1,600,000 minor = S$ 16,000.00</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-    <div class="space-y-1">
-      <label class="font-label-sm text-xs text-outline font-semibold">Counterparty MSP</label>
-      <select name="cparty" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono">
-        <option value="BankB1MSP" selected>BankB1MSP (Bank B1)</option>
-        <option value="BankA1MSP">BankA1MSP (Bank A1)</option>
-      </select>
-    </div>
-    <div class="space-y-1">
-      <label class="font-label-sm text-xs text-outline font-semibold">FX Reference Rate</label>
-      <input name="fxRate" type="text" value="0.016000" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono text-right" />
-    </div>
-    <div class="space-y-1">
-      <label class="font-label-sm text-xs text-outline font-semibold">External Trade Reference</label>
-      <input name="reference" type="text" value="REF-PVP-TRADE-2026" class="w-full h-10 px-3 bg-white border border-[#D3DBD9] rounded text-sm font-mono" />
-    </div>
-  </div>
-
-  <div class="flex items-center justify-between pt-2 border-t border-[#D3DBD9]">
-    <div class="flex items-center gap-3 text-xs text-outline">
-      <span>Accept By: <strong class="text-primary font-mono">300s</strong></span>
-      <span>•</span>
-      <span>Cutoff Window: <strong class="text-primary font-mono">600s</strong></span>
-    </div>
-    <button type="submit" class="h-11 px-6 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-[6px] shadow-sm active:scale-95 transition-all flex items-center gap-2">
-      <span class="material-symbols-outlined text-[18px]">send</span>
-      <span>Propose Bilateral Trade</span>
-    </button>
-  </div>
-</form>
-
-<!-- Polish Enhanced Bilateral Share Box -->
-<div data-bind="share-box" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-[14px] p-space-lg space-y-space-md shadow-md animate-fade-in">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
-    <div class="flex items-center gap-2">
-      <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">✓</span>
       <div>
-        <h3 class="font-headline-sm text-sm font-bold text-emerald-950">Trade Proposed & Proposer Hold Escrowed!</h3>
-        <p class="text-xs text-emerald-800">Trade ID: <strong data-bind="share-trade-id" class="font-mono text-emerald-950 font-bold">T-PENDING</strong></p>
+        <label class="text-xs font-bold text-emerald-900 block mb-1">Bilateral Trade Agreement Details (Includes Secret Agreement Salt):</label>
+        <textarea readonly class="w-full h-32 p-3 bg-white border border-emerald-300 rounded font-mono text-xs text-slate-800 focus:outline-none select-all" data-bind="share-json"></textarea>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button type="button" data-action="copy-share" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all">
-        <span class="material-symbols-outlined text-[16px]">content_copy</span>
-        <span>Copy Trade Details JSON</span>
-      </button>
-      <a href="http://localhost:3004/trade.html" target="_blank" class="px-4 py-2 bg-[#12263F] hover:bg-primary text-white rounded text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
-        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-        <span>Open Bank B1 (:3004) to Accept &rarr;</span>
-      </a>
-    </div>
   </div>
-  <div>
-    <label class="text-xs font-bold text-emerald-900 block mb-1">Bilateral Trade Agreement Details (Includes Secret Agreement Salt):</label>
-    <textarea readonly class="w-full h-32 p-3 bg-white border border-emerald-300 rounded font-mono text-xs text-slate-800 focus:outline-none select-all" data-bind="share-json"></textarea>
+
+  <!-- RIGHT COLUMN: Real-Time Corridor Verification & Settlement Rails (5 cols) -->
+  <div class="lg:col-span-5 flex flex-col gap-space-lg">
+    <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] shadow-sm flex flex-col gap-space-md">
+      <div class="flex items-center justify-between pb-space-sm bg-surface-container-low/40 p-space-md rounded-[8px]">
+        <div>
+          <span class="font-headline-sm text-headline-sm text-primary font-bold">Pre-flight check</span>
+          <span class="font-body-sm text-xs text-on-surface-variant block mt-0.5">Real-time jurisdictional and corridor rule validation</span>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-xs font-bold border border-emerald-300 flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          6 Passed • 0 Failed
+        </span>
+      </div>
+
+      <!-- India RTGS Rail -->
+      <div class="p-space-sm rounded-[8px] bg-surface-container-low/60 border border-[#D3DBD9] flex flex-col gap-2">
+        <div class="flex items-center justify-between py-1 bg-surface-container-low px-space-sm rounded-[4px]">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#D9922B]"></span>
+            <span class="font-label-md text-xs text-primary font-bold">India — RBI RTGS Rail</span>
+          </div>
+          <span class="font-mono text-xs text-on-tertiary-container font-bold">Leg 1 • INR</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Operating hours: Open (00:00 - 24:00 UTC)</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Per-trade exposure ceiling: Nominal</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Participant KYC & LEI token: Active on ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Singapore MEPS+ Rail -->
+      <div class="p-space-sm rounded-[8px] bg-surface-container-low/60 border border-[#D3DBD9] flex flex-col gap-2">
+        <div class="flex items-center justify-between py-1 bg-surface-container-low px-space-sm rounded-[4px]">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#167C8B]"></span>
+            <span class="font-label-md text-xs text-primary font-bold">Singapore — MAS MEPS+ Rail</span>
+          </div>
+          <span class="font-mono text-xs text-on-secondary-container font-bold">Leg 2 • SGD</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Operating hours: Open (00:00 - 24:00 UTC)</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Per-trade exposure ceiling: Nominal</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-800">
+            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span class="font-semibold">Participant KYC & LEI token: Active on ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atomic Guarantee Safeguard -->
+      <div class="p-space-sm rounded-[8px] bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+        <span class="material-symbols-outlined text-amber-600 text-[18px] shrink-0 mt-0.5">security</span>
+        <div>
+          <strong class="font-bold block">Atomic Guarantee Safeguard</strong>
+          <span>Under the bilateral treaty, neither leg can be executed independently. Dual central bank endorsement (RegAMSP + RegBMSP) is required for final settlement.</span>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
+</div>
+</div>
 `;
-  html = html.slice(0, formStart) + newFormMarkup + html.slice(formEnd);
+
+  html = html.slice(0, wbStart) + newWorkbench + html.slice(mainEnd);
 
   html = applySharedTouchups(html, 'new-trade.html');
   fs.writeFileSync(path.resolve('api/public/new-trade.html'), html, 'utf8');
@@ -452,7 +550,9 @@ function buildTrade() {
   let html = fs.readFileSync(src, 'utf8');
 
   // Header Nav
-  const oldNav = `<nav class="flex items-center gap-space-lg h-16" data-active-classes="text-on-primary border-b-2 border-secondary-fixed"><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="desk" href="#">Desk</a><a aria-current="page" class="font-label-md transition-colors h-16 flex items-center text-on-primary border-b-2 border-secondary-fixed" data-path="trades" href="#">Trades</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="approvals" href="#">Approvals</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="accounts" href="#">Accounts</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="issuance" href="#">Issuance</a></nav>`;
+  const navStart = html.indexOf('<nav class="flex items-center gap-space-lg');
+  const navEnd = html.indexOf('</nav>', navStart) + 6;
+  const oldNav = html.substring(navStart, navEnd);
   const newNav = `<nav class="flex items-center gap-space-xs">
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
@@ -460,13 +560,16 @@ function buildTrade() {
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
   </nav>`;
-  html = html.replace(oldNav, newNav);
+  html = html.slice(0, navStart) + newNav + html.slice(navEnd);
 
   // User badge
-  const oldHeaderRight = html.substring(html.indexOf('<div class="flex items-center gap-space-md">'), html.indexOf('</div></div></header>') + 6);
+  const rightStart = html.indexOf('<div class="flex items-center gap-space-md">');
+  const hEnd = html.indexOf('</header>', rightStart);
   const newHeaderRight = `<div class="flex items-center gap-space-md">
     <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
       <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+      <span class="font-amount-sm text-amount-sm text-on-primary font-bold">LIVE</span>
+      <span class="text-on-primary-container font-label-sm text-label-sm">•</span>
       <span class="font-label-sm text-label-sm text-on-primary font-bold" data-bind="org-name">Bank A1</span>
       <span class="font-label-sm text-label-sm text-outline-variant font-mono" data-bind="msp">BankA1MSP</span>
     </div>
@@ -481,13 +584,11 @@ function buildTrade() {
       </div>
     </div>
   </div>`;
-  html = html.replace(oldHeaderRight, newHeaderRight);
+  html = html.slice(0, rightStart) + newHeaderRight + html.slice(hEnd);
 
   // Trade Header & Actions (Accept with Paste button, Settle, Debits, Credits)
-  const oldTradeHead = html.substring(
-    html.indexOf('<!-- Trade Header & Context Block -->'),
-    html.indexOf('<!-- Signature Large Twin-Lane Settlement Rail Panel -->')
-  );
+  const oldTradeHeadStart = html.indexOf('<!-- Trade Header & Context Block -->');
+  const oldTradeHeadEnd = html.indexOf('<!-- Signature Large Twin-Lane Settlement Rail Panel -->', oldTradeHeadStart);
 
   const newTradeHead = `<!-- Trade Header & Context Block -->
 <div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] space-y-space-md shadow-sm">
@@ -556,43 +657,44 @@ function buildTrade() {
   </form>
 </div>
 `;
-  html = html.replace(oldTradeHead, newTradeHead);
+  html = html.slice(0, oldTradeHeadStart) + newTradeHead + html.slice(oldTradeHeadEnd);
 
-  // History section
-  const historyStart = html.indexOf('<!-- Section: Immutable Ledger Audit Trail Sheet -->');
-  const historyEnd = html.indexOf('<!-- Section: Cryptographic Inspection Dossier Drawer -->');
+  // History section in Column 2
+  const historyStart = html.indexOf('<!-- Column 2: Ledger History -->');
+  const historyEnd = html.indexOf('<!-- Pinned Structural Inspection Drawer', historyStart);
 
-  const newHistoryBlock = `<!-- Section: Immutable Ledger Audit Trail Sheet -->
-<section class="bg-surface-container-lowest rounded-[14px] border border-[#D3DBD9] overflow-hidden shadow-sm">
-  <div class="p-space-md border-b border-[#D3DBD9] flex items-center justify-between bg-surface-container-lowest">
-    <div>
-      <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Ledger Transaction History Trail</h3>
-      <p class="font-body-sm text-body-sm text-outline mt-0.5">Chronological record of state mutations retrieved via GetHistoryForKey</p>
+  const newHistoryBlock = `<!-- Column 2: Ledger Transaction History Trail Sheet -->
+<div class="bg-surface-container-lowest rounded-[14px] p-space-lg border border-[#D3DBD9] flex flex-col justify-between shadow-sm">
+  <div>
+    <div class="flex items-center justify-between pb-space-xs border-b border-[#D3DBD9]">
+      <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Ledger transaction history trail</h3>
+      <span class="font-label-sm text-xs text-outline font-mono">GetHistoryForKey</span>
+    </div>
+    <p class="font-body-sm text-xs text-outline my-2">Chronological record of committed ledger mutations.</p>
+    <div class="overflow-x-auto w-full">
+      <table class="w-full text-left border-collapse" data-list="history">
+        <thead>
+          <tr class="bg-surface-container-low border-b border-[#D3DBD9]">
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">Timestamp</th>
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">Key</th>
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">Tx ID</th>
+            <th class="py-2 px-2 font-label-sm text-xs text-outline">State</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#F3F5F4] font-mono text-xs">
+          <template>
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="py-2 px-2 text-slate-500 whitespace-nowrap" data-bind="history-ts">-</td>
+              <td class="py-2 px-2 font-bold text-primary whitespace-nowrap" data-bind="history-key">-</td>
+              <td class="py-2 px-2 text-secondary select-all whitespace-nowrap" data-bind="history-tx">-</td>
+              <td class="py-2 px-2 text-slate-700 break-all max-w-xs" data-bind="history-val">-</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
     </div>
   </div>
-  <div class="overflow-x-auto w-full">
-    <table class="w-full text-left border-collapse" data-list="history">
-      <thead>
-        <tr class="bg-surface-container-low border-b border-[#D3DBD9]">
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Timestamp</th>
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Key</th>
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">Tx ID</th>
-          <th class="py-2.5 px-space-md font-label-sm text-xs text-outline">State Payload</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-[#F3F5F4] font-mono text-xs">
-        <template>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-2.5 px-space-md text-slate-500 whitespace-nowrap" data-bind="history-ts">-</td>
-            <td class="py-2.5 px-space-md font-bold text-primary whitespace-nowrap" data-bind="history-key">-</td>
-            <td class="py-2.5 px-space-md text-secondary select-all whitespace-nowrap" data-bind="history-tx">-</td>
-            <td class="py-2.5 px-space-md text-slate-700 break-all max-w-md" data-bind="history-val">-</td>
-          </tr>
-        </template>
-      </tbody>
-    </table>
-  </div>
-</section>
+</div>
 `;
   html = html.slice(0, historyStart) + newHistoryBlock + html.slice(historyEnd);
 
@@ -607,7 +709,8 @@ function buildRegulator() {
   let html = fs.readFileSync(src, 'utf8');
 
   // Top Nav
-  const oldNav = `<nav class="flex items-center h-16 gap-space-xs" data-active-classes="bg-surface-container-lowest/15 text-on-primary border-b-2 border-secondary-fixed"><a class="h-16 px-space-md flex items-center font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors" data-path="desk" href="#">Desk</a><a class="h-16 px-space-md flex items-center font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors" data-path="trades" href="#">Trades</a><a class="h-16 px-space-md flex items-center font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors" data-path="approvals" href="#">Approvals</a><a class="h-16 px-space-md flex items-center font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors" data-path="accounts" href="#">Accounts</a><a class="h-16 px-space-md flex items-center font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors" data-path="issuance" href="#">Issuance</a><a aria-current="page" class="h-16 px-space-md flex items-center font-label-md transition-colors bg-surface-container-lowest/15 text-on-primary border-b-2 border-secondary-fixed" data-path="regulator-console" href="#">Regulator Console</a></nav>`;
+  const navStart = html.indexOf('<nav class="flex items-center h-16 gap-space-xs"');
+  const navEnd = html.indexOf('</nav>', navStart) + 6;
   const newNav = `<nav class="flex items-center gap-space-xs">
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
@@ -615,10 +718,11 @@ function buildRegulator() {
     <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/regulator.html">Regulator</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/auditor.html">Auditor</a>
   </nav>`;
-  html = html.replace(oldNav, newNav);
+  html = html.slice(0, navStart) + newNav + html.slice(navEnd);
 
   // User badge
-  const oldHeaderRight = html.substring(html.indexOf('<div class="flex items-center gap-space-lg shrink-0">'), html.indexOf('</div></div></header>') + 6);
+  const rightStart = html.indexOf('<div class="flex items-center gap-space-lg shrink-0">');
+  const hEnd = html.indexOf('</header>', rightStart);
   const newHeaderRight = `<div class="flex items-center gap-space-lg shrink-0">
     <div class="flex items-center gap-space-md px-space-md py-1.5 bg-surface-container-highest/10 rounded-lg border border-surface-dim/20">
       <div class="flex items-center gap-space-xs">
@@ -639,13 +743,11 @@ function buildRegulator() {
       </div>
     </div>
   </div>`;
-  html = html.replace(oldHeaderRight, newHeaderRight);
+  html = html.slice(0, rightStart) + newHeaderRight + html.slice(hEnd);
 
   // Reserve & Supply Section with Headroom & Attestation Form
-  const oldReserveSection = html.substring(
-    html.indexOf('<!-- Top Section: Reserve & Supply Audit -->'),
-    html.indexOf('<!-- Navigation Tabs -->')
-  );
+  const reserveStart = html.indexOf('<!-- Top Section: Reserve & Supply Audit -->');
+  const reserveEnd = html.indexOf('<!-- Navigation Tabs -->', reserveStart);
 
   const newReserveSection = `<!-- Top Section: Reserve & Supply Audit -->
 <section class="bg-[#FFFFFF] rounded-[14px] border border-[#D3DBD9] p-space-lg flex flex-col gap-space-lg shadow-sm">
@@ -731,13 +833,11 @@ function buildRegulator() {
     </div>
   </form>
 </section>`;
-  html = html.replace(oldReserveSection, newReserveSection);
+  html = html.slice(0, reserveStart) + newReserveSection + html.slice(reserveEnd);
 
   // Rules & Operations Content
-  const oldRulesContent = html.substring(
-    html.indexOf('<!-- Rules Tab Content: Two-Column Operational Layout -->'),
-    html.indexOf('<!-- Panel C: Action Bar & Rule Change Governance -->')
-  );
+  const rulesStart = html.indexOf('<!-- Rules Tab Content: Two-Column Operational Layout -->');
+  const rulesEnd = html.indexOf('<!-- Panel C: Action Bar & Rule Change Governance -->', rulesStart);
 
   const newRulesContent = `<!-- Operational Controls: Rules & Participant Operations -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
@@ -878,13 +978,11 @@ function buildRegulator() {
     </div>
   </section>
 </div>`;
-  html = html.replace(oldRulesContent, newRulesContent);
+  html = html.slice(0, rulesStart) + newRulesContent + html.slice(rulesEnd);
 
-  // Bottom Refusals
-  const oldBottomSection = html.substring(
-    html.indexOf('<!-- Panel C: Action Bar & Rule Change Governance -->'),
-    html.indexOf('<script>')
-  );
+  // Bottom Refusals: replace from Panel C through end of main
+  const panelCStart = html.indexOf('<!-- Panel C: Action Bar & Rule Change Governance -->');
+  const mainEnd = html.indexOf('</main>', panelCStart);
 
   const newBottomSection = `<!-- Refusals Log: Committed Sovereign Violations -->
 <section class="bg-[#FFFFFF] rounded-[14px] border border-[#D3DBD9] overflow-hidden shadow-sm">
@@ -923,9 +1021,7 @@ function buildRegulator() {
     </table>
   </div>
 </section>`;
-  html = html.replace(oldBottomSection, newBottomSection);
-
-  html = html.substring(0, html.indexOf('<script>')) + '</main></div></body></html>';
+  html = html.slice(0, panelCStart) + newBottomSection + '\n</div>\n</div>' + html.slice(mainEnd);
 
   html = applySharedTouchups(html, 'regulator.html');
   fs.writeFileSync(path.resolve('api/public/regulator.html'), html, 'utf8');
@@ -938,7 +1034,8 @@ function buildAuditor() {
   let html = fs.readFileSync(src, 'utf8');
 
   // Header Nav
-  const oldNav = `<nav class="flex items-center gap-space-lg h-16" data-active-classes="text-on-primary border-b-2 border-secondary-fixed"><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="desk" href="#">Desk</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="trades" href="#">Trades</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="approvals" href="#">Approvals</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="accounts" href="#">Accounts</a><a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary transition-colors h-16 flex items-center" data-path="issuance" href="#">Issuance</a></nav>`;
+  const navStart = html.indexOf('<nav class="flex items-center gap-space-lg h-16"');
+  const navEnd = html.indexOf('</nav>', navStart) + 6;
   const newNav = `<nav class="flex items-center gap-space-xs">
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/">Desk</a>
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/new-trade.html">+ New Propose</a>
@@ -946,10 +1043,11 @@ function buildAuditor() {
     <a class="font-label-md text-label-md text-on-primary-container hover:text-on-primary px-space-md py-1.5 rounded transition-colors" href="/regulator.html">Regulator</a>
     <a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-primary text-on-primary font-label-md font-bold" href="/auditor.html">Auditor</a>
   </nav>`;
-  html = html.replace(oldNav, newNav);
+  html = html.slice(0, navStart) + newNav + html.slice(navEnd);
 
   // User badge
-  const oldHeaderRight = html.substring(html.indexOf('<div class="flex items-center gap-space-md">'), html.indexOf('</div></div></header>') + 6);
+  const rightStart = html.indexOf('<div class="flex items-center gap-space-md">');
+  const hEnd = html.indexOf('</header>', rightStart);
   const newHeaderRight = `<div class="flex items-center gap-space-md">
     <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-primary border border-on-primary-fixed-variant">
       <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
@@ -967,13 +1065,11 @@ function buildAuditor() {
       </div>
     </div>
   </div>`;
-  html = html.replace(oldHeaderRight, newHeaderRight);
+  html = html.slice(0, rightStart) + newHeaderRight + html.slice(hEnd);
 
   // Section 1: Header + Search
-  const oldSection1 = html.substring(
-    html.indexOf('<!-- Section 1: Header / Title / Observer Banner / Strip -->'),
-    html.indexOf('<!-- Section 2: Replay Timeline')
-  );
+  const sec1Start = html.indexOf('<!-- Section 1: Header / Title / Observer Banner / Strip -->');
+  const sec1End = html.indexOf('<!-- Section 2: Replay Timeline', sec1Start);
 
   const newSection1 = `<!-- Section 1: Header / Title / Search / Metadata Strip -->
 <section class="space-y-space-md" data-bind="trade-reconstruction">
@@ -1041,13 +1137,11 @@ function buildAuditor() {
     </div>
   </div>
 </section>`;
-  html = html.replace(oldSection1, newSection1);
+  html = html.slice(0, sec1Start) + newSection1 + html.slice(sec1End);
 
-  // History & Refusals Tables
-  const oldHistorySection = html.substring(
-    html.indexOf('<!-- Section 3: Immutable Ledger Sheet Table'),
-    html.indexOf('<!-- Section 4: Cryptographic Inspection Dossier')
-  );
+  // History & Refusals Tables: from Section 3 through end of main
+  const sec3Start = html.indexOf('<!-- Section 3: Immutable Ledger Sheet Table');
+  const mainEnd = html.indexOf('</main>', sec3Start);
 
   const newHistorySection = `<!-- Section 3: Immutable Ledger Transaction History Sheet -->
 <section class="bg-surface-container-lowest rounded-[14px] border border-[#D3DBD9] overflow-hidden shadow-sm">
@@ -1118,9 +1212,7 @@ function buildAuditor() {
     </table>
   </div>
 </section>`;
-  html = html.replace(oldHistorySection, newHistorySection);
-
-  html = html.substring(0, html.indexOf('<script>')) + '</main></div></body></html>';
+  html = html.slice(0, sec3Start) + newHistorySection + '\n</div>\n</div>' + html.slice(mainEnd);
 
   html = applySharedTouchups(html, 'auditor.html');
   fs.writeFileSync(path.resolve('api/public/auditor.html'), html, 'utf8');
