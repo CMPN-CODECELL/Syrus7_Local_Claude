@@ -530,7 +530,19 @@ async function refreshTradeDetail() {
   const container = document.querySelector('[data-bind="trade-id"]') || document.querySelector('[data-bind="trade-reconstruction"]');
   if (!container) return;
 
-  const currentId = tradeIdFromUrl || document.querySelector('input[name="tradeId"]')?.value;
+  let currentId = tradeIdFromUrl || document.querySelector('input[name="tradeId"]')?.value;
+  if (!currentId) {
+    try {
+      const list = await apiFetch('/trades');
+      if (Array.isArray(list) && list.length > 0 && list[0]?.trade?.tradeId) {
+        currentId = list[0].trade.tradeId;
+        const searchInput = document.querySelector('input[name="tradeId"]');
+        if (searchInput && !searchInput.value) searchInput.value = currentId;
+      }
+    } catch {
+      // ignore
+    }
+  }
   if (!currentId) return;
 
   try {
@@ -796,8 +808,9 @@ function initActions() {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
 
-    const action = btn.getAttribute('data-action');
-    const tradeId = tradeIdFromUrl || btn.getAttribute('data-trade-id') || document.querySelector('[data-bind="trade-id"]')?.textContent;
+    const rawTradeId = tradeIdFromUrl || btn.getAttribute('data-trade-id') || document.querySelector('[data-bind="trade-id"]')?.textContent;
+    const match = (rawTradeId || '').match(/T-[0-9A-Z]+/);
+    const tradeId = match ? match[0] : (rawTradeId || '').trim();
 
     if (action === 'copy-share') {
       const jsonArea = document.querySelector('[data-bind="share-box"] textarea') || document.querySelector('[data-bind="share-box"] pre') || document.querySelector('[data-bind="share-json"]');
