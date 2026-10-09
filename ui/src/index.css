@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Global Readability and High-Contrast Typography */
+html {
+  font-size: 16px;
+}
+table {
+  font-size: 14px;
+}
+table th {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+}
+table td {
+  font-size: 14px !important;
+}
+input, select, textarea {
+  font-size: 14px !important;
+}
+
+.node-pill {
+  transition: all 0.15s ease;
+}
+.node-pill:hover {
+  transform: translateY(-1px);
+}
+
+/* Hatch Pattern Definitions */
+.hatch-inr {
+  background-image: repeating-linear-gradient(45deg, rgba(217, 146, 43, 0.28), rgba(217, 146, 43, 0.28) 4px, #ffffff 4px, #ffffff 8px);
+}
+.hatch-sgd {
+  background-image: repeating-linear-gradient(45deg, rgba(22, 124, 139, 0.28), rgba(22, 124, 139, 0.28) 4px, #ffffff 4px, #ffffff 8px);
+}
+.hatch-inr-dense {
+  background-image: repeating-linear-gradient(45deg, #d9922b, #d9922b 3px, #b27318 3px, #b27318 6px);
+}
+.hatch-sgd-dense {
+  background-image: repeating-linear-gradient(45deg, #167c8b, #167c8b 3px, #0f5560 3px, #0f5560 6px);
+}
+.hatch-brick {
+  background-image: repeating-linear-gradient(45deg, rgba(181, 65, 58, 0.3), rgba(181, 65, 58, 0.3) 4px, #ffffff 4px, #ffffff 8px);
+}
+
+/* Live Balance Animation Pulses */
+@keyframes balanceCreditPulse {
+  0% { background-color: rgba(16, 185, 129, 0.45); transform: scale(1.02); }
+  50% { background-color: rgba(16, 185, 129, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+@keyframes balanceDebitPulse {
+  0% { background-color: rgba(245, 158, 11, 0.45); transform: scale(1.02); }
+  50% { background-color: rgba(245, 158, 11, 0.2); }
+  100% { background-color: transparent; transform: scale(1); }
+}
+.animate-balance-credit {
+  animation: balanceCreditPulse 2s ease-out;
+  border-radius: 4px;
+}
+.animate-balance-debit {
+  animation: balanceDebitPulse 2s ease-out;
+  border-radius: 4px;
+}

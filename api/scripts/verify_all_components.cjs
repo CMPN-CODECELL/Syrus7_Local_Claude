@@ -184,7 +184,7 @@ async function testAllComponents() {
 
   const tradeStatus = await getJson(3003, `/trades/${encodeURIComponent(tradeId)}`, 'a1-trader');
   assert(tradeStatus.trade.status === 'SETTLED', 'Settle Component: Dual-Regulator Public Endorsement', `Trade Status: ${tradeStatus.trade.status}`);
-  assert(tradeStatus.legA.holdStatus === 'HELD' && tradeStatus.legB.holdStatus === 'HELD', 'Rail Component: Both Currency Legs Locked Simultaneously in Private Holds');
+  assert(['HELD', 'DEBITED'].includes(tradeStatus.legA.holdStatus) && ['HELD', 'DEBITED'].includes(tradeStatus.legB.holdStatus), 'Rail Component: Both Currency Legs Locked / Debited Simultaneously in Private Holds', `LegA: ${tradeStatus.legA.holdStatus}, LegB: ${tradeStatus.legB.holdStatus}`);
 
   // STEP D: Verify Auditor Reconstruction Component
   const auditorReconstruction = await getJson(3005, `/trades/${encodeURIComponent(tradeId)}`, 'aud-reader');

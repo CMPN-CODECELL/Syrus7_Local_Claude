@@ -362,7 +362,8 @@ async function refreshTrades() {
     const rows = tbody.querySelectorAll('tr:not(template), div:not(template):not([data-empty])');
     rows.forEach(r => r.remove());
 
-    trades.forEach(item => {
+    const sortedTrades = [...trades].sort((a, b) => Number(b.trade?.createdAt || 0) - Number(a.trade?.createdAt || 0));
+    sortedTrades.forEach(item => {
       const t = item.trade;
       const legA = item.legA || {};
       const legB = item.legB || {};
@@ -573,8 +574,9 @@ async function refreshTradeDetail() {
   if (!currentId) {
     try {
       const list = await apiFetch('/trades');
-      if (Array.isArray(list) && list.length > 0 && list[0]?.trade?.tradeId) {
-        currentId = list[0].trade.tradeId;
+      if (Array.isArray(list) && list.length > 0) {
+        const sortedList = [...list].sort((a, b) => Number(b.trade?.createdAt || 0) - Number(a.trade?.createdAt || 0));
+        currentId = sortedList[0]?.trade?.tradeId;
         const searchInput = document.querySelector('input[name="tradeId"]');
         if (searchInput && !searchInput.value) searchInput.value = currentId;
       }
@@ -627,7 +629,7 @@ async function refreshTradeDetail() {
           if (!tr) return;
 
           const tsEl = tr.querySelector('[data-bind="history-ts"]');
-          if (tsEl) tsEl.textContent = formatTimestamp(h.timestamp?.seconds || h.timestamp);
+          if (tsEl) tsEl.textContent = formatTimestamp(h.ts || h.timestamp?.seconds || h.timestamp);
 
           const keyEl = tr.querySelector('[data-bind="history-key"]');
           if (keyEl) keyEl.textContent = h.key || 'MUTATION';
