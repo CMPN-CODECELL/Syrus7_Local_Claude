@@ -391,12 +391,16 @@ func (s *SmartContract) Mint(ctx contractapi.TransactionContextInterface, ccy, b
 	if err != nil {
 		return nil, fmt.Errorf("Mint: read account %s from %s: %w", acctKey, coll, err)
 	}
-	if len(rawAcct) == 0 {
-		return nil, fmt.Errorf("Mint: account %s not found in %s", acctKey, coll)
-	}
-
 	var acct Account
-	if err := json.Unmarshal(rawAcct, &acct); err != nil {
+	if len(rawAcct) == 0 {
+		acct = Account{
+			Ccy:       ccy,
+			Bank:      bankMSP,
+			Available: 0,
+			Held:      0,
+			Status:    "ACTIVE",
+		}
+	} else if err := json.Unmarshal(rawAcct, &acct); err != nil {
 		return nil, fmt.Errorf("Mint: unmarshal account: %w", err)
 	}
 

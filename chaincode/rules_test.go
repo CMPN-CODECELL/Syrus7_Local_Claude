@@ -268,20 +268,24 @@ func TestTerminalSafety(t *testing.T) {
 	require.NoError(t, err)
 
 	// 4a. CreditPayee on ACCEPTED trade -> error, no write
-	fake.CallerMSP = "BankB1MSP"
-	_, err = contract.CreditPayee(ctx, tradeID, "A")
-	require.Error(t, err)
-	require.Contains(t, err.Error(), "not SETTLED")
+	t.Run("TestNoCreditBeforeSettled", func(t *testing.T) {
+		fake.CallerMSP = "BankB1MSP"
+		_, err := contract.CreditPayee(ctx, tradeID, "A")
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "not SETTLED")
+	})
 
 	// Now Settle the trade
 	_, err = contract.Settle(ctx, tradeID)
 	require.NoError(t, err)
 
 	// 4b. ReturnHold on SETTLED trade -> error
-	fake.CallerMSP = "BankA1MSP"
-	_, err = contract.ReturnHold(ctx, tradeID, "A")
-	require.Error(t, err)
-	require.Contains(t, err.Error(), "neither EXPIRED nor CANCELLED")
+	t.Run("TestNoReturnAfterSettled", func(t *testing.T) {
+		fake.CallerMSP = "BankA1MSP"
+		_, err := contract.ReturnHold(ctx, tradeID, "A")
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "neither EXPIRED nor CANCELLED")
+	})
 }
 
 func TestNoCreditBeforeSettled(t *testing.T) {

@@ -27,7 +27,8 @@ func TestInitLedger(t *testing.T) {
 
 	contract := &SmartContract{}
 
-	// 1. Initial InitLedger invocation
+	// 1. Initial InitLedger invocation (as AuditorMSP to initialize all four collections)
+	fake.CallerMSP = "AuditorMSP"
 	res, err := contract.InitLedger(ctx)
 	require.NoError(t, err)
 	require.Equal(t, "OK", res.Status)

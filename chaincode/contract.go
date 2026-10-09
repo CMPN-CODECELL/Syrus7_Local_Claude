@@ -187,6 +187,15 @@ func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) 
 		{"SGD", "BankB1MSP"},
 	}
 	for _, acc := range accounts {
+		coll := CollName(acc.ccy, acc.bank)
+		key := AccountKey(acc.ccy, acc.bank)
+
+		// Idempotent: skip if already initialized
+		existing, err := stub.GetPrivateData(coll, key)
+		if err == nil && len(existing) > 0 {
+			continue
+		}
+
 		acct := Account{
 			Ccy:       acc.ccy,
 			Bank:      acc.bank,
@@ -198,8 +207,6 @@ func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) 
 		if err != nil {
 			return nil, fmt.Errorf("InitLedger: marshal acct %s %s: %w", acc.ccy, acc.bank, err)
 		}
-		coll := CollName(acc.ccy, acc.bank)
-		key := AccountKey(acc.ccy, acc.bank)
 		if err := stub.PutPrivateData(coll, key, acctBytes); err != nil {
 			return nil, fmt.Errorf("InitLedger: put private acct %s %s: %w", coll, key, err)
 		}
