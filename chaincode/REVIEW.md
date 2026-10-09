@@ -4,7 +4,11 @@ This file documents every file:line in `chaincode/` that mutates a balance (`Ava
 
 | File:Line | Mutation / Parameter | 10-Word Justification |
 |---|---|---|
-| `chaincode/contract.go:InitLedger` | `acct.Available = 0; acct.Held = 0` | Initializes zero balance accounts for banks in member collections. |
+| `chaincode/contract.go:85` | `SetStateValidationParameter(RULES~JUR-A, RegAMSP)` | SBE restricts JUR-A rule updates strictly to RegAMSP peer. |
+| `chaincode/contract.go:108` | `SetStateValidationParameter(RULES~JUR-B, RegBMSP)` | SBE restricts JUR-B rule updates strictly to RegBMSP peer. |
+| `chaincode/contract.go:158` | `SetStateValidationParameter(RESERVE~INR, RegAMSP)` | SBE restricts INR reserve attestations strictly to RegAMSP peer. |
+| `chaincode/contract.go:174` | `SetStateValidationParameter(RESERVE~SGD, RegBMSP)` | SBE restricts SGD reserve attestations strictly to RegBMSP peer. |
+| `chaincode/contract.go:193-194` | `acct.Available = 0; acct.Held = 0` | Initializes zero balance accounts for banks in member collections. |
 | `chaincode/regulator.go:Mint` | `acct.Available += amount; supply.Total += amount` | Credits newly minted currency after verified reserve check. |
 | `chaincode/trade.go:ProposeTrade` | `acct.Available -= amountA; acct.Held += amountA` | Locks proposer funds into held balance after rules pass. |
 | `chaincode/trade.go:ProposeTrade` | `SetStateValidationParameter(TRADESETTLE, AND(RegAMSP, RegBMSP))` | Requires dual regulator endorsement for subsequent settle transition. |
