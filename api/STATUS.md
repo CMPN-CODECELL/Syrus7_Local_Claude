@@ -5,7 +5,7 @@
 | A1 | Scaffold + Dockerfile | `docker build -t settlement-api:local api/` | - | DONE | `docker build -t settlement-api:local api/` succeeded with node:20-alpine and npm ci |
 | A2 | Gateway initialization (`src/gateway.js`) | `make up-app && docker logs api.banka1 \| grep "gateway ready"` | A1 | DONE | All 5 member nodes booted; api.banka1 logged gateway ready with identities [a1-trader, a1-approver] |
 | A3 | Read routes (`src/index.js`) | `curl -s -H 'X-Operator: a1-trader' localhost:3003/accounts \| jq && curl -s -H 'X-Operator: a1-trader' localhost:3003/trades \| jq` | A2 | DONE | GET /health, /me, /accounts, /trades, /refusals, /rules, /reserve, /supply return live JSON from Fabric; 403 on invalid identity |
-| A4 | Write routes & trade lifecycle | Propose, Accept, Settle, Credit curl sequence on live network | A3 | TODO | - |
+| A4 | Write routes & trade lifecycle | Propose, Accept, Settle, Credit curl sequence on live network | A3 | DONE | Propose (T-01M4FDJJ4BENNZ2FQJZ175PEXE) -> Accept -> Settle -> CreditPayee B -> GetTrade confirmed SETTLED and CREDITED |
 | A5 | Automation loop (`src/automation.js`) | Propose+accept via curl; auto-settled & all legs credited/debited <= 30s | A4 | TODO | - |
 | A6 | UI pages vendoring & structure | Copy 5 screens from ui-stitch/, vendor Tailwind to public/vendor/tailwind.js, add data hooks | A5 | TODO | - |
 | A7 | Frontend logic (`public/app.js`) | Polling, formatting, toast alerts, action binding, end-to-end browser trade | A6 | TODO | - |
