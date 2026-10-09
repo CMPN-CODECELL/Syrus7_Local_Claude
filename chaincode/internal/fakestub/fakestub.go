@@ -2,14 +2,23 @@ package fakestub
 
 import (
 	"bytes"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
 	"fmt"
+	"math/big"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/golang/protobuf/proto"
 	"github.com/hyperledger/fabric-chaincode-go/shim"
 	"github.com/hyperledger/fabric-protos-go/ledger/queryresult"
+	pbMsp "github.com/hyperledger/fabric-protos-go/msp"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -146,8 +155,34 @@ func (f *FakeStub) GetTransient() (map[string][]byte, error) {
 	return f.Transient, nil
 }
 
+func generateMockCertPEM(mspID string) []byte {
+	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		return nil
+	}
+	template := x509.Certificate{
+		SerialNumber: big.NewInt(1001),
+		Subject: pkix.Name{
+			CommonName:   "Admin@" + mspID,
+			Organization: []string{mspID},
+		},
+		NotBefore: time.Unix(1700000000, 0).Add(-1 * time.Hour),
+		NotAfter:  time.Unix(1700000000, 0).Add(24 * time.Hour),
+	}
+	der, err := x509.CreateCertificate(rand.Reader, &template, &template, &priv.PublicKey, priv)
+	if err != nil {
+		return nil
+	}
+	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+}
+
 func (f *FakeStub) GetCreator() ([]byte, error) {
-	return []byte(fmt.Sprintf("creator:%s:%s", f.CallerMSP, f.CallerCertSerial)), nil
+	certPEM := generateMockCertPEM(f.CallerMSP)
+	sID := &pbMsp.SerializedIdentity{
+		Mspid:   f.CallerMSP,
+		IdBytes: certPEM,
+	}
+	return proto.Marshal(sID)
 }
 
 // In-memory range iterator

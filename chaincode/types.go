@@ -162,3 +162,12 @@ type TradeHistoryRecord struct {
 	Value     string `json:"value"`
 	IsDelete  bool   `json:"isDelete"`
 }
+
+// TradeView represents composite trade details returned by queries
+type TradeView struct {
+	Trade  *Trade       `json:"trade"`
+	LegA   *TradeLeg    `json:"legA"`
+	LegB   *TradeLeg    `json:"legB"`
+	Settle *TradeSettle `json:"settle"`
+}
+
