@@ -148,8 +148,18 @@ export async function apiFetch(url, options = {}) {
 // --- HIGHLIGHT ACTIVE NODE IN CONSORTIUM BAR ---
 function highlightActiveNode() {
   const currentPort = window.location.port;
+  const currentHost = window.location.hostname;
   document.querySelectorAll('#consortium-node-pills a').forEach(a => {
-    if (a.getAttribute('data-port') === currentPort) {
+    const port = a.getAttribute('data-port');
+    if (port && currentHost) {
+      try {
+        const u = new URL(a.href, window.location.href);
+        u.hostname = currentHost;
+        u.protocol = window.location.protocol;
+        a.href = u.toString();
+      } catch {}
+    }
+    if (port === currentPort) {
       a.className = 'node-pill px-3 py-0.5 rounded font-bold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow-sm flex items-center gap-1.5';
       const indicator = document.createElement('span');
       indicator.className = 'w-1.5 h-1.5 rounded-full bg-emerald-800 animate-ping';
@@ -669,7 +679,7 @@ function initActions() {
           const linkEl = shareBox.querySelector('a[href*="/trade.html"]');
           if (linkEl && resp.tradeId) {
             const port = payload.cparty === 'BankB1MSP' ? '3004' : '3003';
-            linkEl.href = `http://localhost:${port}/trade.html?id=${encodeURIComponent(resp.tradeId)}`;
+            linkEl.href = `${window.location.protocol}//${window.location.hostname}:${port}/trade.html?id=${encodeURIComponent(resp.tradeId)}`;
             linkEl.innerHTML = `<span class="material-symbols-outlined text-[16px]">open_in_new</span><span>Open ${payload.cparty === 'BankB1MSP' ? 'Bank B1 (:3004)' : 'Bank A1 (:3003)'} to Accept &rarr;</span>`;
           }
 
