@@ -111,3 +111,95 @@ func (s *SmartContract) AttestReserve(ctx contractapi.TransactionContextInterfac
 		TxID:   stub.GetTxID(),
 	}, nil
 }
+
+// jurOwner returns the regulator MSP owning the jurisdiction
+func jurOwner(jur string) (string, error) {
+	switch jur {
+	case "JUR-A":
+		return "RegAMSP", nil
+	case "JUR-B":
+		return "RegBMSP", nil
+	default:
+		return "", fmt.Errorf("unknown jurisdiction: %s", jur)
+	}
+}
+
+// UpdateRules modifies jurisdictional parameters with incremented version and dual authorization
+func (s *SmartContract) UpdateRules(ctx contractapi.TransactionContextInterface, jur, rulesJSON string) (*Result, error) {
+	stub := ctx.GetStub()
+
+	expectedMSP, err := jurOwner(jur)
+	if err != nil {
+		return nil, fmt.Errorf("UpdateRules: %w", err)
+	}
+
+	callerMSP, err := getCallerMSP(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("UpdateRules: %w", err)
+	}
+	if callerMSP != expectedMSP {
+		return nil, fmt.Errorf("UpdateRules: caller %s unauthorized for jurisdiction %s (expected %s)", callerMSP, jur, expectedMSP)
+	}
+
+	invokerID, err := getInvokerID(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("UpdateRules: %w", err)
+	}
+
+	approver2, err := getApprover2(ctx, invokerID)
+	if err != nil {
+		return nil, fmt.Errorf("UpdateRules: %w", err)
+	}
+
+	rawOld, err := stub.GetState(RulesKey(jur))
+	if err != nil {
+		return nil, fmt.Errorf("UpdateRules: read current rules: %w", err)
+	}
+	if len(rawOld) == 0 {
+		return nil, fmt.Errorf("UpdateRules: rules for %s not found", jur)
+	}
+
+	var oldRules Rules
+	if err := json.Unmarshal(rawOld, &oldRules); err != nil {
+		return nil, fmt.Errorf("UpdateRules: unmarshal current rules: %w", err)
+	}
+
+	var newRules Rules
+	if err := json.Unmarshal([]byte(rulesJSON), &newRules); err != nil {
+		return nil, fmt.Errorf("UpdateRules: invalid rules JSON: %w", err)
+	}
+
+	newRules.Jurisdiction = jur
+	newRules.Version = oldRules.Version + 1
+	newRules.ApprovedBy = []string{invokerID, approver2}
+
+	if newRules.OpStartMin < 0 || newRules.OpEndMin > 1440 || newRules.OpStartMin >= newRules.OpEndMin {
+		return nil, fmt.Errorf("UpdateRules: invalid operating hours %d-%d", newRules.OpStartMin, newRules.OpEndMin)
+	}
+	if newRules.MaxTxAmount <= 0 {
+		return nil, fmt.Errorf("UpdateRules: maxTxAmount must be positive")
+	}
+	if newRules.MaxDailyMint <= 0 {
+		return nil, fmt.Errorf("UpdateRules: maxDailyMint must be positive")
+	}
+
+	newRulesBytes, err := json.Marshal(newRules)
+	if err != nil {
+		return nil, fmt.Errorf("UpdateRules: marshal new rules: %w", err)
+	}
+
+	key := RulesKey(jur)
+	if err := stub.PutState(key, newRulesBytes); err != nil {
+		return nil, fmt.Errorf("UpdateRules: put state error: %w", err)
+	}
+
+	if err := setSBE(stub, key, expectedMSP); err != nil {
+		return nil, fmt.Errorf("UpdateRules: set SBE error: %w", err)
+	}
+
+	return &Result{
+		Status:      "OK",
+		TxID:        stub.GetTxID(),
+		RuleVersion: newRules.Version,
+	}, nil
+}
