@@ -1,0 +1,772 @@
+/**
+ * AtomicBridge PvP Sovereign Settlement Rail — Frontend Application Logic
+ * Shared vanilla ES module across all 5 screens (Desk, New Trade, Trade Detail, Regulator, Auditor).
+ * Strictly complies with docs/UI_INTEGRATION.md, docs/API.md, and AGENTS.md rules.
+ */
+
+// --- STATE MANAGEMENT ---
+let currentOperator = localStorage.getItem('atomic_operator') || '';
+let currentOrg = null;
+let currentMsp = null;
+let currentJur = 'JUR-A';
+let currentCcy = 'INR';
+let isPaused = false;
+let tradeIdFromUrl = new URLSearchParams(window.location.search).get('id') || '';
+
+// --- CURRENCY & NUMBER FORMATTING (Minor units only, BigInt division, no parseFloat) ---
+export function formatMinor(amountStr, ccy) {
+  if (amountStr === null || amountStr === undefined || amountStr === '') return '-';
+  try {
+    const bi = BigInt(String(amountStr));
+    const negative = bi < 0n;
+    const abs = negative ? -bi : bi;
+    const whole = abs / 100n;
+    const fraction = abs % 100n;
+    const fracStr = fraction.toString().padStart(2, '0');
+    const wholeStr = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const sign = negative ? '-' : '';
+    const prefix = ccy === 'INR' ? '₹ ' : (ccy === 'SGD' ? 'S$ ' : `${ccy} `);
+    return `${sign}${prefix}${wholeStr}.${fracStr}`;
+  } catch (e) {
+    return String(amountStr);
+  }
+}
+
+// Format Unix seconds to readable time
+function formatTimestamp(sec) {
+  if (!sec) return '-';
+  try {
+    const date = new Date(Number(sec) * 1000);
+    return date.toLocaleTimeString('en-US', { hour12: false }) + ' UTC';
+  } catch {
+    return String(sec);
+  }
+}
+
+// Calculate countdown string
+function getCountdown(sec) {
+  if (!sec) return '-';
+  const now = Math.floor(Date.now() / 1000);
+  const diff = Number(sec) - now;
+  if (diff <= 0) return { text: 'Past cutoff', isExpired: true };
+  const m = Math.floor(diff / 60);
+  const s = diff % 60;
+  return { text: `${m}m ${s.toString().padStart(2, '0')}s`, isExpired: false };
+}
+
+// --- UNIFIED TOAST NOTIFICATION SYSTEM ---
+export function showToast(message, type = 'ok') {
+  const toast = document.querySelector('[data-toast]');
+  if (!toast) return;
+
+  toast.classList.remove('hidden', 'bg-[#0F5560]', 'bg-[#8A5A0B]', 'bg-[#B5413A]');
+  if (type === 'ok') {
+    toast.className = 'fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-lg shadow-xl text-white font-medium bg-[#0F5560] border border-[#167C8B] flex items-center gap-2';
+    toast.innerHTML = `<span class="material-symbols-outlined text-[20px]">check_circle</span> <div>${message}</div>`;
+  } else if (type === 'refused') {
+    toast.className = 'fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-lg shadow-xl text-white font-medium bg-[#8A5A0B] border border-[#D9922B] flex items-center gap-2';
+    toast.innerHTML = `<span class="material-symbols-outlined text-[20px]">warning</span> <div>${message}</div>`;
+  } else {
+    toast.className = 'fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-lg shadow-xl text-white font-medium bg-[#B5413A] border border-red-400 flex items-center gap-2';
+    toast.innerHTML = `<span class="material-symbols-outlined text-[20px]">error</span> <div>${message}</div>`;
+  }
+
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 6000);
+}
+
+// --- UNIFIED API CLIENT ---
+export async function apiFetch(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (currentOperator) {
+    headers['X-Operator'] = currentOperator;
+  }
+  if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(options.body);
+  }
+
+  const res = await fetch(url, { ...options, headers });
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const errorMsg = data?.error || (typeof data === 'string' ? data : res.statusText);
+    const shortErr = String(errorMsg).substring(0, 200);
+    showToast(`Request failed (${res.status}): ${shortErr}`, 'error');
+    throw new Error(shortErr);
+  }
+
+  // Handle chaincode REFUSED vs OK outcomes
+  if (data?.result) {
+    if (data.result.status === 'REFUSED') {
+      showToast(`Policy Refusal: ${data.result.reasonCode || 'VIOLATION'} (Rule v${data.result.ruleVersion || '?'})`, 'refused');
+    } else if (data.result.status === 'OK') {
+      const shortTx = (data.result.txId || '').substring(0, 16);
+      showToast(`Committed to Ledger! Tx: ${shortTx}...`, 'ok');
+    }
+  } else if (data?.status === 'REFUSED') {
+    showToast(`Policy Refusal: ${data.reasonCode || 'VIOLATION'} (Rule v${data.ruleVersion || '?'})`, 'refused');
+  } else if (data?.status === 'OK') {
+    const shortTx = (data.txId || '').substring(0, 16);
+    showToast(`Committed to Ledger! Tx: ${shortTx}...`, 'ok');
+  }
+
+  return data;
+}
+
+// --- INITIALIZATION & IDENTITY ---
+async function initSession() {
+  try {
+    const me = await apiFetch('/me');
+    currentOrg = me.org;
+    currentMsp = me.msp;
+    
+    if (currentOrg === 'rega' || currentMsp === 'RegAMSP') {
+      currentJur = 'JUR-A';
+      currentCcy = 'INR';
+    } else if (currentOrg === 'regb' || currentMsp === 'RegBMSP') {
+      currentJur = 'JUR-B';
+      currentCcy = 'SGD';
+    }
+
+    // Populate Org names and MSPs
+    document.querySelectorAll('[data-bind="org-name"]').forEach(el => {
+      const orgLabels = {
+        banka1: 'Bank A1 (Mumbai)',
+        bankb1: 'Bank B1 (Singapore)',
+        rega: 'Regulator A (RBI)',
+        regb: 'Regulator B (MAS)',
+        auditor: 'Auditor (Consortium)'
+      };
+      el.textContent = orgLabels[me.org] || me.org;
+    });
+
+    document.querySelectorAll('[data-bind="msp"]').forEach(el => {
+      el.textContent = me.msp;
+    });
+
+    document.querySelectorAll('[data-bind="jur-name"], [data-bind="jur-badge"]').forEach(el => {
+      el.textContent = currentJur;
+    });
+
+    document.querySelectorAll('[data-bind="reserve-ccy"]').forEach(el => {
+      el.textContent = currentCcy;
+    });
+
+    // Populate Identity selectors
+    const savedOp = localStorage.getItem('atomic_operator');
+    if (savedOp && me.identities.includes(savedOp)) {
+      currentOperator = savedOp;
+    } else {
+      currentOperator = me.default;
+      localStorage.setItem('atomic_operator', currentOperator);
+    }
+
+    document.querySelectorAll('select[data-role="identity"]').forEach(sel => {
+      sel.innerHTML = '';
+      me.identities.forEach(id => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = id;
+        if (id === currentOperator) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener('change', (e) => {
+        currentOperator = e.target.value;
+        localStorage.setItem('atomic_operator', currentOperator);
+        showToast(`Active Operator switched to: ${currentOperator}`, 'ok');
+        refreshAllData();
+      });
+    });
+
+  } catch (err) {
+    console.error('Session init failed:', err);
+  }
+}
+
+// --- DATA REFRESHERS ---
+
+// 1. Accounts list
+async function refreshAccounts() {
+  const container = document.querySelector('[data-list="accounts"]');
+  if (!container) return;
+
+  const tbody = container.querySelector('tbody') || container;
+  const template = container.querySelector('template');
+  if (!template) return;
+
+  try {
+    const accounts = await apiFetch('/accounts');
+    // Clear old rows except template
+    const rows = tbody.querySelectorAll('tr:not(template)');
+    rows.forEach(r => r.remove());
+
+    accounts.forEach(acc => {
+      const clone = template.content.cloneNode(true);
+      const tr = clone.querySelector('tr');
+      if (!tr) return;
+
+      const bankEl = tr.querySelector('[data-bind="account-bank"]');
+      if (bankEl) bankEl.textContent = acc.bank;
+
+      const ccyEl = tr.querySelector('[data-bind="account-ccy"]');
+      if (ccyEl) ccyEl.textContent = acc.ccy;
+
+      const availEl = tr.querySelector('[data-bind="account-available"]');
+      if (availEl) availEl.textContent = formatMinor(acc.available, acc.ccy);
+
+      const heldEl = tr.querySelector('[data-bind="account-held"]');
+      if (heldEl) heldEl.textContent = formatMinor(acc.held, acc.ccy);
+
+      const totalEl = tr.querySelector('[data-bind="account-total"]');
+      if (totalEl) totalEl.textContent = formatMinor(acc.balance, acc.ccy);
+
+      const statusEl = tr.querySelector('[data-bind="account-status"]');
+      if (statusEl) {
+        if (acc.status === 'FROZEN') {
+          statusEl.textContent = 'FROZEN';
+          statusEl.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-[#ffdad6] text-[#B5413A] border border-[#B5413A]/40';
+        } else {
+          statusEl.textContent = 'ACTIVE';
+          statusEl.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-[#e8f7fa] text-[#0F5560] border border-[#167C8B]/40';
+        }
+      }
+
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.debug('Error refreshing accounts:', err.message);
+  }
+}
+
+// 2. Trades list
+async function refreshTrades() {
+  const container = document.querySelector('[data-list="trades"]');
+  if (!container) return;
+
+  const tbody = container.querySelector('tbody') || container;
+  const template = container.querySelector('template');
+  if (!template) return;
+
+  try {
+    const trades = await apiFetch('/trades');
+    const rows = tbody.querySelectorAll('tr:not(template)');
+    rows.forEach(r => r.remove());
+
+    trades.forEach(item => {
+      const t = item.trade;
+      const legA = item.legA || {};
+      const legB = item.legB || {};
+      const settle = item.settle || {};
+
+      const clone = template.content.cloneNode(true);
+      const tr = clone.querySelector('tr');
+      if (!tr) return;
+
+      // Trade ID link
+      const idEl = tr.querySelector('[data-bind="trade-id"]');
+      if (idEl) {
+        idEl.textContent = t.tradeId;
+        idEl.href = `/trade.html?id=${encodeURIComponent(t.tradeId)}`;
+      }
+
+      // Trade status pill
+      const statusEl = tr.querySelector('[data-bind="trade-status"]');
+      if (statusEl) {
+        statusEl.textContent = t.status;
+        if (t.status === 'SETTLED') {
+          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-[#e8f7fa] text-[#0F5560] border border-[#167C8B]/40';
+        } else if (t.status === 'PROPOSED' || t.status === 'ACCEPTED') {
+          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-[#fff5e6] text-[#8A5A0B] border border-[#D9922B]/40';
+        } else {
+          statusEl.className = 'px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-[#ffdad6] text-[#B5413A] border border-[#B5413A]/40';
+        }
+      }
+
+      // In transit badge
+      const inTransitEl = tr.querySelector('[data-bind="trade-in-transit"]');
+      if (inTransitEl) {
+        const isInTransit = settle.status === 'SETTLED' && (legA.creditStatus === 'NONE' || legB.creditStatus === 'NONE');
+        if (isInTransit) {
+          inTransitEl.classList.remove('hidden');
+        } else {
+          inTransitEl.classList.add('hidden');
+        }
+      }
+
+      // Parties & Corridor
+      const partiesEl = tr.querySelector('[data-bind="trade-parties"]');
+      if (partiesEl) partiesEl.textContent = `${t.proposer} → ${t.cparty}`;
+
+      const corridorEl = tr.querySelector('[data-bind="trade-corridor"]');
+      if (corridorEl) corridorEl.textContent = `${t.ccyA}/${t.ccyB}`;
+
+      // Amounts
+      const amountsEl = tr.querySelector('[data-bind="trade-amounts"]');
+      if (amountsEl) {
+        amountsEl.textContent = `${formatMinor(t.amountA, t.ccyA)} / ${formatMinor(t.amountB, t.ccyB)}`;
+      }
+
+      // Leg statuses chip
+      const legsEl = tr.querySelector('[data-bind="trade-legs"]');
+      if (legsEl) {
+        legsEl.textContent = `A: ${legA.holdStatus || '-'}/${legA.creditStatus || '-'} | B: ${legB.holdStatus || '-'}/${legB.creditStatus || '-'}`;
+      }
+
+      // Countdown
+      const cdEl = tr.querySelector('[data-bind="trade-countdown"]');
+      if (cdEl) {
+        const cd = getCountdown(t.cutoffAt || t.acceptBy);
+        cdEl.textContent = cd.text;
+        if (cd.isExpired) {
+          cdEl.classList.add('text-[#B5413A]', 'font-bold');
+        } else {
+          cdEl.classList.remove('text-[#B5413A]', 'font-bold');
+        }
+      }
+
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.debug('Error refreshing trades:', err.message);
+  }
+}
+
+// 3. Refusals list
+async function refreshRefusals() {
+  const container = document.querySelector('[data-list="refusals"]');
+  if (!container) return;
+
+  const tbody = container.querySelector('tbody') || container;
+  const template = container.querySelector('template');
+  if (!template) return;
+
+  try {
+    const refusals = await apiFetch('/refusals');
+    const rows = tbody.querySelectorAll('tr:not(template)');
+    rows.forEach(r => r.remove());
+
+    refusals.slice().reverse().forEach(ref => {
+      const clone = template.content.cloneNode(true);
+      const tr = clone.querySelector('tr');
+      if (!tr) return;
+
+      const tsEl = tr.querySelector('[data-bind="refusal-ts"]');
+      if (tsEl) tsEl.textContent = formatTimestamp(ref.timestamp);
+
+      const codeEl = tr.querySelector('[data-bind="refusal-code"]');
+      if (codeEl) codeEl.textContent = ref.reasonCode;
+
+      const jurEl = tr.querySelector('[data-bind="refusal-jur"]');
+      if (jurEl) jurEl.textContent = ref.jurisdiction;
+
+      const verEl = tr.querySelector('[data-bind="refusal-version"]');
+      if (verEl) verEl.textContent = `v${ref.ruleVersion}`;
+
+      const mspEl = tr.querySelector('[data-bind="refusal-msp"]');
+      if (mspEl) mspEl.textContent = ref.invokerMsp;
+
+      const tradeEl = tr.querySelector('[data-bind="refusal-trade"]');
+      if (tradeEl) tradeEl.textContent = ref.tradeId || '-';
+
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.debug('Error refreshing refusals:', err.message);
+  }
+}
+
+// 4. Regulator Reserve, Supply & Rules
+async function refreshRegulator() {
+  const regSection = document.querySelector('[data-bind="reserve"]') || document.querySelector('[data-bind="rules"]');
+  if (!regSection) return;
+
+  try {
+    const [res, sup, rules] = await Promise.all([
+      apiFetch(`/reserve/${currentCcy}`).catch(() => null),
+      apiFetch(`/supply/${currentCcy}`).catch(() => null),
+      apiFetch(`/rules/${currentJur}`).catch(() => null),
+    ]);
+
+    if (res) {
+      const reserveEl = document.querySelector('[data-bind="reserve"]');
+      if (reserveEl) reserveEl.textContent = formatMinor(res.rtgsBalance, currentCcy);
+    }
+
+    if (sup) {
+      const supplyEl = document.querySelector('[data-bind="supply"]');
+      if (supplyEl) supplyEl.textContent = formatMinor(sup.total, currentCcy);
+    }
+
+    if (res && sup) {
+      const biRes = BigInt(res.rtgsBalance || '0');
+      const biSup = BigInt(sup.total || '0');
+      const biHeadroom = biRes - biSup;
+      const headroomEl = document.querySelector('[data-bind="headroom"]');
+      if (headroomEl) headroomEl.textContent = formatMinor(biHeadroom.toString(), currentCcy);
+
+      const barEl = document.querySelector('[data-bind="reserve-bar"]');
+      if (barEl && biRes > 0n) {
+        const pct = Number((biSup * 100n) / biRes);
+        barEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }
+    }
+
+    if (rules) {
+      const form = document.querySelector('form[data-action="rules"]');
+      // Only prefill if form is not actively focused
+      if (form && !form.contains(document.activeElement)) {
+        if (form.elements['opStartMin']) form.elements['opStartMin'].value = rules.opStartMin;
+        if (form.elements['opEndMin']) form.elements['opEndMin'].value = rules.opEndMin;
+        if (form.elements['utcOffsetMin']) form.elements['utcOffsetMin'].value = rules.utcOffsetMin;
+        if (form.elements['maxTxAmount']) form.elements['maxTxAmount'].value = rules.maxTxAmount;
+        if (form.elements['maxDailyMint']) form.elements['maxDailyMint'].value = rules.maxDailyMint;
+        if (form.elements['halted']) form.elements['halted'].checked = !!rules.halted;
+      }
+      const verEl = document.querySelector('[data-bind="rules-version"]');
+      if (verEl) verEl.textContent = rules.version || '1';
+    }
+  } catch (err) {
+    console.debug('Error refreshing regulator stats:', err.message);
+  }
+}
+
+// 5. Single Trade View & History (trade.html & auditor.html)
+async function refreshTradeDetail() {
+  const container = document.querySelector('[data-bind="trade-id"]') || document.querySelector('[data-bind="trade-reconstruction"]');
+  if (!container) return;
+
+  const currentId = tradeIdFromUrl || document.querySelector('input[name="tradeId"]')?.value;
+  if (!currentId) return;
+
+  try {
+    const item = await apiFetch(`/trades/${encodeURIComponent(currentId)}`);
+    if (!item || !item.trade) return;
+
+    const t = item.trade;
+    const legA = item.legA || {};
+    const legB = item.legB || {};
+    const settle = item.settle || {};
+
+    // Header & metadata bindings
+    document.querySelectorAll('[data-bind="trade-id"]').forEach(el => el.textContent = t.tradeId);
+    document.querySelectorAll('[data-bind="trade-status"]').forEach(el => {
+      el.textContent = t.status;
+      if (t.status === 'SETTLED') {
+        el.className = 'font-label-sm text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-[#e8f7fa] text-[#0F5560] border border-[#167C8B]/40';
+      } else if (t.status === 'PROPOSED' || t.status === 'ACCEPTED') {
+        el.className = 'font-label-sm text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-[#fff5e6] text-[#8A5A0B] border border-[#D9922B]/40';
+      } else {
+        el.className = 'font-label-sm text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-[#ffdad6] text-[#B5413A] border border-[#B5413A]/40';
+      }
+    });
+
+    document.querySelectorAll('[data-bind="trade-proposer"]').forEach(el => el.textContent = t.proposer);
+    document.querySelectorAll('[data-bind="trade-cparty"]').forEach(el => el.textContent = t.cparty);
+    document.querySelectorAll('[data-bind="trade-ccy-a"]').forEach(el => el.textContent = t.ccyA);
+    document.querySelectorAll('[data-bind="trade-ccy-b"]').forEach(el => el.textContent = t.ccyB);
+    document.querySelectorAll('[data-bind="trade-amount-a"]').forEach(el => el.textContent = formatMinor(t.amountA, t.ccyA));
+    document.querySelectorAll('[data-bind="trade-amount-b"]').forEach(el => el.textContent = formatMinor(t.amountB, t.ccyB));
+    document.querySelectorAll('[data-bind="trade-fx-rate"]').forEach(el => el.textContent = t.fxRate || '-');
+
+    document.querySelectorAll('[data-bind="trade-accept-by"]').forEach(el => el.textContent = formatTimestamp(t.acceptBy));
+    document.querySelectorAll('[data-bind="trade-cutoff"]').forEach(el => el.textContent = formatTimestamp(t.cutoffAt));
+
+    // Leg chips
+    document.querySelectorAll('[data-bind="leg-a-hold"]').forEach(el => el.textContent = legA.holdStatus || 'NONE');
+    document.querySelectorAll('[data-bind="leg-a-credit"]').forEach(el => el.textContent = legA.creditStatus || 'NONE');
+    document.querySelectorAll('[data-bind="leg-b-hold"]').forEach(el => el.textContent = legB.holdStatus || 'NONE');
+    document.querySelectorAll('[data-bind="leg-b-credit"]').forEach(el => el.textContent = legB.creditStatus || 'NONE');
+
+    // Update Action button states
+    const isProposer = currentMsp === t.proposer;
+    const isCparty = currentMsp === t.cparty;
+
+    // Fetch and render Trade History Trail
+    const historyList = document.querySelector('[data-list="history"]');
+    if (historyList) {
+      const history = await apiFetch(`/trades/${encodeURIComponent(currentId)}/history`);
+      const tbody = historyList.querySelector('tbody') || historyList;
+      const template = historyList.querySelector('template');
+      if (tbody && template) {
+        tbody.querySelectorAll('tr:not(template)').forEach(r => r.remove());
+        (history || []).forEach(h => {
+          const clone = template.content.cloneNode(true);
+          const tr = clone.querySelector('tr');
+          if (!tr) return;
+
+          const tsEl = tr.querySelector('[data-bind="history-ts"]');
+          if (tsEl) tsEl.textContent = formatTimestamp(h.timestamp?.seconds || h.timestamp);
+
+          const keyEl = tr.querySelector('[data-bind="history-key"]');
+          if (keyEl) keyEl.textContent = h.key || 'MUTATION';
+
+          const txEl = tr.querySelector('[data-bind="history-tx"]');
+          if (txEl) txEl.textContent = (h.txId || '').substring(0, 24);
+
+          const valEl = tr.querySelector('[data-bind="history-val"]');
+          if (valEl) {
+            valEl.textContent = typeof h.value === 'object' ? JSON.stringify(h.value) : String(h.value || '');
+          }
+
+          tbody.appendChild(tr);
+        });
+      }
+    }
+  } catch (err) {
+    console.debug('Error loading trade details:', err.message);
+  }
+}
+
+// Master refresh
+async function refreshAllData() {
+  await Promise.all([
+    refreshAccounts(),
+    refreshTrades(),
+    refreshRefusals(),
+    refreshRegulator(),
+    refreshTradeDetail(),
+  ]);
+}
+
+// --- FORM AND ACTION HANDLERS ---
+function initActions() {
+  // Propose form submit
+  document.addEventListener('submit', async (e) => {
+    const form = e.target.closest('form');
+    if (!form) return;
+
+    const action = form.getAttribute('data-action');
+    if (!action) return;
+
+    e.preventDefault();
+
+    if (action === 'propose') {
+      const fd = new FormData(form);
+      const payload = {
+        ccyA: fd.get('ccyA'),
+        amountA: fd.get('amountA'),
+        ccyB: fd.get('ccyB'),
+        amountB: fd.get('amountB'),
+        cparty: fd.get('cparty'),
+        acceptBySec: fd.get('acceptBySec') || '600',
+        cutoffSec: fd.get('cutoffSec') || '1200',
+        fxRate: fd.get('fxRate') || '',
+        reference: fd.get('reference') || '',
+      };
+
+      try {
+        const resp = await apiFetch('/trades', {
+          method: 'POST',
+          body: payload,
+        });
+
+        // Show share box with trade details
+        const shareBox = document.querySelector('[data-bind="share-box"]');
+        if (shareBox && resp.details) {
+          shareBox.classList.remove('hidden');
+          const jsonArea = shareBox.querySelector('textarea') || shareBox.querySelector('pre') || shareBox.querySelector('[data-bind="share-json"]');
+          if (jsonArea) {
+            const pretty = JSON.stringify(resp.details, null, 2);
+            if (jsonArea.tagName === 'TEXTAREA') jsonArea.value = pretty;
+            else jsonArea.textContent = pretty;
+          }
+          const idEl = shareBox.querySelector('[data-bind="share-trade-id"]');
+          if (idEl) idEl.textContent = resp.tradeId;
+        }
+
+        refreshAllData();
+      } catch (err) {
+        console.error('Propose error:', err);
+      }
+    }
+
+    if (action === 'accept') {
+      const fd = new FormData(form);
+      const detailsRaw = fd.get('details');
+      let details;
+      try {
+        details = JSON.parse(detailsRaw);
+      } catch {
+        showToast('Invalid JSON in bilateral details textarea', 'error');
+        return;
+      }
+
+      const tradeId = details.tradeId || tradeIdFromUrl;
+      if (!tradeId) {
+        showToast('Trade ID missing in accepted details', 'error');
+        return;
+      }
+
+      try {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/accept`, {
+          method: 'POST',
+          body: details,
+        });
+        refreshAllData();
+      } catch (err) {
+        console.error('Accept error:', err);
+      }
+    }
+
+    if (action === 'rules') {
+      const fd = new FormData(form);
+      const payload = {
+        opStartMin: Number(fd.get('opStartMin')),
+        opEndMin: Number(fd.get('opEndMin')),
+        utcOffsetMin: Number(fd.get('utcOffsetMin')),
+        maxTxAmount: fd.get('maxTxAmount'),
+        maxDailyMint: fd.get('maxDailyMint'),
+        halted: fd.get('halted') === 'on' || fd.get('halted') === 'true',
+      };
+
+      try {
+        await apiFetch(`/regulator/rules/${currentJur}`, {
+          method: 'POST',
+          body: payload,
+        });
+        refreshAllData();
+      } catch (err) {
+        console.error('Rules error:', err);
+      }
+    }
+
+    if (action === 'attest') {
+      const fd = new FormData(form);
+      const payload = {
+        ccy: fd.get('ccy'),
+        balance: fd.get('balance'),
+        statementRef: fd.get('statementRef'),
+      };
+
+      try {
+        await apiFetch('/regulator/reserve', {
+          method: 'POST',
+          body: payload,
+        });
+        form.reset();
+        refreshAllData();
+      } catch (err) {
+        console.error('Attest error:', err);
+      }
+    }
+
+    if (action === 'mint') {
+      const fd = new FormData(form);
+      const payload = {
+        ccy: fd.get('ccy'),
+        bank: fd.get('bank'),
+        amount: fd.get('amount'),
+        rtgsRef: fd.get('rtgsRef'),
+      };
+
+      try {
+        await apiFetch('/regulator/mint', {
+          method: 'POST',
+          body: payload,
+        });
+        form.reset();
+        refreshAllData();
+      } catch (err) {
+        console.error('Mint error:', err);
+      }
+    }
+
+    if (action === 'freeze') {
+      const fd = new FormData(form);
+      const payload = {
+        ccy: fd.get('ccy'),
+        bank: fd.get('bank'),
+        frozen: fd.get('frozen') === 'true',
+      };
+
+      try {
+        await apiFetch('/regulator/freeze', {
+          method: 'POST',
+          body: payload,
+        });
+        refreshAllData();
+      } catch (err) {
+        console.error('Freeze error:', err);
+      }
+    }
+
+    if (action === 'search-trade') {
+      const fd = new FormData(form);
+      const tid = fd.get('tradeId');
+      if (tid) {
+        tradeIdFromUrl = tid;
+        refreshTradeDetail();
+      }
+    }
+  });
+
+  // Button clicks (Settle, Cancel, Expire, Debits, Credits, Returns)
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+
+    const action = btn.getAttribute('data-action');
+    const tradeId = tradeIdFromUrl || btn.getAttribute('data-trade-id') || document.querySelector('[data-bind="trade-id"]')?.textContent;
+
+    if (action === 'copy-share') {
+      const jsonArea = document.querySelector('[data-bind="share-box"] textarea') || document.querySelector('[data-bind="share-box"] pre') || document.querySelector('[data-bind="share-json"]');
+      const text = jsonArea?.value || jsonArea?.textContent;
+      if (text) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Copied bilateral details JSON to clipboard!', 'ok');
+        });
+      }
+      return;
+    }
+
+    if (!tradeId) return;
+
+    try {
+      if (action === 'settle') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/settle`, { method: 'POST' });
+      } else if (action === 'cancel') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/cancel`, { method: 'POST' });
+      } else if (action === 'expire') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/expire`, { method: 'POST' });
+      } else if (action === 'debit-a') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/legs/A/debit`, { method: 'POST' });
+      } else if (action === 'debit-b') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/legs/B/debit`, { method: 'POST' });
+      } else if (action === 'credit-a') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/legs/A/credit`, { method: 'POST' });
+      } else if (action === 'credit-b') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/legs/B/credit`, { method: 'POST' });
+      } else if (action === 'return-a') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/legs/A/return`, { method: 'POST' });
+      } else if (action === 'return-b') {
+        await apiFetch(`/trades/${encodeURIComponent(tradeId)}/legs/B/return`, { method: 'POST' });
+      }
+      refreshAllData();
+    } catch (err) {
+      console.error(`Action ${action} error:`, err);
+    }
+  });
+}
+
+// --- POLLING LOOP (Every 3 seconds, pauses when a form field is focused) ---
+function startPolling() {
+  setInterval(() => {
+    const active = document.activeElement;
+    const isFormFocused = active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+    if (!isFormFocused) {
+      refreshAllData();
+    }
+  }, 3000);
+}
+
+// --- APP ENTRY POINT ---
+document.addEventListener('DOMContentLoaded', async () => {
+  await initSession();
+  initActions();
+  await refreshAllData();
+  startPolling();
+});
