@@ -64,22 +64,50 @@ export async function evaluate(id, fn, args = []) {
   return parse(await contract(id).evaluate(fn, { arguments: args.map(String) }));
 }
 
+import { logTransactionSubmit, logTransactionRefusal } from './trailLogger.js';
+
 const ENDORSE = { Settle: ['RegAMSP', 'RegBMSP'] };
 
 export async function submit(id, fn, { args = [], transient = {} } = {}) {
+  const startTime = Date.now();
   const transientData = Object.fromEntries(
     Object.entries(transient).map(([k, v]) => [
       k,
       Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)),
     ])
   );
-  return parse(
-    await contract(id).submit(fn, {
-      arguments: args.map(String),
-      transientData,
-      endorsingOrganizations: ENDORSE[fn] || [E.MSP_ID],
-    })
-  );
+  const raw = await contract(id).submit(fn, {
+    arguments: args.map(String),
+    transientData,
+    endorsingOrganizations: ENDORSE[fn] || [E.MSP_ID],
+  });
+  const res = parse(raw);
+  const durationMs = Date.now() - startTime;
+  if (res) {
+    if (res.status === 'REFUSED') {
+      logTransactionRefusal({
+        org: E.ORG,
+        mspId: E.MSP_ID,
+        txId: res.txId,
+        reasonCode: res.reasonCode,
+        ruleVersion: res.ruleVersion,
+        tradeId: res.tradeId || (args.length > 0 ? args[0] : null),
+      });
+    } else {
+      const endorsersStr = (ENDORSE[fn] || [E.MSP_ID]).join(',');
+      logTransactionSubmit({
+        org: E.ORG,
+        mspId: E.MSP_ID,
+        txId: res.txId,
+        fn,
+        tradeId: res.tradeId || (args.length > 0 ? args[0] : null),
+        status: res.status || 'OK',
+        endorsers: endorsersStr,
+        durationMs,
+      });
+    }
+  }
+  return res;
 }
 
 export function mapError(e) {

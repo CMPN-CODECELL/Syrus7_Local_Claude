@@ -10,7 +10,7 @@ else
     .SHELLFLAGS := -c
 endif
 
-.PHONY: doctor up down redeploy-cc stop-jurb start-jurb up-app down-app logs smoke reset-demo demo test-cc
+.PHONY: doctor up down redeploy-cc stop-jurb start-jurb up-app down-app logs trail smoke reset-demo demo test-cc
 
 doctor:
 	@echo "Checking environment prerequisites..."
@@ -64,6 +64,9 @@ start-jurb:
 
 logs:
 	docker compose logs -f peer0.$(ORG) cc.$(ORG) api.$(ORG)
+
+trail:
+	docker logs -f api.auditor
 
 smoke:
 	@"$(SHELL)" ./api/scripts/smoke.sh

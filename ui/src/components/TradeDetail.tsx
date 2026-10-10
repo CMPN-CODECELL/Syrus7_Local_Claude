@@ -36,6 +36,7 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [allHistory, setAllHistory] = useState<HistoryEntry[]>([]);
   const [trailFilter, setTrailFilter] = useState<'selected' | 'all'>('selected');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [loading, setLoading] = useState(false);
   const [acceptDetails, setAcceptDetails] = useState('');
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
@@ -755,17 +756,31 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
               <thead>
                 <tr className="bg-surface-container-low border-b border-[#D3DBD9] text-outline font-label-sm">
                   <th className="py-2.5 px-3">Transaction ID</th>
-                  <th className="py-2.5 px-3">Timestamp</th>
+                  <th 
+                    className="py-2.5 px-3 cursor-pointer hover:text-primary transition-colors select-none"
+                    onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+                    title="Click to toggle chronological (oldest first) / newest first"
+                  >
+                    <div className="flex items-center gap-1">
+                      <span>Timestamp</span>
+                      <span className="material-symbols-outlined text-[15px]">
+                        {sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward'}
+                      </span>
+                      <span className="text-[10px] font-normal text-outline">
+                        {sortOrder === 'asc' ? '(Chronological)' : '(Newest First)'}
+                      </span>
+                    </div>
+                  </th>
                   <th className="py-2.5 px-3">Ledger Key</th>
                   <th className="py-2.5 px-3">Mutation Value</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D3DBD9]">
                 {(() => {
-                  const displayHistory =
+                  const rawHistory =
                     trailFilter === 'all' ? allHistory : (history.length > 0 ? history : allHistory);
 
-                  if (displayHistory.length === 0) {
+                  if (rawHistory.length === 0) {
                     return (
                       <tr>
                         <td colSpan={4} className="py-6 px-3 text-center text-outline">
@@ -775,6 +790,26 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                       </tr>
                     );
                   }
+
+                  const keyPriority = (k: string) => {
+                    if (!k) return 5;
+                    if (k.startsWith('TRADE~')) return 1;
+                    if (k.startsWith('TRADESETTLE~')) return 2;
+                    if (k.endsWith('~A')) return 3;
+                    if (k.endsWith('~B')) return 4;
+                    return 5;
+                  };
+
+                  const displayHistory = [...rawHistory].sort((a, b) => {
+                    const tA = Number(a.ts || a.timestamp || 0);
+                    const tB = Number(b.ts || b.timestamp || 0);
+                    if (tA !== tB) {
+                      return sortOrder === 'asc' ? tA - tB : tB - tA;
+                    }
+                    return sortOrder === 'asc'
+                      ? keyPriority(a.key) - keyPriority(b.key)
+                      : keyPriority(b.key) - keyPriority(a.key);
+                  });
 
                   return displayHistory.map((h, idx) => {
                     const formattedTime = h.ts

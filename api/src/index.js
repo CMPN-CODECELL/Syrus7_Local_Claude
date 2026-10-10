@@ -5,6 +5,7 @@ import { bootWithRetry, evaluate, submit, isReady, mapError } from './gateway.js
 import { getApprover2 } from './approver.js';
 import { newTradeId, newSalt } from './ids.js';
 import { startAutomation } from './automation.js';
+import { startAuditorTrailMonitor } from './trailLogger.js';
 
 const E = process.env;
 const log = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -124,7 +125,24 @@ app.get(
 app.get(
   '/trades/:id/history',
   h(async (req) => {
-    return (await evaluate(req.operator, 'GetTradeHistory', [req.params.id])) || [];
+    const hist = (await evaluate(req.operator, 'GetTradeHistory', [req.params.id])) || [];
+    if (Array.isArray(hist)) {
+      const keyOrder = (k) => {
+        if (!k) return 5;
+        if (k.startsWith('TRADE~')) return 1;
+        if (k.startsWith('TRADESETTLE~')) return 2;
+        if (k.endsWith('~A')) return 3;
+        if (k.endsWith('~B')) return 4;
+        return 5;
+      };
+      hist.sort((a, b) => {
+        const tA = Number(a.ts || a.timestamp || 0);
+        const tB = Number(b.ts || b.timestamp || 0);
+        if (tA !== tB) return tA - tB;
+        return keyOrder(a.key) - keyOrder(b.key);
+      });
+    }
+    return hist;
   })
 );
 
@@ -385,3 +403,12 @@ startAutomation({
   orgType,
   regCcy,
 });
+
+// Start real-time immutable ledger trail monitor on auditor node
+if (orgType === 'auditor') {
+  startAuditorTrailMonitor({
+    defaultId: E.DEFAULT_IDENTITY,
+    evaluate,
+    isReady,
+  });
+}

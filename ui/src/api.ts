@@ -149,7 +149,22 @@ export class ApiClient {
     try {
       const hist = await this.request<HistoryEntry[]>(`/trades/${encodeURIComponent(id)}/history`);
       if (Array.isArray(hist)) {
-        return hist.map((h) => ({ ...h, tradeId: id }));
+        const mapped = hist.map((h) => ({ ...h, tradeId: id }));
+        const keyOrder = (k: string) => {
+          if (!k) return 5;
+          if (k.startsWith('TRADE~')) return 1;
+          if (k.startsWith('TRADESETTLE~')) return 2;
+          if (k.endsWith('~A')) return 3;
+          if (k.endsWith('~B')) return 4;
+          return 5;
+        };
+        mapped.sort((a, b) => {
+          const tA = Number(a.ts || a.timestamp || 0);
+          const tB = Number(b.ts || b.timestamp || 0);
+          if (tA !== tB) return tA - tB;
+          return keyOrder(a.key) - keyOrder(b.key);
+        });
+        return mapped;
       }
       return [];
     } catch {
