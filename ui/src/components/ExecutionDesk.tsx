@@ -1,23 +1,38 @@
 import React, { useState } from 'react';
 import { api, formatMinorUnits } from '../api';
-import { ToastMessage } from '../types';
+import { Account, ToastMessage } from '../types';
 import { ScreenId } from './Header';
 
 interface ExecutionDeskProps {
   onNavigate: (screen: ScreenId) => void;
   onToast: (toast: ToastMessage) => void;
   onTradeCreated: (tradeId: string) => void;
+  accounts?: Account[];
 }
 
 export const ExecutionDesk: React.FC<ExecutionDeskProps> = ({
   onNavigate,
   onToast,
   onTradeCreated,
+  accounts = [],
 }) => {
   const [direction, setDirection] = useState<'sell_sgd' | 'sell_inr'>('sell_inr');
   const [inrAmount, setInrAmount] = useState('160000000000'); // 1,600,000,000 INR
   const [sgdAmount, setSgdAmount] = useState('2506178000'); // 25,061,780 SGD
   const [submitting, setSubmitting] = useState(false);
+
+  const inrAccount = accounts.find((a) => a.ccy === 'INR');
+  const sgdAccount = accounts.find((a) => a.ccy === 'SGD');
+
+  const inrAvailBig = BigInt(inrAccount?.available || '0');
+  const inrHeldBig = BigInt(inrAccount?.held || '0');
+  const inrTotalBig = inrAvailBig + inrHeldBig;
+  const inrPct = inrTotalBig > 0n ? Number((inrAvailBig * 100n) / inrTotalBig) : (inrAccount ? 100 : 0);
+
+  const sgdAvailBig = BigInt(sgdAccount?.available || '0');
+  const sgdHeldBig = BigInt(sgdAccount?.held || '0');
+  const sgdTotalBig = sgdAvailBig + sgdHeldBig;
+  const sgdPct = sgdTotalBig > 0n ? Number((sgdAvailBig * 100n) / sgdTotalBig) : (sgdAccount ? 100 : 0);
 
   const handleStageHold = async () => {
     setSubmitting(true);
@@ -290,20 +305,30 @@ export const ExecutionDesk: React.FC<ExecutionDeskProps> = ({
                 <div>
                   <div className="flex justify-between text-outline mb-1">
                     <span>RBI RTGS Vault Buffer</span>
-                    <span className="font-bold text-primary">₹ 420.5M</span>
+                    <span className="font-bold text-primary">
+                      {inrAccount ? formatMinorUnits(inrAccount.available, 'INR') : '₹ 0.00'}
+                    </span>
                   </div>
                   <div className="w-full bg-slate-100 h-2 rounded overflow-hidden">
-                    <div className="bg-[#D9922B] h-full" style={{ width: '82%' }}></div>
+                    <div
+                      className="bg-[#D9922B] h-full transition-all duration-500"
+                      style={{ width: `${inrPct}%` }}
+                    ></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-outline mb-1">
                     <span>MAS MEPS+ Escrow Float</span>
-                    <span className="font-bold text-primary">S$ 6.82M</span>
+                    <span className="font-bold text-primary">
+                      {sgdAccount ? formatMinorUnits(sgdAccount.available, 'SGD') : 'S$ 0.00'}
+                    </span>
                   </div>
                   <div className="w-full bg-slate-100 h-2 rounded overflow-hidden">
-                    <div className="bg-[#167C8B] h-full" style={{ width: '74%' }}></div>
+                    <div
+                      className="bg-[#167C8B] h-full transition-all duration-500"
+                      style={{ width: `${sgdPct}%` }}
+                    ></div>
                   </div>
                 </div>
               </div>

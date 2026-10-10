@@ -101,7 +101,7 @@ export function App() {
 
   useEffect(() => {
     refreshData();
-    const timer = setInterval(refreshData, 3000);
+    const timer = setInterval(refreshData, 2000);
     return () => clearInterval(timer);
   }, [refreshData, activeOperator]);
 
@@ -166,7 +166,15 @@ export function App() {
               trades={trades}
               onNavigate={setCurrentScreen}
               onSelectTrade={handleSelectTrade}
-              onQuickAction={(action, payload) => console.log(action, payload)}
+              onQuickAction={(action, payload) => {
+                if (action === 'select-trade' && payload?.tradeId) {
+                  handleSelectTrade(payload.tradeId);
+                } else if (action === 'navigate' && payload?.screen) {
+                  setCurrentScreen(payload.screen);
+                }
+              }}
+              currentPort={currentPort}
+              me={me}
             />
           )}
 
@@ -215,6 +223,7 @@ export function App() {
                 setSelectedTradeId(tId);
                 refreshData(tId);
               }}
+              accounts={accounts}
             />
           )}
 

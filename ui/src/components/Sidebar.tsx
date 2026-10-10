@@ -19,6 +19,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const inrAccount = accounts.find((a) => a.ccy === 'INR');
   const sgdAccount = accounts.find((a) => a.ccy === 'SGD');
 
+  const inrAvailBig = BigInt(inrAccount?.available || '0');
+  const inrHeldBig = BigInt(inrAccount?.held || '0');
+  const inrTotalBig = inrAvailBig + inrHeldBig;
+  const inrPct = inrTotalBig > 0n ? Number((inrAvailBig * 100n) / inrTotalBig) : (inrAccount ? 100 : 0);
+
+  const sgdAvailBig = BigInt(sgdAccount?.available || '0');
+  const sgdHeldBig = BigInt(sgdAccount?.held || '0');
+  const sgdTotalBig = sgdAvailBig + sgdHeldBig;
+  const sgdPct = sgdTotalBig > 0n ? Number((sgdAvailBig * 100n) / sgdTotalBig) : (sgdAccount ? 100 : 0);
+
   return (
     <aside className="fixed left-0 top-24 bottom-0 w-64 bg-surface-container-lowest border-r border-[#D3DBD9] z-40 flex flex-col justify-between py-space-md select-none">
       <div className="flex flex-col">
@@ -119,15 +129,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex justify-between items-center">
               <span className="font-label-sm text-label-sm text-on-surface-variant">INR Float</span>
               <span className="font-amount-sm text-amount-sm text-on-tertiary-container font-semibold">
-                {inrAccount ? formatMinorUnits(inrAccount.available, 'INR') : '₹ 450.0M'}
+                {inrAccount ? formatMinorUnits(inrAccount.available, 'INR') : '₹ 0.00'}
               </span>
             </div>
             <div className="w-full bg-surface-container-high h-1.5 rounded mt-space-xs overflow-hidden">
-              <div className="bg-[#D9922B] h-full rounded transition-all duration-500" style={{ width: '78%' }}></div>
+              <div
+                className="bg-[#D9922B] h-full rounded transition-all duration-500"
+                style={{ width: `${inrPct}%` }}
+                title={`Available ${inrPct}%`}
+              ></div>
             </div>
             <div className="flex justify-between items-center text-[10px] text-outline mt-1 font-mono">
-              <span>Held: {inrAccount ? formatMinorUnits(inrAccount.held, 'INR') : '₹ 100.0M'}</span>
-              <span>Active</span>
+              <span>Held: {inrAccount ? formatMinorUnits(inrAccount.held, 'INR') : '₹ 0.00'}</span>
+              <span>{inrAccount ? 'Active' : 'Unallocated'}</span>
             </div>
           </div>
 
@@ -136,15 +150,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex justify-between items-center">
               <span className="font-label-sm text-label-sm text-on-surface-variant">SGD Float</span>
               <span className="font-amount-sm text-amount-sm text-on-secondary-container font-semibold">
-                {sgdAccount ? formatMinorUnits(sgdAccount.available, 'SGD') : 'S$ 6.82M'}
+                {sgdAccount ? formatMinorUnits(sgdAccount.available, 'SGD') : 'S$ 0.00'}
               </span>
             </div>
             <div className="w-full bg-surface-container-high h-1.5 rounded mt-space-xs overflow-hidden">
-              <div className="bg-[#167C8B] h-full rounded transition-all duration-500" style={{ width: '76%' }}></div>
+              <div
+                className="bg-[#167C8B] h-full rounded transition-all duration-500"
+                style={{ width: `${sgdPct}%` }}
+                title={`Available ${sgdPct}%`}
+              ></div>
             </div>
             <div className="flex justify-between items-center text-[10px] text-outline mt-1 font-mono">
-              <span>Held: {sgdAccount ? formatMinorUnits(sgdAccount.held, 'SGD') : 'S$ 1.60M'}</span>
-              <span>Active</span>
+              <span>Held: {sgdAccount ? formatMinorUnits(sgdAccount.held, 'SGD') : 'S$ 0.00'}</span>
+              <span>{sgdAccount ? 'Active' : 'Unallocated'}</span>
             </div>
           </div>
         </div>

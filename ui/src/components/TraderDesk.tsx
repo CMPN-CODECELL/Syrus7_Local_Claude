@@ -9,6 +9,8 @@ interface TraderDeskProps {
   onNavigate: (screen: ScreenId) => void;
   onSelectTrade: (tradeId: string) => void;
   onQuickAction: (action: string, payload: any) => void;
+  currentPort?: number;
+  me?: any;
 }
 
 export const TraderDesk: React.FC<TraderDeskProps> = ({
@@ -17,23 +19,155 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
   onNavigate,
   onSelectTrade,
   onQuickAction,
+  currentPort,
+  me,
 }) => {
   const [filter, setFilter] = useState<'all' | 'pending' | 'settled'>('all');
 
+  // Dynamic Current Node Identity
+  const currentMsp = me?.msp || (currentPort === 3004 ? 'BankB1MSP' : 'BankA1MSP');
+
+  // Dynamic Accounts & Float calculations
   const inrAccount = accounts.find((a) => a.ccy === 'INR');
   const sgdAccount = accounts.find((a) => a.ccy === 'SGD');
 
-  const inrAvailStr = inrAccount ? formatMinorUnits(inrAccount.available, 'INR') : '₹ 350,000,000.00';
-  const inrHeldStr = inrAccount ? formatMinorUnits(inrAccount.held, 'INR') : '₹ 100,000,000.00';
-  const inrTotalStr = inrAccount
-    ? formatMinorUnits(BigInt(inrAccount.available || 0) + BigInt(inrAccount.held || 0), 'INR')
-    : '₹ 450,000,000.00';
+  const inrAvailBig = BigInt(inrAccount?.available || '0');
+  const inrHeldBig = BigInt(inrAccount?.held || '0');
+  const inrTotalBig = inrAvailBig + inrHeldBig;
 
-  const sgdAvailStr = sgdAccount ? formatMinorUnits(sgdAccount.available, 'SGD') : 'S$ 5,200,000.00';
-  const sgdHeldStr = sgdAccount ? formatMinorUnits(sgdAccount.held, 'SGD') : 'S$ 1,600,000.00';
-  const sgdTotalStr = sgdAccount
-    ? formatMinorUnits(BigInt(sgdAccount.available || 0) + BigInt(sgdAccount.held || 0), 'SGD')
-    : 'S$ 6,800,000.00';
+  const inrAvailStr = inrAccount ? formatMinorUnits(inrAccount.available, 'INR') : '₹ 0.00';
+  const inrHeldStr = inrAccount ? formatMinorUnits(inrAccount.held, 'INR') : '₹ 0.00';
+  const inrTotalStr = inrAccount ? formatMinorUnits(inrTotalBig, 'INR') : '₹ 0.00';
+
+  const inrAvailPct = inrTotalBig > 0n ? Number((inrAvailBig * 10000n) / inrTotalBig) / 100 : (inrAccount ? 100 : 0);
+  const inrHeldPct = inrTotalBig > 0n ? Number((inrHeldBig * 10000n) / inrTotalBig) / 100 : 0;
+
+  const sgdAvailBig = BigInt(sgdAccount?.available || '0');
+  const sgdHeldBig = BigInt(sgdAccount?.held || '0');
+  const sgdTotalBig = sgdAvailBig + sgdHeldBig;
+
+  const sgdAvailStr = sgdAccount ? formatMinorUnits(sgdAccount.available, 'SGD') : 'S$ 0.00';
+  const sgdHeldStr = sgdAccount ? formatMinorUnits(sgdAccount.held, 'SGD') : 'S$ 0.00';
+  const sgdTotalStr = sgdAccount ? formatMinorUnits(sgdTotalBig, 'SGD') : 'S$ 0.00';
+
+  const sgdAvailPct = sgdTotalBig > 0n ? Number((sgdAvailBig * 10000n) / sgdTotalBig) / 100 : (sgdAccount ? 100 : 0);
+  const sgdHeldPct = sgdTotalBig > 0n ? Number((sgdHeldBig * 10000n) / sgdTotalBig) / 100 : 0;
+
+  // Helper to extract trade amounts from trade record or local fallback
+  const getAmounts = (trade: any) => {
+    let amtA = trade?.amountA;
+    let amtB = trade?.amountB;
+    if (!amtA || !amtB) {
+      try {
+        const stored = localStorage.getItem(`atomic_details_${trade?.tradeId}`);
+        if (stored) {
+          const p = JSON.parse(stored);
+          amtA = amtA || p.amountA;
+          amtB = amtB || p.amountB;
+        }
+      } catch {}
+    }
+    return {
+      amtA: String(amtA || '100000000'),
+      amtB: String(amtB || '1600000'),
+    };
+  };
+
+  // Cumulative Debited & Credited amounts across transactions for this bank & corridor
+  let bankInrDebited = 0n;
+  let bankInrCredited = 0n;
+  let bankSgdDebited = 0n;
+  let bankSgdCredited = 0n;
+  let inTransitCount = 0;
+
+  trades.forEach((t) => {
+    const { amtA, amtB } = getAmounts(t.trade);
+    const bigA = BigInt(amtA);
+    const bigB = BigInt(amtB);
+
+    const isSettled = t.trade?.status === 'SETTLED';
+    const isInTransit = isSettled && (t.legA?.creditStatus === 'NONE' || t.legB?.creditStatus === 'NONE');
+    if (isInTransit) inTransitCount++;
+
+    // Leg A (INR)
+    if (t.legA && t.legA.ccy === 'INR') {
+      if (t.legA.holdStatus === 'DEBITED' && (t.legA.payer === currentMsp || !currentMsp)) {
+        bankInrDebited += bigA;
+      }
+      if (t.legA.creditStatus === 'CREDITED' && (t.legA.payee === currentMsp || !currentMsp)) {
+        bankInrCredited += bigA;
+      }
+    }
+
+    // Leg B (SGD)
+    if (t.legB && t.legB.ccy === 'SGD') {
+      if (t.legB.holdStatus === 'DEBITED' && (t.legB.payer === currentMsp || !currentMsp)) {
+        bankSgdDebited += bigB;
+      }
+      if (t.legB.creditStatus === 'CREDITED' && (t.legB.payee === currentMsp || !currentMsp)) {
+        bankSgdCredited += bigB;
+      }
+    }
+  });
+
+  // Actionable items for the "Needs you" queue
+  const actionableItems: {
+    tradeId: string;
+    title: string;
+    desc: string;
+    amtA: string;
+    amtB: string;
+    timeLeft: string;
+    isUrgent: boolean;
+    actionLabel: string;
+  }[] = [];
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  trades.forEach((t) => {
+    const { amtA, amtB } = getAmounts(t.trade);
+    const status = t.trade?.status;
+    const isProposer = t.trade?.proposer === currentMsp;
+    const isCparty = t.trade?.cparty === currentMsp;
+
+    if (status === 'PROPOSED') {
+      const secLeft = Math.max(0, Number(t.trade?.acceptBy || 0) - nowSec);
+      const minLeft = Math.floor(secLeft / 60);
+      actionableItems.push({
+        tradeId: t.trade.tradeId,
+        title: isCparty ? `Accept bilateral proposal ${t.trade.tradeId}` : `Proposer hold active on ${t.trade.tradeId}`,
+        desc: `Counterparty: ${isCparty ? t.trade.proposer : t.trade.cparty} • Settlement pairing:`,
+        amtA,
+        amtB,
+        timeLeft: secLeft > 0 ? `${String(minLeft).padStart(2, '0')}m left` : 'Expired',
+        isUrgent: isCparty,
+        actionLabel: isCparty ? 'Accept proposal' : 'Inspect ticket',
+      });
+    } else if (status === 'ACCEPTED') {
+      const secLeft = Math.max(0, Number(t.trade?.cutoffAt || 0) - nowSec);
+      const minLeft = Math.floor(secLeft / 60);
+      actionableItems.push({
+        tradeId: t.trade.tradeId,
+        title: `Execute dual settle on ${t.trade.tradeId}`,
+        desc: `Dual hold escrow confirmed • Awaiting dual-regulator commit:`,
+        amtA,
+        amtB,
+        timeLeft: secLeft > 0 ? `${String(minLeft).padStart(2, '0')}m left` : 'Cutoff passed',
+        isUrgent: true,
+        actionLabel: 'Execute settle',
+      });
+    } else if (status === 'SETTLED' && (t.legA?.creditStatus === 'NONE' || t.legB?.creditStatus === 'NONE')) {
+      actionableItems.push({
+        tradeId: t.trade.tradeId,
+        title: `Credit in-transit leg on ${t.trade.tradeId}`,
+        desc: `Atomic settlement committed on-chain • Funds in transit:`,
+        amtA,
+        amtB,
+        timeLeft: 'In transit',
+        isUrgent: false,
+        actionLabel: 'Credit payee',
+      });
+    }
+  });
 
   // Filter trades
   const filteredTrades = trades.filter((t) => {
@@ -228,7 +362,7 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                   <div className="col-span-3 text-right">Settlement status & action</div>
                 </div>
 
-                {/* Live or Fallback Trade Rows */}
+                {/* Live Trade Rows */}
                 {filteredTrades.length > 0 ? (
                   filteredTrades.map((t) => {
                     const trade = t.trade;
@@ -238,18 +372,27 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                     const isAccepted = trade.status === 'ACCEPTED';
                     const isProposed = trade.status === 'PROPOSED';
 
-                    // Rail fill calculations
-                    const inrFill = isSettled ? '100%' : isAccepted ? '48%' : '42%';
-                    const sgdFill = isSettled ? '100%' : isAccepted ? '47%' : '0%';
+                    const { amtA, amtB } = getAmounts(trade);
+                    const isInTransit = isSettled && (legA?.creditStatus === 'NONE' || legB?.creditStatus === 'NONE');
+                    const isDualFinalised = isSettled && legA?.creditStatus === 'CREDITED' && legB?.creditStatus === 'CREDITED' && legA?.holdStatus === 'DEBITED' && legB?.holdStatus === 'DEBITED';
+
+                    // Dynamic Rail Fill
+                    const legACredited = legA?.creditStatus === 'CREDITED';
+                    const legBCredited = legB?.creditStatus === 'CREDITED';
+                    const inrFill = legACredited ? '100%' : isSettled ? '100%' : isAccepted ? '50%' : '50%';
+                    const sgdFill = legBCredited ? '100%' : isSettled ? '100%' : isAccepted ? '50%' : '0%';
 
                     let statusDot = 'bg-[#7C8A96]';
                     let statusLabel = 'Proposed';
-                    if (isSettled) {
+                    if (isDualFinalised) {
                       statusDot = 'bg-emerald-500';
-                      statusLabel = 'Settled & Finalised';
+                      statusLabel = 'Settled & Credited';
+                    } else if (isSettled) {
+                      statusDot = isInTransit ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500';
+                      statusLabel = isInTransit ? 'Settled • In Transit' : 'Settled & Finalised';
                     } else if (isAccepted) {
                       statusDot = 'bg-[#D9922B]';
-                      statusLabel = 'Dual hold confirmed';
+                      statusLabel = 'Dual Hold Escrowed';
                     } else if (isProposed) {
                       statusDot = 'bg-amber-400';
                       statusLabel = 'Awaiting Accept';
@@ -270,9 +413,14 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                             <span className="text-[10px] px-1.5 py-0.5 bg-surface-container font-label-sm text-primary rounded font-mono">
                               Spot PvP
                             </span>
+                            {isInTransit && (
+                              <span className="text-[9px] px-1.5 py-0.2 bg-amber-500 text-white font-bold rounded animate-pulse">
+                                IN TRANSIT
+                              </span>
+                            )}
                           </div>
                           <div className="font-body-md text-body-md font-medium text-on-surface mt-0.5 truncate">
-                            {trade.counterpartyMsp || 'BankB1MSP'}
+                            {trade.counterpartyMsp || trade.cparty || 'BankB1MSP'}
                           </div>
                           <div className="font-amount-sm text-amount-sm text-outline tabular-nums mt-0.5">
                             Rate: {trade.fxRate || '0.016000'} • {trade.reference || 'REF'}
@@ -286,44 +434,78 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                             <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-primary z-20 flex flex-col justify-between items-center py-0.5">
                               <span className="w-1.5 h-1 bg-primary"></span>
                               <span className="text-[8px] bg-primary text-white font-amount-sm px-1 py-0 rounded-[1px] leading-tight">
-                                {isSettled ? 'SETTLED' : 'COMMIT'}
+                                {isDualFinalised ? 'FINAL' : isInTransit ? 'TRANSIT' : isSettled ? 'SETTLED' : isAccepted ? 'COMMIT' : 'HOLD'}
                               </span>
                               <span className="w-1.5 h-1 bg-primary"></span>
                             </div>
 
                             {/* Upper Lane: Leg A */}
                             <div className="relative h-6 w-full bg-white border border-[#D3DBD9] rounded-[2px] mb-1 flex items-center justify-between px-2 overflow-hidden">
-                              <span className="font-label-sm text-[10px] text-[#8A5A0B] font-semibold z-10">
-                                {trade.ccyA} leg
-                              </span>
+                              <div className="flex items-center gap-1.5 z-10">
+                                <span className="font-label-sm text-[10px] text-[#8A5A0B] font-semibold">
+                                  {trade.ccyA} leg
+                                </span>
+                                {legA?.creditStatus === 'CREDITED' ? (
+                                  <span className="text-[9px] px-1 py-0.2 bg-emerald-600 text-white font-mono font-bold rounded-[2px]">
+                                    CREDITED
+                                  </span>
+                                ) : legA?.holdStatus === 'DEBITED' ? (
+                                  <span className="text-[9px] px-1 py-0.2 bg-blue-600 text-white font-mono font-bold rounded-[2px]">
+                                    DEBITED
+                                  </span>
+                                ) : legA?.holdStatus === 'HELD' ? (
+                                  <span className="text-[9px] px-1 py-0.2 bg-amber-500 text-white font-mono rounded-[2px]">
+                                    HELD
+                                  </span>
+                                ) : null}
+                              </div>
                               <div
-                                className={`absolute left-0 top-0 bottom-0 ${
-                                  isSettled
+                                className={`absolute left-0 top-0 bottom-0 transition-all duration-500 ${
+                                  legACredited
                                     ? 'bg-[#D9922B]'
+                                    : isSettled
+                                    ? 'bg-[#D9922B]/90'
                                     : 'hatch-inr border-r-2 border-[#D9922B]'
                                 }`}
                                 style={{ width: inrFill }}
                               ></div>
                               <span className="font-amount-sm text-amount-sm text-[#8A5A0B] font-semibold tabular-nums z-10 ml-auto">
-                                {formatMinorUnits(trade.amountA, trade.ccyA)}
+                                {formatMinorUnits(amtA, trade.ccyA)}
                               </span>
                             </div>
 
                             {/* Lower Lane: Leg B */}
                             <div className="relative h-6 w-full bg-white border border-[#D3DBD9] rounded-[2px] flex items-center justify-between px-2 overflow-hidden">
-                              <span className="font-label-sm text-[10px] text-[#0F5560] font-semibold z-10">
-                                {trade.ccyB} leg
-                              </span>
+                              <div className="flex items-center gap-1.5 z-10">
+                                <span className="font-label-sm text-[10px] text-[#0F5560] font-semibold">
+                                  {trade.ccyB} leg
+                                </span>
+                                {legB?.creditStatus === 'CREDITED' ? (
+                                  <span className="text-[9px] px-1 py-0.2 bg-emerald-600 text-white font-mono font-bold rounded-[2px]">
+                                    CREDITED
+                                  </span>
+                                ) : legB?.holdStatus === 'DEBITED' ? (
+                                  <span className="text-[9px] px-1 py-0.2 bg-blue-600 text-white font-mono font-bold rounded-[2px]">
+                                    DEBITED
+                                  </span>
+                                ) : legB?.holdStatus === 'HELD' ? (
+                                  <span className="text-[9px] px-1 py-0.2 bg-teal-600 text-white font-mono rounded-[2px]">
+                                    HELD
+                                  </span>
+                                ) : null}
+                              </div>
                               <div
-                                className={`absolute left-0 top-0 bottom-0 ${
-                                  isSettled
+                                className={`absolute left-0 top-0 bottom-0 transition-all duration-500 ${
+                                  legBCredited
                                     ? 'bg-[#167C8B]'
+                                    : isSettled
+                                    ? 'bg-[#167C8B]/90'
                                     : 'hatch-sgd border-r-2 border-[#167C8B]'
                                 }`}
                                 style={{ width: sgdFill }}
                               ></div>
                               <span className="font-amount-sm text-amount-sm text-[#0F5560] font-semibold tabular-nums z-10 ml-auto">
-                                {formatMinorUnits(trade.amountB, trade.ccyB)}
+                                {formatMinorUnits(amtB, trade.ccyB)}
                               </span>
                             </div>
                           </div>
@@ -338,7 +520,7 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                             </span>
                           </div>
                           <span className="font-amount-sm text-amount-sm text-outline tabular-nums">
-                            {isSettled ? 'Finalised' : 'Active'}
+                            {isDualFinalised ? 'Dual Cleared' : isSettled ? (isInTransit ? 'In Transit' : 'Finalised') : isAccepted ? 'Escrowed' : 'Active'}
                           </span>
                           <button
                             onClick={(e) => {
@@ -397,8 +579,12 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
               <div className="border-b border-[#D3DBD9] pb-3 mb-3">
                 <div className="flex items-center justify-between">
                   <h2 className="font-headline-sm text-headline-sm text-primary font-semibold">Needs you</h2>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-amount-sm bg-[#B5413A]/10 text-[#B5413A] font-semibold">
-                    3 immediate
+                  <span className={`px-2 py-0.5 rounded text-[11px] font-amount-sm font-semibold ${
+                    actionableItems.length > 0
+                      ? 'bg-[#B5413A]/10 text-[#B5413A]'
+                      : 'bg-emerald-50 text-emerald-700'
+                  }`}>
+                    {actionableItems.length > 0 ? `${actionableItems.length} actionable` : 'All cleared'}
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-outline mt-0.5">
@@ -407,89 +593,59 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
               </div>
 
               <div className="flex flex-col divide-y divide-[#D3DBD9]">
-                {/* Item 1 */}
-                <div className="py-3.5 first:pt-0">
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <div className="font-label-md text-label-md text-primary font-medium">
-                      Place hold on T-1042
+                {actionableItems.length > 0 ? (
+                  actionableItems.slice(0, 3).map((item, idx) => (
+                    <div key={item.tradeId} className={`py-3.5 ${idx === 0 ? 'first:pt-0' : ''} ${idx === actionableItems.length - 1 ? 'last:pb-0' : ''}`}>
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <div className="font-label-md text-label-md text-primary font-medium truncate">
+                          {item.title}
+                        </div>
+                        <span className={`font-amount-sm text-[11px] tabular-nums font-semibold shrink-0 ${
+                          item.isUrgent ? 'text-[#B5413A]' : 'text-outline'
+                        }`}>
+                          {item.timeLeft}
+                        </span>
+                      </div>
+                      <div className="font-body-sm text-body-sm text-outline mb-2 truncate">
+                        {item.desc}
+                      </div>
+                      <div className="bg-[#F3F5F4] p-2 rounded border border-[#D3DBD9] flex justify-between items-center mb-3 text-xs">
+                        <span className="font-amount-sm text-[#8A5A0B] font-semibold tabular-nums">
+                          {formatMinorUnits(item.amtA, 'INR')}
+                        </span>
+                        <span className="text-outline">↔</span>
+                        <span className="font-amount-sm text-[#0F5560] font-semibold tabular-nums">
+                          {formatMinorUnits(item.amtB, 'SGD')}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => onSelectTrade(item.tradeId)}
+                        className={`w-full py-2 font-label-md text-label-md rounded-[6px] transition-colors text-center font-medium ${
+                          item.isUrgent
+                            ? 'bg-primary text-white hover:bg-primary-container'
+                            : 'bg-white border border-primary text-primary hover:bg-surface-container'
+                        }`}
+                        type="button"
+                      >
+                        {item.actionLabel}
+                      </button>
                     </div>
-                    <span className="font-amount-sm text-[11px] text-[#B5413A] tabular-nums font-semibold">
-                      08m left
-                    </span>
+                  ))
+                ) : (
+                  <div className="py-6 text-center text-outline">
+                    <span className="material-symbols-outlined text-[28px] text-emerald-600 mb-1">task_alt</span>
+                    <p className="font-label-md text-xs text-primary font-semibold">Zero pending actions</p>
+                    <p className="font-body-sm text-[11px] text-outline mt-0.5">
+                      All bilateral tickets are dual-cleared. New proposals will queue here.
+                    </p>
+                    <button
+                      onClick={() => onNavigate('new-trade')}
+                      className="mt-3 px-3 py-1.5 bg-primary text-white text-xs font-label-md rounded-[6px] hover:bg-primary-container"
+                    >
+                      + Propose Bilateral Swap
+                    </button>
                   </div>
-                  <div className="font-body-sm text-body-sm text-outline mb-2">
-                    Counterparty: DBS • Settlement pairing:
-                  </div>
-                  <div className="bg-[#F3F5F4] p-2 rounded border border-[#D3DBD9] flex justify-between items-center mb-3 text-xs">
-                    <span className="font-amount-sm text-[#8A5A0B] font-semibold tabular-nums">
-                      ₹ 125,000,000
-                    </span>
-                    <span className="text-outline">↔</span>
-                    <span className="font-amount-sm text-[#0F5560] font-semibold tabular-nums">
-                      S$ 2,000,000
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => onSelectTrade('T-1042')}
-                    className="w-full py-2 bg-primary text-white font-label-md text-label-md rounded-[6px] hover:bg-primary-container transition-colors text-center font-medium"
-                    type="button"
-                  >
-                    Place hold
-                  </button>
-                </div>
-
-                {/* Item 2 */}
-                <div className="py-3.5">
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <div className="font-label-md text-label-md text-primary font-medium">
-                      Accept proposal T-1051
-                    </div>
-                    <span className="font-amount-sm text-[11px] text-outline tabular-nums">24m left</span>
-                  </div>
-                  <div className="font-body-sm text-body-sm text-outline mb-2">
-                    Counterparty: UOB • Inbound commit:
-                  </div>
-                  <div className="bg-[#F3F5F4] p-2 rounded border border-[#D3DBD9] flex justify-between items-center mb-3 text-xs">
-                    <span className="font-amount-sm text-[#0F5560] font-semibold tabular-nums">
-                      S$ 1,600,000
-                    </span>
-                    <span className="text-outline">↔</span>
-                    <span className="font-amount-sm text-[#8A5A0B] font-semibold tabular-nums">
-                      ₹ 100,000,000
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => onSelectTrade('T-1051')}
-                    className="w-full py-2 bg-primary text-white font-label-md text-label-md rounded-[6px] hover:bg-primary-container transition-colors text-center font-medium"
-                    type="button"
-                  >
-                    Accept proposal
-                  </button>
-                </div>
-
-                {/* Item 3 */}
-                <div className="py-3.5 last:pb-0">
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <div className="font-label-md text-label-md text-primary font-medium">
-                      Approve mint AP-77
-                    </div>
-                    <span className="font-amount-sm text-[11px] text-outline tabular-nums">Routine</span>
-                  </div>
-                  <div className="font-body-sm text-body-sm text-outline mb-2">
-                    Tokenised liquidity collateral allocation:
-                  </div>
-                  <div className="bg-[#F3F5F4] p-2 rounded border border-[#D3DBD9] flex justify-between items-center mb-3 text-xs">
-                    <span className="font-body-sm text-on-surface-variant">Custody reserve mint</span>
-                    <span className="font-amount-sm text-primary font-semibold tabular-nums">S$ 5,000,000</span>
-                  </div>
-                  <button
-                    onClick={() => onNavigate('approvals')}
-                    className="w-full py-2 bg-primary text-white font-label-md text-label-md rounded-[6px] hover:bg-primary-container transition-colors text-center font-medium"
-                    type="button"
-                  >
-                    Approve mint
-                  </button>
-                </div>
+                )}
               </div>
             </div>
 
@@ -518,11 +674,15 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                 </div>
                 {/* Stacked Segmented Bar */}
                 <div className="w-full h-3.5 bg-surface-container-high rounded-[2px] flex overflow-hidden border border-[#D3DBD9]">
-                  <div className="bg-[#D9922B] h-full" style={{ width: '77.78%' }} title="Available float"></div>
                   <div
-                    className="hatch-inr-dense h-full border-l border-white/40"
-                    style={{ width: '22.22%' }}
-                    title="On hold"
+                    className="bg-[#D9922B] h-full transition-all duration-500"
+                    style={{ width: `${inrAvailPct}%` }}
+                    title={`Available float (${inrAvailPct.toFixed(1)}%)`}
+                  ></div>
+                  <div
+                    className="hatch-inr-dense h-full border-l border-white/40 transition-all duration-500"
+                    style={{ width: `${inrHeldPct}%` }}
+                    title={`On hold (${inrHeldPct.toFixed(1)}%)`}
                   ></div>
                 </div>
                 {/* Tabular Metrics */}
@@ -534,6 +694,19 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                   <span>
                     On hold <strong className="text-[#8A5A0B] font-medium">{inrHeldStr}</strong>
                   </span>
+                </div>
+                {/* Debited & Credited Flow Indicators */}
+                <div className="grid grid-cols-2 gap-2 pt-1 pb-1 px-2.5 bg-[#F8FAFA] rounded border border-[#E2E8E6] text-[11px] font-amount-sm tabular-nums">
+                  <div className="flex items-center gap-1 text-[#8A5A0B]">
+                    <span className="material-symbols-outlined text-[13px]">arrow_outward</span>
+                    <span className="text-outline">Debited:</span>
+                    <span className="font-semibold text-primary">{formatMinorUnits(bankInrDebited, 'INR')}</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-emerald-700 justify-end">
+                    <span className="material-symbols-outlined text-[13px]">arrow_downward</span>
+                    <span className="text-outline">Credited:</span>
+                    <span className="font-semibold text-primary">{formatMinorUnits(bankInrCredited, 'INR')}</span>
+                  </div>
                 </div>
               </div>
 
@@ -551,11 +724,15 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                   </span>
                 </div>
                 <div className="w-full h-3.5 bg-surface-container-high rounded-[2px] flex overflow-hidden border border-[#D3DBD9]">
-                  <div className="bg-[#167C8B] h-full" style={{ width: '76.47%' }} title="Available float"></div>
                   <div
-                    className="hatch-sgd-dense h-full border-l border-white/40"
-                    style={{ width: '23.53%' }}
-                    title="On hold"
+                    className="bg-[#167C8B] h-full transition-all duration-500"
+                    style={{ width: `${sgdAvailPct}%` }}
+                    title={`Available float (${sgdAvailPct.toFixed(1)}%)`}
+                  ></div>
+                  <div
+                    className="hatch-sgd-dense h-full border-l border-white/40 transition-all duration-500"
+                    style={{ width: `${sgdHeldPct}%` }}
+                    title={`On hold (${sgdHeldPct.toFixed(1)}%)`}
                   ></div>
                 </div>
                 <div className="flex justify-between items-center text-xs font-amount-sm tabular-nums text-outline pt-0.5">
@@ -567,6 +744,19 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                     On hold <strong className="text-[#0F5560] font-medium">{sgdHeldStr}</strong>
                   </span>
                 </div>
+                {/* Debited & Credited Flow Indicators */}
+                <div className="grid grid-cols-2 gap-2 pt-1 pb-1 px-2.5 bg-[#F8FAFA] rounded border border-[#E2E8E6] text-[11px] font-amount-sm tabular-nums">
+                  <div className="flex items-center gap-1 text-[#0F5560]">
+                    <span className="material-symbols-outlined text-[13px]">arrow_outward</span>
+                    <span className="text-outline">Debited:</span>
+                    <span className="font-semibold text-primary">{formatMinorUnits(bankSgdDebited, 'SGD')}</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-emerald-700 justify-end">
+                    <span className="material-symbols-outlined text-[13px]">arrow_downward</span>
+                    <span className="text-outline">Credited:</span>
+                    <span className="font-semibold text-primary">{formatMinorUnits(bankSgdCredited, 'SGD')}</span>
+                  </div>
+                </div>
               </div>
 
               {/* Corridor Buffer Health Tag */}
@@ -576,11 +766,13 @@ export const TraderDesk: React.FC<TraderDeskProps> = ({
                     Corridor buffer
                   </span>
                   <span className="font-amount-sm text-amount-sm text-[#0F5560] font-semibold tabular-nums">
-                    94.2% capacity
+                    {inTransitCount > 0 ? `${inTransitCount} in-transit` : '100% atomic synchronized'}
                   </span>
                 </div>
                 <span className="font-body-sm text-[11px] text-outline">
-                  RBI-MAS atomic bridge linked • Zero settlement backlog
+                  {inTransitCount > 0
+                    ? 'Dual-regulator settlement committed • Awaiting final leg credits'
+                    : 'RBI-MAS atomic bridge linked • Zero settlement backlog'}
                 </span>
               </div>
             </div>

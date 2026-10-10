@@ -42,10 +42,12 @@ export interface LegState {
   tradeId: string;
   leg: 'A' | 'B';
   ccy: string;
-  amount: string;
-  senderMsp: string;
-  receiverMsp: string;
-  holdStatus: 'NONE' | 'HELD' | 'RELEASED' | 'RETURNED';
+  amount?: string;
+  payer?: string;
+  payee?: string;
+  senderMsp?: string;
+  receiverMsp?: string;
+  holdStatus: 'NONE' | 'HELD' | 'RELEASED' | 'RETURNED' | 'DEBITED';
   creditStatus: 'NONE' | 'CREDITED';
 }
 

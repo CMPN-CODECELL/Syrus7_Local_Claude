@@ -419,15 +419,25 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                       • RBI RTGS Escrow Channel 04
                     </span>
                   </div>
-                  <div className="font-label-sm text-label-sm text-outline font-mono">
-                    Hold: {legA?.holdStatus || 'HELD'} • Credit: {legA?.creditStatus || 'NONE'}
+                  <div className="flex items-center gap-2 font-label-sm text-label-sm font-mono">
+                    <span className={legA?.holdStatus === 'DEBITED' ? 'text-blue-600 font-bold' : 'text-outline'}>
+                      Hold: {legA?.holdStatus || 'HELD'}
+                    </span>
+                    <span>•</span>
+                    <span className={legA?.creditStatus === 'CREDITED' ? 'text-emerald-600 font-bold' : isSettled ? 'text-amber-600 animate-pulse font-bold' : 'text-outline'}>
+                      Credit: {legA?.creditStatus || (isSettled ? 'IN TRANSIT' : 'NONE')}
+                    </span>
                   </div>
                 </div>
 
                 <div className="w-full h-16 flex rounded overflow-hidden border border-[#D3DBD9] bg-surface-container-low relative">
                   <div
                     className={`w-1/2 h-full relative flex items-center justify-between px-space-md ${
-                      isSettled ? 'bg-[#D9922B] text-white' : 'bg-white border-r-2 border-[#12263F]'
+                      legA?.creditStatus === 'CREDITED'
+                        ? 'bg-[#D9922B] text-white'
+                        : isSettled
+                        ? 'bg-[#D9922B]/90 text-white'
+                        : 'bg-white border-r-2 border-[#12263F]'
                     }`}
                   >
                     <div className="relative z-10 flex flex-col">
@@ -435,7 +445,7 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                         {trade?.proposerMsp || 'Bank A1'} committed
                       </span>
                       <span className={`font-body-sm text-body-sm ${isSettled ? 'text-white/80' : 'text-on-surface'}`}>
-                        {isSettled ? 'Settled on ledger' : 'Hold in RTGS vault'}
+                        {legA?.holdStatus === 'DEBITED' ? 'Debited from RTGS hold' : isSettled ? 'Settled on ledger' : 'Hold in RTGS vault'}
                       </span>
                     </div>
                     <div className="relative z-10 text-right">
@@ -445,19 +455,31 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                     </div>
                   </div>
 
-                  <div className={`w-1/2 h-full flex items-center justify-between px-space-md ${isSettled ? 'bg-[#D9922B]/20' : 'bg-[#FAFBFB]'}`}>
+                  <div className={`w-1/2 h-full flex items-center justify-between px-space-md ${
+                    legA?.creditStatus === 'CREDITED'
+                      ? 'bg-emerald-50'
+                      : isSettled
+                      ? 'bg-amber-50/60'
+                      : 'bg-[#FAFBFB]'
+                  }`}>
                     <div className="flex flex-col">
                       <span className="font-label-sm text-label-sm text-outline">Destination</span>
                       <span className="font-body-sm text-body-sm text-outline">
                         {trade?.counterpartyMsp || 'Bank B1'} receives
                       </span>
                     </div>
-                    <div className="flex items-center gap-space-xs px-space-sm py-1 rounded border border-dashed border-[#D3DBD9] bg-white">
-                      <span className="material-symbols-outlined text-[16px] text-outline">
-                        {isSettled ? 'check_circle' : 'lock'}
+                    <div className={`flex items-center gap-space-xs px-space-sm py-1 rounded border ${
+                      legA?.creditStatus === 'CREDITED'
+                        ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
+                        : isSettled
+                        ? 'border-amber-300 bg-amber-100 text-amber-800 animate-pulse'
+                        : 'border-dashed border-[#D3DBD9] bg-white text-outline'
+                    }`}>
+                      <span className="material-symbols-outlined text-[16px]">
+                        {legA?.creditStatus === 'CREDITED' ? 'check_circle' : isSettled ? 'hourglass_top' : 'lock'}
                       </span>
-                      <span className="font-label-sm text-label-sm text-outline">
-                        {isSettled ? 'Settled' : 'Awaiting release'}
+                      <span className="font-label-sm text-label-sm font-semibold">
+                        {legA?.creditStatus === 'CREDITED' ? 'Credited & Cleared' : isSettled ? 'In Transit (Pending Credit)' : 'Awaiting settlement'}
                       </span>
                     </div>
                   </div>
@@ -476,17 +498,24 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                       • MAS MEPS+ Escrow Channel 02
                     </span>
                   </div>
-                  <div className="font-label-sm text-label-sm text-outline font-mono">
-                    Hold: {legB?.holdStatus || (isAccepted ? 'HELD' : 'NONE')} • Credit:{' '}
-                    {legB?.creditStatus || 'NONE'}
+                  <div className="flex items-center gap-2 font-label-sm text-label-sm font-mono">
+                    <span className={legB?.holdStatus === 'DEBITED' ? 'text-blue-600 font-bold' : 'text-outline'}>
+                      Hold: {legB?.holdStatus || (isAccepted ? 'HELD' : 'NONE')}
+                    </span>
+                    <span>•</span>
+                    <span className={legB?.creditStatus === 'CREDITED' ? 'text-emerald-600 font-bold' : isSettled ? 'text-amber-600 animate-pulse font-bold' : 'text-outline'}>
+                      Credit: {legB?.creditStatus || (isSettled ? 'IN TRANSIT' : 'NONE')}
+                    </span>
                   </div>
                 </div>
 
                 <div className="w-full h-16 flex rounded overflow-hidden border border-[#D3DBD9] bg-surface-container-low relative">
                   <div
                     className={`w-1/2 h-full relative flex items-center justify-between px-space-md ${
-                      isSettled
+                      legB?.creditStatus === 'CREDITED'
                         ? 'bg-[#167C8B] text-white'
+                        : isSettled
+                        ? 'bg-[#167C8B]/90 text-white'
                         : isAccepted
                         ? 'bg-white border-r-2 border-[#12263F]'
                         : 'bg-slate-50'
@@ -497,7 +526,7 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                         {trade?.counterpartyMsp || 'Bank B1'} committed
                       </span>
                       <span className={`font-body-sm text-body-sm ${isSettled ? 'text-white/80' : 'text-on-surface'}`}>
-                        {isSettled ? 'Settled on ledger' : isAccepted ? 'Hold in MEPS+ vault' : 'Pending accept'}
+                        {legB?.holdStatus === 'DEBITED' ? 'Debited from MEPS+ hold' : isSettled ? 'Settled on ledger' : isAccepted ? 'Hold in MEPS+ vault' : 'Pending accept'}
                       </span>
                     </div>
                     <div className="relative z-10 text-right">
@@ -507,19 +536,31 @@ export const TradeDetail: React.FC<TradeDetailProps> = ({
                     </div>
                   </div>
 
-                  <div className={`w-1/2 h-full flex items-center justify-between px-space-md ${isSettled ? 'bg-[#167C8B]/20' : 'bg-[#FAFBFB]'}`}>
+                  <div className={`w-1/2 h-full flex items-center justify-between px-space-md ${
+                    legB?.creditStatus === 'CREDITED'
+                      ? 'bg-emerald-50'
+                      : isSettled
+                      ? 'bg-amber-50/60'
+                      : 'bg-[#FAFBFB]'
+                  }`}>
                     <div className="flex flex-col">
                       <span className="font-label-sm text-label-sm text-outline">Destination</span>
                       <span className="font-body-sm text-body-sm text-outline">
                         {trade?.proposerMsp || 'Bank A1'} receives
                       </span>
                     </div>
-                    <div className="flex items-center gap-space-xs px-space-sm py-1 rounded border border-dashed border-[#D3DBD9] bg-white">
-                      <span className="material-symbols-outlined text-[16px] text-outline">
-                        {isSettled ? 'check_circle' : 'lock'}
+                    <div className={`flex items-center gap-space-xs px-space-sm py-1 rounded border ${
+                      legB?.creditStatus === 'CREDITED'
+                        ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
+                        : isSettled
+                        ? 'border-amber-300 bg-amber-100 text-amber-800 animate-pulse'
+                        : 'border-dashed border-[#D3DBD9] bg-white text-outline'
+                    }`}>
+                      <span className="material-symbols-outlined text-[16px]">
+                        {legB?.creditStatus === 'CREDITED' ? 'check_circle' : isSettled ? 'hourglass_top' : 'lock'}
                       </span>
-                      <span className="font-label-sm text-label-sm text-outline">
-                        {isSettled ? 'Settled' : 'Awaiting release'}
+                      <span className="font-label-sm text-label-sm font-semibold">
+                        {legB?.creditStatus === 'CREDITED' ? 'Credited & Cleared' : isSettled ? 'In Transit (Pending Credit)' : 'Awaiting settlement'}
                       </span>
                     </div>
                   </div>

@@ -29,6 +29,16 @@ export const ActiveSettlements: React.FC<ActiveSettlementsProps> = ({
     return true;
   });
 
+  // Calculate dynamic queued pipeline amounts
+  let queuedInr = 0n;
+  let queuedSgd = 0n;
+  trades.forEach((t) => {
+    if (t.trade?.status === 'PROPOSED' || t.trade?.status === 'ACCEPTED') {
+      queuedInr += BigInt(t.trade?.amountA || '100000000');
+      queuedSgd += BigInt(t.trade?.amountB || '1600000');
+    }
+  });
+
   return (
     <div className="flex flex-col w-full pb-16">
       <div className="p-6 space-y-6 max-w-[1600px] mx-auto w-full">
@@ -132,7 +142,7 @@ export const ActiveSettlements: React.FC<ActiveSettlementsProps> = ({
                 <span className="w-2 h-2 rounded-[0px] bg-[#D9922B]"></span>
                 <span className="text-outline">INR queued:</span>
                 <span className="font-amount-sm text-amount-sm text-tertiary tabular-nums font-bold">
-                  ₹ 5,640,000,000.00
+                  {formatMinorUnits(queuedInr, 'INR')}
                 </span>
               </div>
               <div className="h-3 w-px bg-[#D3DBD9]"></div>
@@ -140,7 +150,7 @@ export const ActiveSettlements: React.FC<ActiveSettlementsProps> = ({
                 <span className="w-2 h-2 rounded-[0px] bg-[#167C8B]"></span>
                 <span className="text-outline">SGD queued:</span>
                 <span className="font-amount-sm text-amount-sm text-secondary tabular-nums font-bold">
-                  S$ 88,343,157.00
+                  {formatMinorUnits(queuedSgd, 'SGD')}
                 </span>
               </div>
             </div>
